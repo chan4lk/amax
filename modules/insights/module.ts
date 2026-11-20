@@ -1,5 +1,7 @@
 import { declarePayload, defineModule } from "@amax/core";
 import { chatIntents } from "./chat";
+import { insightRules } from "./chat-rules";
+import { chatSuggestions } from "./chat-suggestions";
 import { EVENTS, type InsightDismissed, type InsightRecorded } from "./contracts";
 import { insightsFixtures } from "./fixtures";
 import { mcpTools } from "./mcp";
@@ -17,7 +19,7 @@ export default defineModule({
   group: "Work",
   order: 50,
   dependsOn: ["hr", "delivery", "time", "presales"],
-  integratesWith: ["allocations", "leave", "finance", "it-access", "recruitment", "learning", "reports"],
+  integratesWith: ["allocations", "leave", "finance", "it-access", "recruitment", "learning", "reports", "onboarding"],
   // The mock's admin, leadership and PM open Insights; each insight still shows only within the
   // viewer's legal entities, and live figures only what the other modules let them see.
   permissions: ["insights:read", "insights:record", "insights:dismiss", "insights:admin"],
@@ -26,6 +28,8 @@ export default defineModule({
   mcpTools,
   overview: insightsOverview as never,
   chatIntents,
+  chatSuggestions,
+  chatRules: insightRules,
   // 032: an insight and its sources (which cascade with it) are kept two years from the day they are as of.
   retention: [
     { table: "insights.insight", label: "Insights and their sources", subject: ["recorded_by", "dismissed_by"], fields: ["recorded_by", "dismissed_by", "body", "suggestion"], keep: { data: "the screen's figures for its kind; the whole row is deleted when due" }, class: "personal", period: "P2Y", start: { at: ["as_of"] }, action: "delete" },

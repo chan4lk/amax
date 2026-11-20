@@ -7,6 +7,8 @@ import { ForbiddenError } from "@amax/core/server";
 import { can } from "@amax/auth";
 import { utilisationOf } from "./server/figures";
 import { loadInputs } from "./server/inputs";
+import { getDeliveryPulse } from "./server/pulse";
+import { settingsOf } from "./server/read";
 
 export const EVENTS = { targetSet: "reports.target.set", holidaySet: "reports.holiday.set" } as const;
 export type TargetSet = { target: number; by: string };
@@ -42,3 +44,13 @@ export async function utilisation(tx: Tx, viewer: Viewer, range: { from: string;
 
 export { buildExport, ExportQuery } from "./server/export";
 export { ExportRefused } from "./server/export-data";
+
+export async function utilisationTarget(tx: Tx, viewer: Viewer): Promise<number> {
+  if (!can(viewer, "reports:read")) throw new ForbiddenError("reports:read", "reports");
+  return (await settingsOf(tx)).target;
+}
+
+export async function hoursAgainstPlan(viewer: Viewer) {
+  const { hours, monthName } = await getDeliveryPulse(viewer);
+  return { state: hours.state, month: monthName, limit: hours.limit, rows: hours.rows };
+}
