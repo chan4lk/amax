@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { McpToolDef } from "@amax/core";
 import type { Viewer } from "@amax/auth";
 import { HORIZONS } from "./contracts";
+import { healthDescription, healthInput, healthTool, showDescription, showInput, showTool } from "./health-tool";
 import { insightOf, jobOf } from "./pins";
 import { boardPackCsv } from "./server/csv";
 import { recurringJobs } from "./server/jobs";
@@ -24,6 +25,8 @@ async function insightsView(v: Viewer, a: { horizon?: (typeof HORIZONS)[number];
 export const mcpTools: McpToolDef[] = [
   tool({ ...reads, pin: "view", name: "get_insights", description: "Insights for the next 90 days or 12 months: this week's briefing, projects at risk, opportunities from your people's skills, talent growth, market position, world trends, and the recurring agent jobs. Every insight has its sources with links to the evidence, a confidence and a date. Live figures (headcount, attrition, certifications, pipeline, utilisation) are read as you, so you see only what you may. format board-pack-csv: the board pack as CSV.",
     input: z.object({ horizon: z.enum(HORIZONS).optional(), format: z.enum(["json", "board-pack-csv"]).optional() }), run: (v, a) => insightsView(v, a) }),
+  tool({ ...reads, pin: "view", name: "get_health", description: healthDescription, input: healthInput, run: (v, a) => healthTool(v, a) }),
+  tool({ ...reads, name: "show_insights", description: showDescription, input: showInput, run: (v, a) => showTool(v, a) }),
   tool({ ...reads, pin: { id: "insightId", of: insightOf as never }, name: "get_insight", description: "One insight: what it says, its suggestion, confidence, date and every source with its evidence link; and whether it is still current.",
     input: z.object({ insightId: z.uuid() }), run: (v, a) => read(v, (tx) => insightById(tx, v, a.insightId)) }),
   tool({ ...reads, pin: { id: "schedule", of: jobOf as never }, name: "get_insight_job", description: "One recurring agent job on the Insights screen: what it reads, when it runs, its last result and whether it is on. Switch it with set_schedule_enabled.",

@@ -11,6 +11,7 @@ export const jobLabel = (j: JobLike) => `${j.title}, recurring agent job`;
 
 export const insightPin = (i: InsightLike): PinRef => ({ label: insightLabel(i), tool: "get_insight", args: { insightId: i.id } });
 export const jobPin = (j: JobLike): PinRef => ({ label: jobLabel(j), tool: "get_insight_job", args: { schedule: j.id } });
+export const healthPin = (label: string, part: string, horizon: string): PinRef => ({ label, tool: "get_health", args: { horizon, part } });
 export const viewPin = (label: string, horizon: string): PinRef => ({ label, tool: "get_insights", args: { horizon } });
 
 export const insightOf = (i: InsightLike | null): PinnedRecord | null => (i ? { id: i.id, label: insightLabel(i) } : null);
