@@ -3,8 +3,10 @@ import type { Viewer } from "@amax/auth";
 import { Card, EmptyState } from "@amax/ui";
 import { HORIZONS } from "../contracts";
 import { boardPackCsv } from "../server/csv";
+import { getHealth } from "../server/health";
 import { getInsights, horizonOf, riskTabOf } from "../server/views";
 import { Briefing } from "./Briefing";
+import { Health } from "./Health";
 import { Jobs } from "./Jobs";
 import { Market } from "./Market";
 import { Opportunities } from "./Opportunities";
@@ -20,16 +22,18 @@ export async function InsightsPage({ viewer, searchParams }: ScreenProps) {
   const v = (viewer as Viewer | null) ?? null;
   if (!v) return <><h1>Insights</h1><Card><EmptyState icon="spark" title="Sign in to see insights" hint="Insights come from the database once you're signed in." /></Card></>;
   const r = await getInsights(v, horizonOf(searchParams?.horizon));
+  const h = await getHealth(v, r.horizon);
   return (
     <div className="insights">
       <div className="head">
-        <div><h1>Insights</h1><p className="lede">Agents read your projects, people, pipeline and the market every week, then tell you where you&apos;re heading and what to do next.</p></div>
+        <div><h1>Insights</h1><div className="hb-chips"><span>{h.scope === "all" ? "Everyone" : `My projects · ${h.projects}`}</span></div><p className="lede">Agents read your projects, people, pipeline and the market every week, then tell you where you&apos;re heading and what to do next.</p></div>
         <div className="actions">
           <nav className="seg" aria-label="Horizon">{HORIZONS.map((h) => <a key={h} href={`/insights?horizon=${h}`} aria-current={h === r.horizon ? "page" : undefined}>{LABEL[h]}</a>)}</nav>
           <ExportLink filename={`insights-board-pack-${r.today}.csv`} csv={boardPackCsv(r)} label="Board pack" />
         </div>
       </div>
       {r.notes.map((n) => <p className="note" key={n}>{n}</p>)}
+      <Health h={h} />
       <Briefing points={r.briefing} horizon={r.horizon} />
       <Risks risks={r.risks} tab={riskTabOf(searchParams?.risk)} horizon={r.horizon} />
       <Opportunities items={r.opportunities} horizon={r.horizon} />
