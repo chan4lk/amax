@@ -1,6 +1,6 @@
 # Insights: a health board across the company, then the agent briefing
 
-**Change:** 104-insights-health-board · **Created:** 2026-11-20
+**Change:** 138-insights-health-board · **Created:** 2026-11-20
 
 ## Problem
 
@@ -8,7 +8,7 @@ The Insights tab (change 026) is a weekly agent briefing: points, risks, opportu
 
 ## Mock Delta
 
-Insights is rebuilt top to bottom the way Reports and Allocations were. A health board goes on top: a title row, the original sentence, two hero cards (Delivery health, Money), four figures, spare capacity by month beside a Needs attention list, and a Coming up timeline. Everything already on the page stays below it unchanged. Open `.specclaw/mock/index.html#104-insights-health-board`.
+Insights is rebuilt top to bottom the way Reports and Allocations were. A health board goes on top: a title row, the original sentence, two hero cards (Delivery health, Money), four figures, spare capacity by month beside a Needs attention list, and a Coming up timeline. Everything already on the page stays below it unchanged. Open `.specclaw/mock/index.html#138-insights-health-board`.
 
 ## Acceptance Criteria
 
