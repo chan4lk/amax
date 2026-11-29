@@ -26,8 +26,8 @@ describe.skipIf(!hasDb)("the insights agents (Postgres)", () => {
     configureAi({ provider, db: db.app, model: "claude-haiku-5-5" });
     expect(await writeBriefing(T, step)).toEqual({ summary: "1 point, 2 without a source dropped" });
     expect(provider.calls[0].tools!.map((t) => t.name)).toEqual(["propose_suggestion"]);
-    expect(provider.calls[0].system).not.toContain("Velocity down 32%");
-    expect(JSON.stringify(provider.calls[0].messages[0])).toContain("Velocity down 32%");
+    expect(provider.calls[0].system).not.toContain("Ayesha Rahman is planned at 120% in December");
+    expect(JSON.stringify(provider.calls[0].messages[0])).toContain("Ayesha Rahman is planned at 120% in December");
     const r = await db.call<Insights>("maya", "get_insights", {});
     expect(r.briefing.map((b) => [b.title, b.asOf, b.sources, b.recordedBy])).toEqual([
       ["Rebalance the December plan", "2026-10-16", [{ label: "allocations", evidenceRef: "/allocations" }], expect.stringMatching(/^job:insights\.briefing for user:/)]]);
@@ -35,11 +35,12 @@ describe.skipIf(!hasDb)("the insights agents (Postgres)", () => {
 
   it("AC2 the risk scan and skills match read allocations, leave, time, hr, learning and presales through contracts as a person, and record what they find with its sources", async () => {
     const db = use();
-    expect(await scanRisks(T)).toEqual({ summary: "2 projects at risk" });
+    expect(await scanRisks(T)).toEqual({ summary: "8 projects at risk" });
     expect(await matchSkills(T)).toEqual({ summary: "1 match" });
     const r = await db.call<Insights>("maya", "get_insights", {});
-    const people = r.risks.filter((x) => x.recordedBy.startsWith("job:insights.risk-scan for user:"));
-    expect(people.map((x) => [x.title, x.body])).toEqual([["Contoso Portal", "Approved leave in the next 30 days: Ayesha Rahman Oct 19–Oct 21"], ["HR Insights", "Approved leave in the next 30 days: Ayesha Rahman Oct 19–Oct 21"]]);
+    const people = r.risks.filter((x) => x.recordedBy.startsWith("job:insights.risk-scan for user:") && x.data.tab === "people");
+    expect(r.risks.filter((x) => x.data.tab === "delivery").map((x) => [x.title, x.data.percent, x.data.action])).toHaveLength(3);
+    expect(people.map((x) => [x.title, x.body])).toEqual([["Contoso Portal", "Ayesha Rahman · 3 days away"], ["HR Insights", "Ayesha Rahman · 3 days away"]]);
     expect(people.every((x) => x.data.tab === "people" && x.sources.some((s) => s.evidenceRef === "/allocations"))).toBe(true);
     const bench = r.opportunities.find((o) => o.key === "bench:2027-01");
     expect([bench?.data.fit, bench?.sources.map((s) => s.evidenceRef)]).toEqual([6, ["/allocations", "/presales"]]);

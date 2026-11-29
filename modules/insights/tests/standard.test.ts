@@ -33,7 +33,7 @@ describe.skipIf(!hasDb)("without the optional modules (Postgres)", () => {
     const r = await db.call<Insights>("maya", "get_insights", {});
     expect(r.notes).toEqual(["Learning isn't installed, so certifications aren't counted."]);
     expect([r.talent.certifications, r.market.utilisation, r.talent.headcount.value.now, r.briefing.length]).toEqual([null, null, 184, 3]);
-    expect(await scanRisks(T)).toEqual({ summary: "No new risks" });
+    expect(await scanRisks(T)).toEqual({ summary: "3 projects at risk" });
     expect(await matchSkills(T)).toEqual({ summary: "Skipped: no allocations to match" });
   }, 240_000);
 });
