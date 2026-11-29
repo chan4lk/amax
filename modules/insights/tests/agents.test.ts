@@ -44,6 +44,11 @@ describe.skipIf(!hasDb)("the insights agents (Postgres)", () => {
     expect(people.every((x) => x.data.tab === "people" && x.sources.some((s) => s.evidenceRef === "/allocations"))).toBe(true);
     const bench = r.opportunities.find((o) => o.key === "bench:2027-01");
     expect([bench?.data.fit, bench?.sources.map((s) => s.evidenceRef)]).toEqual([6, ["/allocations", "/presales"]]);
+    await db.q(sql`update delivery.project set go_live_date = '2026-10-01' where key = 'FLT'`);
+    await scanRisks(T);
+    const after = await db.call<Insights>("maya", "get_insights", {});
+    expect(after.risks.filter((x) => x.data.tab === "delivery").map((x) => x.title)).not.toContain("Fleet Tracker");
+    await db.q(sql`update delivery.project set go_live_date = '2026-10-23' where key = 'FLT'`);
   }, 120_000);
 
   it("AC3 recurring agent work lists every installed module's agent jobs, the inbox agent's scan among them, each switchable", async () => {

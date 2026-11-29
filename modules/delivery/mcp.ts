@@ -23,6 +23,7 @@ import { commitTime, repoTime } from "./server/repo-time";
 import { proposeSetUp, SetUpDraft, SetUpInput, setUpProject } from "./server/set-up-project";
 import { setUpProjectCard } from "./server/set-up-project-card";
 import { MANAGE, ManagerInput, managerCard, proposeManager, setProjectManager } from "./server/manager";
+import { GoLiveInput, setGoLiveDate } from "./server/go-live";
 
 // MCP tools (004): the same queries and services as the screens, so permissions and audit match.
 // Chat (005) runs read tools directly and turns write tools into a confirm card first.
@@ -80,6 +81,8 @@ export const mcpTools: McpToolDef[] = [
   tool({ name: "set_project_manager", description: "Make an active person (userId) the PM of a project. An Admin, or the project's current PM. In chat, \"make Nimal the PM of AMX\": find their userId with get_project_team or list_people first.",
     scope: "write", permission: MANAGE, input: ManagerInput, propose: proposeManager, card: managerCard,
     service: setProjectManager, run: (v, a, s = "mcp") => setProjectManager(ctxFor(v, s), a) }),
+  tool({ name: "set_go_live_date", description: "Set, change or clear the day a project must be live in production (YYYY-MM-DD), by its key. An Admin, or the project's PM. Insights uses it to judge the risk of missing the date. In chat, \"AMX goes live on 15 December\".",
+    scope: "write", permission: MANAGE, input: GoLiveInput, service: setGoLiveDate, run: (v, a, s = "mcp") => setGoLiveDate(ctxFor(v, s), a) }),
   // 106: create a project and link its repo in one write, from one card the person fills in.
   tool({ name: "set_up_project", description: "Set up a new project in one step: create it and, when a repo is given, link the repo its specclaw proposals sync from (default branch main unless said). You become its manager. Key: 2-10 capitals or digits, e.g. CON. In chat, call it at once, in your first reply, with whatever the user, a pinned record or their projects tell you, and suggest a key from the name; leave out what you don't know (client, billing, repo): the user fills it in on the card. Don't ask for fields in text first.",
     scope: "write", permission: "delivery:project:create", input: SetUpInput, draft: SetUpDraft, propose: proposeSetUp, card: setUpProjectCard,

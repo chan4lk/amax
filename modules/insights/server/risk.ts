@@ -11,44 +11,60 @@ import { deliveryRisk } from "./risk-delivery";
 import { projectRisk } from "./risk-people";
 import { recordInsight, type InsightInput } from "./write";
 
+type Tab = "delivery" | "commercial" | "people";
 const asManager = (tenantId: string, p: ProjectRef) => contextFor.job(tenantId, JOBS.riskScan, `user:${p.managerUserId}`);
-const save = async (tenantId: string, p: ProjectRef, row: InsightInput | null) => (row ? (await recordInsight(asManager(tenantId, p), row), 1) : 0);
+
+async function save(tenantId: string, p: ProjectRef, row: InsightInput | null) {
+  if (!row) return [];
+  await recordInsight(asManager(tenantId, p), row);
+  return [row.key!];
+}
+
+async function retire(db: Db, tenantId: string, tab: Tab, kept: string[]) {
+  const keep = kept.length ? sql`and key not in (${sql.join(kept.map((k) => sql`${k}`), sql`, `)})` : sql``;
+  await withTenant(db, tenantId, (tx) => tx.execute(sql`update insights.insight set superseded_at = now() where key like ${`risk:${tab}:%`} and superseded_at is null ${keep}`));
+}
 
 async function deliveryRows(db: Db, tenantId: string, projects: ProjectRef[], today: string) {
-  const schedules = await withTenant(db, tenantId, (tx) => listProjectSchedules(tx));
-  let n = 0;
+  const schedules = await withTenant(db, tenantId, (tx) => listProjectSchedules(tx, projects.map((p) => p.id)));
+  const kept: string[] = [];
   for (const p of projects) {
     const sched = schedules.find((x) => x.id === p.id);
     if (!sched) continue;
-    const prior = await withTenant(db, tenantId, (tx) => tx.execute(sql`select data->>'trend' as trend from insights.insight where key = ${`risk:delivery:${p.key}`} and superseded_at is null`));
-    n += await save(tenantId, p, deliveryRisk(p, sched, today, (prior[0]?.trend as string | undefined) ?? "steady"));
+    const prior = await withTenant(db, tenantId, (tx) => tx.execute(sql`select data->>'percent' as percent from insights.insight where key = ${`risk:delivery:${p.key}`} and superseded_at is null`));
+    kept.push(...(await save(tenantId, p, deliveryRisk(p, sched, today, prior[0]?.percent == null ? null : Number(prior[0].percent)))));
   }
-  return n;
+  return kept;
 }
 
 async function commercialRows(db: Db, tenantId: string, projects: ProjectRef[], today: string) {
-  if (!(await withTenant(db, tenantId, (tx) => installed(tx, "finance.contract")))) return 0;
-  let n = 0;
+  if (!(await withTenant(db, tenantId, (tx) => installed(tx, "finance.contract")))) return null;
+  const kept: string[] = [];
   for (const p of projects) {
-    const contract = (await withTenant(db, tenantId, (tx) => listContractRefs(tx, asManager(tenantId, p)))).find((c) => c.projectId === p.id);
-    n += await save(tenantId, p, contract ? commercialRisk(p, contract, today) : null);
+    const contracts = (await withTenant(db, tenantId, (tx) => listContractRefs(tx, asManager(tenantId, p)))).filter((c) => c.projectId === p.id);
+    kept.push(...(await save(tenantId, p, commercialRisk(p, contracts, today))));
   }
-  return n;
+  return kept;
 }
 
 async function peopleRows(db: Db, tenantId: string, projects: ProjectRef[], today: string) {
-  let n = 0;
+  const kept: string[] = [];
   for (const p of projects) {
     const v = await host().viewerFor(tenantId, p.managerUserId!);
-    n += await save(tenantId, p, v ? await withTenant(db, tenantId, (tx) => projectRisk(tx, v, p, today)) : null);
+    kept.push(...(await save(tenantId, p, v ? await withTenant(db, tenantId, (tx) => projectRisk(tx, v, p, today)) : null)));
   }
-  return n;
+  return kept;
 }
 
 export async function scanRisks(tenantId: string) {
   const db = getRuntime().db;
   const [{ today }, all] = await withTenant(db, tenantId, async (tx) => [await settingsOf(tx), await listProjectRefs(tx)] as const);
   const projects = all.filter((x) => x.managerUserId);
-  const n = (await deliveryRows(db, tenantId, projects, today)) + (await commercialRows(db, tenantId, projects, today)) + (await peopleRows(db, tenantId, projects, today));
+  let n = 0;
+  for (const [tab, kept] of [["delivery", await deliveryRows(db, tenantId, projects, today)], ["commercial", await commercialRows(db, tenantId, projects, today)], ["people", await peopleRows(db, tenantId, projects, today)]] as const) {
+    if (!kept) continue;
+    await retire(db, tenantId, tab, kept);
+    n += kept.length;
+  }
   return { summary: n ? `${n} project${n === 1 ? "" : "s"} at risk` : "No new risks" };
 }

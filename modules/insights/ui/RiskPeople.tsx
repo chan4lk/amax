@@ -10,7 +10,7 @@ function Badges({ people, away, fallback }: { people: Away[]; away: number; fall
   if (!shown.length) return <span className="away-none">{fallback}</span>;
   return (
     <span className="away">{shown.map((x, i) => (
-      <span key={x.name} className={i === 0 ? "away-p top" : "away-p"}>
+      <span key={i} className={i === 0 ? "away-p top" : "away-p"}>
         <i aria-hidden="true">{initials(x.name)}</i>
         <span><b>{x.name}</b><small>{x.days} day{x.days === 1 ? "" : "s"}{i === 0 && away > 1 ? " · biggest effect" : ""}</small></span>
       </span>))}

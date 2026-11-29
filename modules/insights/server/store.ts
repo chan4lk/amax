@@ -16,9 +16,14 @@ export const toInsight = (r: Record<string, unknown>): InsightRef => ({
 
 // An insight shows to a viewer who may read insights in its legal entity and holds what it needs
 // there (a People risk needs hr:read), and only while it has a source (AC-1).
-export const sees = (v: Viewer, i: { scope: string | null; needs: string | null; sources: InsightSource[] }) => {
+const ofMyProjects = (v: Viewer, data?: Record<string, unknown>) => {
+  const id = data?.projectId;
+  return typeof id !== "string" || v.actualRoles.includes("Admin") || !v.managedProjects.length || v.managedProjects.includes(id);
+};
+
+export const sees = (v: Viewer, i: { scope: string | null; needs: string | null; sources: InsightSource[]; data?: Record<string, unknown> }) => {
   const at = i.scope ? { legalEntityId: i.scope } : {};
-  return i.sources.length > 0 && can(v, READ, at) && (!i.needs || can(v, i.needs, at));
+  return i.sources.length > 0 && can(v, READ, at) && (!i.needs || can(v, i.needs, at)) && ofMyProjects(v, i.data);
 };
 
 const live = sql`i.superseded_at is null and i.dismissed_at is null`;
