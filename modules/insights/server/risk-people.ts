@@ -7,7 +7,7 @@ import { approvedLeave } from "@amax/leave/contracts";
 import { projectHours } from "@amax/time/contracts";
 import type { InsightSource } from "../contracts";
 import { addDays, monthEnd, shortDay } from "./days";
-import { sum, weekdays } from "./risk-days";
+import { sum, weekdays, windowEnd } from "./risk-days";
 import { installed } from "./read";
 import type { InsightInput } from "./write";
 
@@ -19,8 +19,9 @@ async function hoursDrop(tx: Tx, v: Viewer, projectId: string, today: string) {
   return before > 0 && now < before * 0.75 ? Math.round((1 - now / before) * 100) : 0;
 }
 
-export async function projectRisk(tx: Tx, v: Viewer, p: ProjectRef, today: string): Promise<InsightInput | null> {
-  const range = { from: addDays(today, 1), to: addDays(today, WINDOW) };
+export async function projectRisk(tx: Tx, v: Viewer, p: ProjectRef, today: string, goLive: string | null): Promise<InsightInput | null> {
+  const range = { from: addDays(today, 1), to: windowEnd(today, WINDOW, goLive) };
+  if (range.to < range.from) return null;
   const plan = (await installed(tx, "allocations.allocation")) ? (await listAllocations(tx, v, { ...range, projectIds: [p.id] })).rows : [];
   const leave = plan.length && (await installed(tx, "leave.request")) ? await approvedLeave(tx, v, { ...range, personIds: plan.map((a) => a.personId) }) : [];
   const names = new Map((await listPeople(tx, v, { ids: plan.map((a) => a.personId) })).map((x) => [x.id, x.name]));
@@ -40,6 +41,6 @@ export async function projectRisk(tx: Tx, v: Viewer, p: ProjectRef, today: strin
   const top = byPerson[0], s = (n: number) => (n === 1 ? "" : "s");
   const body = [top ? `${top.name} · ${top.days} day${s(top.days)} away${byPerson.length > 1 ? ` +${byPerson.length - 1} more` : ""}` : "", drop ? `Hours down ${drop}%` : ""].filter(Boolean).join(" · ");
   return { kind: "risk", key: `risk:people:${p.key}`, title: p.name, body, confidence: lost && drop ? "high" : "medium", asOf: today, scope: p.legalEntityId, needs: "hr:read",
-    data: { tab: "people", projectId: p.id, percent: Math.min(95, Math.max(Math.round((lost / Math.max(planned, 1)) * 100), drop)), due: p.client, action: "Ask amax", project: p.key, windowDays: WINDOW, drop, away: byPerson.length,
+    data: { tab: "people", projectId: p.id, percent: Math.min(95, Math.max(Math.round((lost / Math.max(planned, 1)) * 100), drop)), due: p.client, action: "Ask amax", project: p.key, windowDays: WINDOW, until: range.to < addDays(today, WINDOW) ? range.to : null, drop, away: byPerson.length,
       people: byPerson.slice(0, 4).map((x) => ({ name: x.name, days: x.days, when: x.when.slice(0, 3), share: lost ? Math.round((x.lost / lost) * 100) : 0 })) }, sources };
 }

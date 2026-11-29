@@ -7,3 +7,7 @@ export const weekdays = (from: string, to: string) => {
   for (let d = from; d <= to; d = addDays(d, 1)) if (![0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay())) n++;
   return n;
 };
+export const windowEnd = (today: string, days: number, goLive: string | null) => {
+  const end = addDays(today, days);
+  return goLive && goLive < end ? goLive : end;
+};

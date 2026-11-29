@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { commercialRisk } from "../server/risk-commercial";
+import { windowEnd } from "../server/risk-days";
 import { deliveryRisk } from "../server/risk-delivery";
 
 const p = { id: "p1", key: "FLT", name: "Fleet Tracker", client: "Acme", billing: "t&m", managerUserId: "u1", managerName: "Maya", legalEntityId: null };
@@ -32,5 +33,11 @@ describe("projects at risk", () => {
     expect(commercialRisk(p, [{ ...contract, value: "0" }], "2026-10-16")).toBeNull();
     const two = commercialRisk(p, [contract, { ...contract, id: "c2", value: "90000.00", invoiced: "0.00" }], "2026-10-16");
     expect(two?.data).toMatchObject({ invoiced: 50, left: 50 });
+  });
+
+  it("AC7 the people window ends at the go-live date, or after 90 days when there is none or it is later", () => {
+    expect(windowEnd("2026-10-16", 90, "2026-10-23")).toBe("2026-10-23");
+    expect(windowEnd("2026-10-16", 90, null)).toBe("2027-01-14");
+    expect(windowEnd("2026-10-16", 90, "2027-03-01")).toBe("2027-01-14");
   });
 });

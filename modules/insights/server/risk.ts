@@ -47,11 +47,11 @@ async function commercialRows(db: Db, tenantId: string, projects: ProjectRef[], 
   return kept;
 }
 
-async function peopleRows(db: Db, tenantId: string, projects: ProjectRef[], today: string) {
+async function peopleRows(db: Db, tenantId: string, projects: ProjectRef[], today: string, goLive: Map<string, string | null>) {
   const kept: string[] = [];
   for (const p of projects) {
     const v = await host().viewerFor(tenantId, p.managerUserId!);
-    kept.push(...(await save(tenantId, p, v ? await withTenant(db, tenantId, (tx) => projectRisk(tx, v, p, today)) : null)));
+    kept.push(...(await save(tenantId, p, v ? await withTenant(db, tenantId, (tx) => projectRisk(tx, v, p, today, goLive.get(p.id) ?? null)) : null)));
   }
   return kept;
 }
@@ -60,8 +60,9 @@ export async function scanRisks(tenantId: string) {
   const db = getRuntime().db;
   const [{ today }, all] = await withTenant(db, tenantId, async (tx) => [await settingsOf(tx), await listProjectRefs(tx)] as const);
   const projects = all.filter((x) => x.managerUserId);
+  const goLive = new Map((await withTenant(db, tenantId, (tx) => listProjectSchedules(tx, projects.map((p) => p.id)))).map((s) => [s.id, s.goLiveDate]));
   let n = 0;
-  for (const [tab, kept] of [["delivery", await deliveryRows(db, tenantId, projects, today)], ["commercial", await commercialRows(db, tenantId, projects, today)], ["people", await peopleRows(db, tenantId, projects, today)]] as const) {
+  for (const [tab, kept] of [["delivery", await deliveryRows(db, tenantId, projects, today)], ["commercial", await commercialRows(db, tenantId, projects, today)], ["people", await peopleRows(db, tenantId, projects, today, goLive)]] as const) {
     if (!kept) continue;
     await retire(db, tenantId, tab, kept);
     n += kept.length;
