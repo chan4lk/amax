@@ -1,0 +1,50 @@
+# Insights: Projects at risk, computed from real data
+
+**Change:** 140-insights-risks-real-facts · **Created:** 2026-11-26 · **Review:** change
+
+**Status:** backfill. The product owner told the build to go ahead without the specclaw flow (2026-11-26, "I will tell you when to use specclaw") and asked for this proposal on 2026-11-29. The code is built and was shown on screen; **approval is pending**. `agent-briefs.md` keeps the first build instructions, which describe an earlier design that was replaced, so this page is the source of truth.
+
+## Problem
+
+The three tabs of "Projects at risk" on Insights showed typed sample rows: a risk percentage nobody could explain (71%, 48%), a typed "worse" trend, typed sentences, a "Due Nov 14" with no meaning, and People risks that looked only at one month and named no person. A reader could not tell what the number meant, where it came from or what to do. Delivery now says how late a project will be against its go-live date, Commercial says how much is invoiced, and People says who is away and how much that costs the plan, all computed by the daily risk scan from the real tabs.
+
+## Mock Delta
+
+The card keeps its title, its Delivery / Commercial / People switch and its pin. Under it each tab is one slim line per project, worst first, so ten or twenty projects still read at a glance. Each line has a tinted accent (red, amber or green; violet for Commercial), the project name and its date or contract kind, a one-line headline, a bar, a big percentage with a plain label, Ask amax (See more on People) and a pin. Nothing opens on click and nothing shows a formula or a money amount. See [`140-insights-risks-real-facts`](../../mock/index.html#140-insights-risks-real-facts).
+
+**Out of scope** (separate, uncommitted work on the same page, to get its own change): the health board tiles (Delivery health ring, Money as percentages, Planned utilisation, Over-allocated months, Timesheets) and the page-wide Reports-style restyle.
+
+## Acceptance Criteria
+
+1. **AC-1** Each of the three tabs lists one line per project the viewer may see (a PM sees the projects they manage, Admin sees all), worst first, so the card stays short with many projects. A project without the data its tab needs gets no line. The typed Delivery and Commercial sample rows are gone from the seed data.
+2. **AC-2** Delivery reads each active project through Delivery's `contracts.ts` (new `listProjectSchedules`): go-live date, sprint start, sprint tasks done, and the tasks still open on the project's proposals that are not released or withdrawn. Delivery gains one column, `delivery.project.go_live_date` (migration 0025), seeded for the three demo projects (HR Insights also gets its Kanban cycle dates so a pace exists).
+3. **AC-3** The Delivery percentage is the share of the needed time that is missing: pace is sprint tasks done divided by days since the sprint start (at least 1); days needed is open tasks divided by pace; days left is go-live minus today; risk is 1 minus days left over days needed, between 0 and 95 (95 when nothing is done). A project with no go-live date, no sprint start, no open tasks or a go-live date already past gets no row. The result is stored by the daily risk scan as `risk:delivery:<KEY>`, as the project's manager, with the figures it used. A unit test covers the formula and the no-row cases.
+4. **AC-4** A Delivery line shows the name, "Live <date>", the trend, a headline ("18 days late. Done about Nov 10." / "On time, N days to spare." / "Nothing finished yet."), "Today · <date>" and "Goal · <date>", a progress bar toward the goal flag at its right end (solid is where the work will be on goal day, striped red is what is still missing, a dot marks it with "You will be here on <goal>"), and the percentage labelled "of the time is missing". Projects whose go-live is beyond the horizon (90 days, or 365 for 12 months) are left out.
+5. **AC-5** The Delivery trend keeps the value of the project's previous stored row ("steady" when there is none). It shows "↓ worse" in red, "↑ better" in green and "steady" in yellow, and the same labels are used on the other tabs.
+6. **AC-6** Commercial reads each project's contract through Finance's `listContractRefs` (finance:read per legal entity) and stores `risk:commercial:<KEY>` with only percentages: invoiced share of the contract value and the share still to invoice, plus the contract kind. The row needs `finance:read`, so others do not see it. No amount appears in the stored row or on screen; a unit test checks the row contains none. The line reads "72% invoiced. 28% still to invoice." with a violet bar and the percentage labelled "invoiced".
+7. **AC-7** People covers the next 90 days (tomorrow to today plus 90), month by month: for each person and month, planned work is the working days of that month inside the window times their allocation percent, and lost work is their approved leave days in the same stretch times it. The project's percentage is lost over planned, or the drop in logged hours if that is higher, capped at 95. The row stores up to four people with days, dates and share of the gap, and how many are away.
+8. **AC-8** A People line shows the project and its client, the label "Away · next 90 days", the two people with the biggest effect as initials badges ("5 days", the first tagged "biggest effect") and "+N more", a thin bar of plan on track against at risk, and the percentage labelled "of the plan at risk". It has no trend. Its button reads "See more".
+9. **AC-9** Every line has a PinButton that resolves to its insight, and one amax button. The Ask amax prompts are conversational and never explain a formula: Delivery asks for a short summary and suggestions marked 🔴 now, 🟠 soon, 🟢 keep an eye on; Commercial asks how it is going so far in words with no numbers, amounts or percentages; People (See more) asks who else is away and how much each person matters. The Insights chat rules say the same, so replies follow it.
+10. **AC-10** Insights imports other modules only through their `contracts.ts` (Delivery, Finance, Allocations, Leave, HR, Time); `pnpm check:graph` passes. The tabs work in light and dark and at phone width, with keyboard use and reduced motion respected.
+11. **AC-11** Nothing else on Insights is removed or reworded by this change. Existing tests that asserted the old sample rows are updated; the Insights tests pass.
+
+## Tasks
+
+- [ ] `T1` — The three slim-line views of Projects at risk: Delivery bar and headline, Commercial shares, People badges with See more, trend labels and the Ask amax prompts (AC-1, AC-4, AC-5, AC-8, AC-9, AC-10, AC-11)
+  Files: modules/insights/ui/Risks.tsx, modules/insights/ui/insights.css
+- [ ] `T2` — Delivery data: the go-live column, the schedule read through Delivery's contract and the seeded dates (AC-2)
+  Files: modules/delivery/db/migrations/0025_go_live_date.sql, modules/delivery/contracts.ts, modules/delivery/fixtures/index.ts
+- [ ] `T3` — The daily risk scan computes and stores the Delivery, Commercial and People rows, and the typed sample rows are removed from the seed (AC-1, AC-3, AC-6, AC-7)
+  Files: modules/insights/server/risk.ts, modules/insights/fixtures/data.ts
+  Depends: T2
+- [ ] `T4` — Chat rules for answers to the Ask amax prompts (AC-9)
+  Files: modules/insights/chat-rules.ts
+- [ ] `T5` — Tests: formula and no-row cases, trend carry-over, Commercial shares with no amounts, and the existing tests updated for the new rows (AC-3, AC-6, AC-11)
+  Files: modules/insights/tests/delivery-risk.test.ts, modules/insights/tests/agents.test.ts, modules/insights/tests/insights.test.ts, modules/insights/tests/standard.test.ts
+  Depends: T3
+
+## Verify
+
+<!-- Filled by verify: a **Verdict:** PASS|FAIL line, then one `- AC-n: pass|fail — evidence`
+     line per criterion, quality before → after, preset check, and screenshot paths
+     (or "compared by eye: <who>"). -->
