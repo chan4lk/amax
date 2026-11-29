@@ -1,44 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { deliveryRisk } from "../server/risk";
+import { commercialRisk } from "../server/risk-commercial";
+import { deliveryRisk } from "../server/risk-delivery";
 
 const p = { id: "p1", key: "FLT", name: "Fleet Tracker", client: "Acme", billing: "t&m", managerUserId: "u1", managerName: "Maya", legalEntityId: null };
-const sched = (over: Partial<Parameters<typeof deliveryRisk>[1]> = {}) => ({ id: "p1", key: "FLT", goLiveDate: "2026-10-23", sprintStart: "2026-10-12", sprintDone: 5, tasksLeft: 31, ...over });
-const pct = (over = {}) => deliveryRisk(p, sched(over), "2026-10-16", "steady")?.data?.percent;
+const sched = (over = {}) => ({ id: "p1", key: "FLT", goLiveDate: "2026-10-23", sprintStart: "2026-10-12", sprintDone: 5, tasksLeft: 31, ...over });
+const risk = (over = {}, trend = "steady") => deliveryRisk(p, sched(over), "2026-10-16", trend);
+const contract = { id: "c1", projectId: "p1", legalEntityId: "e1", kind: "tm" as const, currency: "USD", value: "210000.00", invoiced: "151200.00", open: "18315.00" };
 
-describe("delivery risk of missing the production date", () => {
-  it("1 - days left / days needed: 31 tasks at 1.25 a day need 24.8 days, 7 remain", () => {
-    expect(pct()).toBe(72);
+describe("projects at risk", () => {
+  it("AC3 delivery risk is 1 minus days left over days needed, and a project that cannot be judged gets no row", () => {
+    expect(risk()?.data?.percent).toBe(72);
+    expect(risk({ goLiveDate: "2026-12-01" })?.data?.percent).toBe(0);
+    expect(risk({ sprintDone: 0 })?.data?.percent).toBe(95);
+    for (const none of [{ goLiveDate: null }, { sprintStart: null }, { tasksLeft: 0 }, { goLiveDate: "2026-10-10" }]) expect(risk(none)).toBeNull();
   });
-  it("is 0 when there is enough time, and 100-capped at 95 when no task is done", () => {
-    expect(pct({ goLiveDate: "2026-12-01" })).toBe(0);
-    expect(pct({ sprintDone: 0 })).toBe(95);
-  });
-  it("makes no estimate without a date, a sprint start, open tasks, or once the date has passed", () => {
-    expect(pct({ goLiveDate: null })).toBeUndefined();
-    expect(pct({ sprintStart: null })).toBeUndefined();
-    expect(pct({ tasksLeft: 0 })).toBeUndefined();
-    expect(pct({ goLiveDate: "2026-10-10" })).toBeUndefined();
-  });
-  it("writes the working in plain words and keeps the given trend", () => {
-    const r = deliveryRisk(p, sched(), "2026-10-16", "worse")!;
-    expect(r.data).toMatchObject({ tab: "delivery", trend: "worse", action: "Ask amax", daysLeft: 7, tasksLeft: 31 });
+
+  it("AC4 AC5 the headline says how late and when it is done, and the trend of the previous run is kept", () => {
+    const r = risk({}, "worse")!;
     expect(r.body).toBe("18 days late. Done about Nov 10.");
-    expect(r.data?.how).toContain("31 tasks left");
-    expect(r.data?.how).toContain("1.3 a day");
+    expect(r.data).toMatchObject({ tab: "delivery", trend: "worse", action: "Ask amax", daysLeft: 7, tasksLeft: 31 });
+    expect(risk({ goLiveDate: "2026-12-01" })?.body).toMatch(/^On time/);
   });
-});
 
-import { commercialRisk } from "../server/risk";
-describe("commercial: how much of the contract is invoiced", () => {
-  const contract = { id: "c1", projectId: "p1", legalEntityId: "e1", kind: "tm" as const, currency: "USD", value: "210000.00", invoiced: "151200.00", open: "18315.00" };
-  it("stores shares only: 72% invoiced, 28% still to invoice, and no amount", () => {
+  it("AC6 commercial stores shares only: 72% invoiced, 28% still to invoice, no amount, finance access needed", () => {
     const r = commercialRisk(p, contract, "2026-10-16")!;
     expect(r.body).toBe("72% invoiced. 28% still to invoice.");
     expect(r.data).toMatchObject({ tab: "commercial", invoiced: 72, left: 28 });
     expect(JSON.stringify(r)).not.toMatch(/210000|151200|18315/);
     expect(r.needs).toBe("finance:read");
-  });
-  it("makes no row for a contract with no value", () => {
     expect(commercialRisk(p, { ...contract, value: "0" }, "2026-10-16")).toBeNull();
   });
 });

@@ -111,18 +111,7 @@ export async function listProjectRefs(tx: Tx): Promise<ProjectRef[]> {
   return (await tx.execute(sql`select id, key, name, client, billing, manager_user_id, manager_name, legal_entity_id from delivery.project where status = 'active' order by name`)).map(toRef);
 }
 
-/**
- * What a project's delivery pace says about its production date (Insights' risk scan reads it). `tasksLeft` adds up the tasks
- * still open on the project's proposals that are not released or withdrawn; `sprintDone` and `sprintStart` give the pace.
- * Any of the dates can be null: the scan then makes no estimate.
- */
-export type ProjectSchedule = { id: string; key: string; goLiveDate: string | null; sprintStart: string | null; sprintDone: number; tasksLeft: number };
-export async function listProjectSchedules(tx: Tx): Promise<ProjectSchedule[]> {
-  const rows = await tx.execute(sql`select pr.id, pr.key, pr.go_live_date::text as go_live, pr.sprint_start::text as sprint_start, pr.sprint_done,
-      coalesce((select sum(greatest(p.tasks_total - p.tasks_done, 0)) from delivery.proposal p where p.project_id = pr.id and p.phase <> 'released' and not ${withdrawnIn("p")}), 0) as left
-    from delivery.project pr where pr.status = 'active'`);
-  return rows.map((r) => ({ id: r.id as string, key: r.key as string, goLiveDate: (r.go_live as string | null) ?? null, sprintStart: (r.sprint_start as string | null) ?? null, sprintDone: Number(r.sprint_done ?? 0), tasksLeft: Number(r.left) }));
-}
+export { listProjectSchedules, type ProjectSchedule } from "./server/schedule";
 
 export async function getProjectRef(tx: Tx, keyOrId: string): Promise<ProjectRef | null> {
   const [r] = await tx.execute(sql`select id, key, name, client, billing, manager_user_id, manager_name, legal_entity_id from delivery.project where key = ${keyOrId} or id::text = ${keyOrId}`);

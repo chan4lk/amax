@@ -30,16 +30,16 @@ The card keeps its title, its Delivery / Commercial / People switch and its pin.
 
 ## Tasks
 
-- [ ] `T1` — The three slim-line views of Projects at risk: Delivery bar and headline, Commercial shares, People badges with See more, trend labels and the Ask amax prompts (AC-1, AC-4, AC-5, AC-8, AC-9, AC-10, AC-11)
+- [x] `T1` — The three slim-line views of Projects at risk: Delivery bar and headline, Commercial shares, People badges with See more, trend labels and the Ask amax prompts (AC-1, AC-4, AC-5, AC-8, AC-9, AC-10, AC-11)
   Files: modules/insights/ui/Risks.tsx, modules/insights/ui/insights.css
-- [ ] `T2` — Delivery data: the go-live column, the schedule read through Delivery's contract and the seeded dates (AC-2)
+- [x] `T2` — Delivery data: the go-live column, the schedule read through Delivery's contract and the seeded dates (AC-2)
   Files: modules/delivery/db/migrations/0025_go_live_date.sql, modules/delivery/contracts.ts, modules/delivery/fixtures/index.ts
-- [ ] `T3` — The daily risk scan computes and stores the Delivery, Commercial and People rows, and the typed sample rows are removed from the seed (AC-1, AC-3, AC-6, AC-7)
+- [x] `T3` — The daily risk scan computes and stores the Delivery, Commercial and People rows, and the typed sample rows are removed from the seed (AC-1, AC-3, AC-6, AC-7)
   Files: modules/insights/server/risk.ts, modules/insights/fixtures/data.ts
   Depends: T2
-- [ ] `T4` — Chat rules for answers to the Ask amax prompts (AC-9)
+- [x] `T4` — Chat rules for answers to the Ask amax prompts (AC-9)
   Files: modules/insights/chat-rules.ts
-- [ ] `T5` — Tests: formula and no-row cases, trend carry-over, Commercial shares with no amounts, and the existing tests updated for the new rows (AC-3, AC-6, AC-11)
+- [x] `T5` — Tests: formula and no-row cases, trend carry-over, Commercial shares with no amounts, and the existing tests updated for the new rows (AC-3, AC-6, AC-11)
   Files: modules/insights/tests/delivery-risk.test.ts, modules/insights/tests/agents.test.ts, modules/insights/tests/insights.test.ts, modules/insights/tests/standard.test.ts
   Depends: T3
 
