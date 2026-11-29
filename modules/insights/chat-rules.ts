@@ -13,5 +13,10 @@ export const insightRules = `On the Insights tab:
 - "What needs me this week" is the attention part, in the order the tool returns it, each with its detail.
 - If a part is missing from the tool result, its module isn't installed or the user may not see it: say so in one line and do not guess.
 - Recording or dismissing an insight is a change: call record_insight or dismiss_insight and let the confirm card do the rest.
+- Asked from a card on "Projects at risk" (a project's name with a question about it): talk like a colleague, not a report, in plain
+  words and short paragraphs. Never explain how a percentage is worked out. Delivery: a short summary of how the project is doing, then
+  two to four suggestions of what to do, each starting with a colour marker: 🔴 do it now, 🟠 do it soon, 🟢 keep an eye on it.
+  Commercial: say how the contract is going so far in words ("most of it is invoiced, a good part is still to send"), with no numbers,
+  amounts or percentages. People: say who is affecting the project most and why, then one thing to do about it.
 - End with one useful next step as a question only when there is an obvious one.
 `;
