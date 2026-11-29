@@ -71,3 +71,43 @@
 .insights .switch[aria-checked="false"]{background:var(--ink-3)}
 .insights .switch[aria-checked="false"]::after{right:auto;left:3px}
 .insights .switch:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
+/* Delivery risk stories: one slim line per project; the bar is a progress bar toward the goal flag (solid = where the work will be on goal day, striped = still missing). */
+.insights .stories{display:grid;gap:8px;padding:8px 12px 14px}
+.insights .story{display:flex;align-items:center;gap:8px;padding:2px 6px 2px 0;border-radius:16px;border:1px solid var(--line-2);background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 9%,var(--card)),var(--card) 38%);box-shadow:inset 5px 0 0 var(--tone)}
+.insights .story-open{flex:1;min-width:0;display:grid;grid-template-columns:150px minmax(0,1fr) 112px;align-items:center;gap:18px;padding:12px 8px 12px 20px}
+.insights .story-name b{display:block;font-size:15px}.insights .story-name small{display:block;color:var(--ink-3);font-size:12.5px}
+.insights .story-mid{display:block;min-width:0}
+.insights .story-say{display:block;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--tone)}
+.insights .graph{display:block}
+.insights .g-top,.insights .g-bot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3)}
+.insights .g-goal{font-weight:700;color:var(--ink)}
+.insights .g-bot{position:relative;height:18px;margin-top:8px}.insights .g-bot span{font-weight:600;color:var(--ink);white-space:nowrap}
+.insights .g-track{position:relative;display:block;height:12px;margin-top:5px;border-radius:12px;background:var(--sunken)}
+.insights .g-ok{position:absolute;left:0;top:0;height:100%;border-radius:12px;background:var(--tone)}
+.insights .g-miss{position:absolute;top:0;height:100%;border-radius:0 12px 12px 0;background:repeating-linear-gradient(45deg,var(--coral) 0 4px,transparent 4px 8px);outline:1px solid var(--coral);outline-offset:-1px}
+.insights .g-flag{position:absolute;right:-2px;top:-6px;width:3px;height:24px;border-radius:2px;background:var(--ink)}
+.insights .g-dot{position:absolute;top:-2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--tone);border:3px solid var(--card);box-shadow:0 0 0 2px var(--tone)}
+.insights .story-pct{text-align:right}.insights .story-pct b{display:block;font-size:30px;line-height:1;color:var(--tone)}.insights .story-pct small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:2px}
+.insights .story-act{display:inline-flex;gap:4px;align-items:center}
+.insights .flat{color:var(--amber);font-weight:600}
+@media (max-width:700px){.insights .story{flex-wrap:wrap}.insights .story-open{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding-left:18px}.insights .story-mid{grid-column:1/-1;order:3}.insights .story-act{padding:0 10px 10px 18px}}
+
+/* People: who is affecting the project most */
+.insights .who{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.insights .who li{font-size:12px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink-2)}
+.insights .who li.top{background:color-mix(in srgb,var(--tone) 18%,transparent);color:var(--ink)}
+.insights .who li b{font-weight:700}
+
+.insights .why{display:block;margin-top:8px;font-size:12.5px;color:var(--ink-3)}
+
+/* People: who is away, as small badges */
+.insights .away-k{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.insights .away{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+.insights .away-p{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.insights .away-p.top{background:color-mix(in srgb,var(--tone) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 40%,transparent)}
+.insights .away-p i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tone);color:#fff;font-style:normal;font-size:11.5px;font-weight:800}
+.insights .away-p b{display:block;font-size:13px;line-height:1.15}.insights .away-p small{display:block;font-size:11.5px;color:var(--ink-3)}
+.insights .away-more{font-size:12.5px;font-weight:700;color:var(--ink-3)}
+.insights .away-none{display:block;font-size:13px;color:var(--ink-2);margin-bottom:10px}
+
