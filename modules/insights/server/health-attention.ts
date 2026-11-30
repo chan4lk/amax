@@ -5,6 +5,7 @@ import { reviewStatus } from "@amax/it-access/contracts";
 import { expiringCertifications } from "@amax/learning/contracts";
 import { openChecklists } from "@amax/onboarding/contracts";
 import { listOpenRoles } from "@amax/recruitment/contracts";
+import type { Horizon } from "../contracts";
 import { addDays } from "./days";
 import { installed } from "./read";
 
@@ -12,10 +13,10 @@ export type Cert = { id: string; name: string; person: string; on: string };
 export type Mover = { id: string; name: string; on: string; kind: "joins" | "leaves" };
 const DAY = 86_400_000;
 
-export async function certs(tx: Tx, v: Viewer, today: string): Promise<Cert[] | null> {
+export async function certs(tx: Tx, v: Viewer, today: string, horizon: Horizon = "90d"): Promise<Cert[] | null> {
   if (!(await installed(tx, "learning.certification"))) return null;
   const people = new Map((await listPeople(tx, v, { on: today })).map((p) => [p.id, p.name]));
-  return (await expiringCertifications(tx, today, addDays(today, 90)))
+  return (await expiringCertifications(tx, today, addDays(today, horizon === "12m" ? 365 : 90)))
     .filter((c) => people.has(c.personId) && c.expiresOn)
     .map((c) => ({ id: c.id, name: c.name, person: people.get(c.personId)!, on: c.expiresOn! }));
 }

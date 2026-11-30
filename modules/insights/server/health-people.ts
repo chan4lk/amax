@@ -4,8 +4,9 @@ import { personMonthTotals } from "@amax/allocations/contracts";
 import { listPeople } from "@amax/hr/contracts";
 import { pipelineTotals } from "@amax/presales/contracts";
 import { utilisation, utilisationTarget } from "@amax/reports/contracts";
-import { isoWeekOf, shiftWeek, weekTotals } from "@amax/time/contracts";
-import { monthEnd } from "./days";
+import { isoWeekOf, weekTotals, type IsoWeek } from "@amax/time/contracts";
+import type { Horizon } from "../contracts";
+import { addDays, monthEnd } from "./days";
 import { grouped, monthStart, wide } from "./health-scope";
 import type { Spare } from "./health-types";
 import { installed } from "./read";
@@ -25,11 +26,12 @@ export async function overAllocated(tx: Tx, v: Viewer, months: string[]) {
   return { people: people.map((p) => p.name), months: [...new Set(over.map((r) => r.month.slice(0, 7)))].sort() };
 }
 
-export async function timesheets(tx: Tx, v: Viewer, today: string) {
+export async function timesheets(tx: Tx, v: Viewer, today: string, horizon: Horizon) {
   if (!(await installed(tx, "time.week"))) return null;
-  const last = shiftWeek(isoWeekOf(new Date(`${today}T00:00:00Z`)), -1);
-  const weeks = await weekTotals(tx, v, last);
-  return { week: last.week, open: weeks.filter((w) => w.status === "draft" || w.status === "rejected").length, waiting: weeks.filter((w) => w.status === "submitted").length };
+  const end = addDays(today, horizon === "12m" ? 365 : 90), weeks = new Map<string, IsoWeek>();
+  for (let d = today; d <= end; d = addDays(d, 7)) { const w = isoWeekOf(new Date(`${d}T00:00:00Z`)); weeks.set(`${w.year}-${w.week}`, w); }
+  const sheets = (await Promise.all([...weeks.values()].map((w) => weekTotals(tx, v, w)))).flat();
+  return { week: isoWeekOf(new Date(`${today}T00:00:00Z`)).week, open: sheets.filter((w) => w.status === "draft" || w.status === "rejected").length, waiting: sheets.filter((w) => w.status === "submitted").length };
 }
 
 export async function spare(tx: Tx, v: Viewer, today: string, months: string[]): Promise<Spare> {
