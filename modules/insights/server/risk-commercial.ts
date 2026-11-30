@@ -13,7 +13,7 @@ export function commercialRisk(p: ProjectRef, contracts: ContractRef[], today: s
   return {
     kind: "risk", key: `risk:commercial:${p.key}`, title: p.name, body: `${invoiced}% invoiced. ${left}% still to invoice.${same.length < contracts.length ? ` (${first.currency} contracts only)` : ""}`, confidence: "high", asOf: today,
     scope: p.legalEntityId, needs: "finance:read",
-    data: { tab: "commercial", projectId: p.id, percent: invoiced, invoiced, left, kind: KIND_LABELS[first.kind], due: KIND_LABELS[first.kind], action: "Ask amax", project: p.key },
+    data: { tab: "commercial", projectId: p.id, partial: same.length < contracts.length, percent: invoiced, invoiced, left, kind: KIND_LABELS[first.kind], due: KIND_LABELS[first.kind], action: "Ask amax", project: p.key },
     sources: [{ label: "the contract and invoices in Finance", evidenceRef: "/finance" }],
   };
 }

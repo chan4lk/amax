@@ -16,10 +16,11 @@ export type Horizon = (typeof HORIZONS)[number];
 /** The recurring agent jobs insights runs (029 schedules). */
 export const JOBS = { briefing: "insights.briefing", riskScan: "insights.risk-scan", skillsMatch: "insights.skills-match" } as const;
 
-export const EVENTS = { recorded: "insights.insight.recorded", dismissed: "insights.insight.dismissed" } as const;
+export const EVENTS = { recorded: "insights.insight.recorded", dismissed: "insights.insight.dismissed", retired: "insights.risk.retired" } as const;
 /** Ids and counts only: never the insight's text. */
 export type InsightRecorded = { insightId: string; kind: InsightKind; sources: number; by: string };
 export type InsightDismissed = { insightId: string; kind: InsightKind; by: string };
+export type RisksRetired = { tab: "delivery" | "commercial" | "people"; retired: number; by: string };
 
 /** What an insight rests on, and where to see it: an amax path or an https link. */
 export type InsightSource = { label: string; evidenceRef: string };

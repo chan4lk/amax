@@ -14,7 +14,7 @@ export async function scanRisks(tenantId: string) {
   const shown = new Set<string>();
   for (const [tab, rows] of ran) {
     if (!rows) continue;
-    await retireRisks(asJob(tenantId), { tab, kept: [...rows.saved, ...rows.unknown] });
+    await retireRisks(asJob(tenantId), { tab, kept: [...rows.saved, ...rows.unknown], stale: rows.unknown });
     rows.saved.forEach((key) => shown.add(key.split(":")[2]));
   }
   return { summary: shown.size ? `${shown.size} project${shown.size === 1 ? "" : "s"} at risk` : "No new risks" };

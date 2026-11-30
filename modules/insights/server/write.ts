@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Tx } from "@amax/db";
 import { defineService, type ServiceContext } from "@amax/core/server";
-import { CONFIDENCE, EVENTS, HORIZONS, KINDS, type InsightDismissed, type InsightRecorded } from "../contracts";
+import { CONFIDENCE, EVENTS, HORIZONS, KINDS, type InsightDismissed, type InsightRecorded, type RisksRetired } from "../contracts";
 import { ADMIN, by } from "./read";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "give the day as YYYY-MM-DD");
@@ -47,11 +47,13 @@ export const recordInsight = defineService({
 
 export const retireRisks = defineService({
   name: "insights.insight.retire", action: "insights:record", resource: "insights.insight",
-  input: z.object({ tab: z.enum(["delivery", "commercial", "people"]), kept: z.array(z.string()).max(1000) }),
+  input: z.object({ tab: z.enum(["delivery", "commercial", "people"]), kept: z.array(z.string()).max(100_000), stale: z.array(z.string()).max(100_000).default([]) }),
   async run(tx, a, ctx) {
     const keep = a.kept.length ? sql`and key not in (${sql.join(a.kept.map((k) => sql`${k}`), sql`, `)})` : sql``;
     const rows = await tx.execute(sql`update insights.insight set superseded_at = now() where key like ${`risk:${a.tab}:%`} and superseded_at is null ${keep} returning id`);
-    return { result: { retired: rows.length }, resourceId: ctx.tenantId, after: { tab: a.tab, retired: rows.length } };
+    if (a.stale.length) await tx.execute(sql`update insights.insight set data = data || '{"stale": true}'::jsonb where superseded_at is null and key in (${sql.join(a.stale.map((k) => sql`${k}`), sql`, `)})`);
+    const payload: RisksRetired = { tab: a.tab, retired: rows.length, by: by(ctx) };
+    return { result: { retired: rows.length }, resourceId: ctx.tenantId, after: { tab: a.tab, retired: rows.length, stale: a.stale.length }, events: rows.length ? [{ name: EVENTS.retired, payload }] : [] };
   },
 });
 

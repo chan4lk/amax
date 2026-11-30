@@ -2,7 +2,7 @@ import { declarePayload, defineModule } from "@amax/core";
 import { chatIntents } from "./chat";
 import { insightRules } from "./chat-rules";
 import { chatSuggestions } from "./chat-suggestions";
-import { EVENTS, type InsightDismissed, type InsightRecorded } from "./contracts";
+import { EVENTS, type InsightDismissed, type InsightRecorded, type RisksRetired } from "./contracts";
 import { insightsFixtures } from "./fixtures";
 import { mcpTools } from "./mcp";
 import { insightsOverview } from "./server/overview";
@@ -42,6 +42,7 @@ export default defineModule({
     payloads: {
       [EVENTS.recorded]: declarePayload<InsightRecorded>({ insightId: "plain", kind: "plain", sources: "plain", by: "plain" }),
       [EVENTS.dismissed]: declarePayload<InsightDismissed>({ insightId: "plain", kind: "plain", by: "plain" }),
+      [EVENTS.retired]: declarePayload<RisksRetired>({ tab: "plain", retired: "plain", by: "plain" }),
     },
   },
   fixtures: [insightsFixtures],

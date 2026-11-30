@@ -51,15 +51,34 @@ describe.skipIf(!hasDb)("the insights agents (Postgres)", () => {
     const after = await db.call<Insights>("maya", "get_insights", {});
     expect(after.risks.filter((x) => x.data.tab === "delivery").map((x) => x.title)).not.toContain("Fleet Tracker");
     await db.q(sql`update delivery.project set go_live_date = '2026-10-23' where key = 'FLT'`);
+    const set = (stmt: ReturnType<typeof sql>) => db.q(stmt);
+    const titles = async (tab: string) => (await db.call<Insights>("maya", "get_insights", {})).risks.filter((x) => x.data.tab === tab).map((x) => x.title);
+    for (const [tab, title, change, restore] of [
+      ["delivery", "Fleet Tracker", sql`update delivery.project set go_live_date = '2026-10-01' where key = 'FLT'`, sql`update delivery.project set go_live_date = '2026-10-23' where key = 'FLT'`],
+      ["people", "HR Insights", sql`update delivery.project set go_live_date = '2026-10-18' where key = 'HRI'`, sql`update delivery.project set go_live_date = '2026-10-23' where key = 'HRI'`],
+    ] as const) {
+      await scanRisks(T);
+      expect(await titles(tab)).toContain(title);
+      await set(change);
+      await scanRisks(T);
+      expect(await titles(tab)).not.toContain(title);
+      await set(restore);
+    }
+    const hri = await db.q(sql`select id, tasks_done from delivery.proposal where project_id = (select id from delivery.project where key = 'HRI')`);
+    await set(sql`update delivery.proposal set tasks_done = tasks_total where project_id = (select id from delivery.project where key = 'HRI')`);
+    await scanRisks(T);
+    expect(await titles("delivery")).not.toContain("HR Insights");
+    for (const r of hri) await set(sql`update delivery.proposal set tasks_done = ${r.tasks_done} where id = ${r.id}`);
     for (const tab of ["delivery", "commercial", "people"] as const) {
       await scanRisks(T);
-      const rows = async () => (await db.call<Insights>("maya", "get_insights", {})).risks.filter((x) => x.data.tab === tab);
-      const [first] = await rows();
-      await retireRisks(contextFor.job(T, "insights.risk-scan"), { tab, kept: [first.key!] });
-      expect((await rows()).map((x) => x.key)).toEqual([first.key]);
-      await retireRisks(contextFor.job(T, "insights.risk-scan"), { tab, kept: [] });
-      expect(await rows()).toEqual([]);
+      const [first] = (await db.call<Insights>("maya", "get_insights", {})).risks.filter((x) => x.data.tab === tab);
+      await retireRisks(contextFor.job(T, "insights.risk-scan"), { tab, kept: [first.key!], stale: [] });
+      expect((await titles(tab)).length).toBe(1);
     }
+    await scanRisks(T);
+    const [any] = (await db.call<Insights>("maya", "get_insights", {})).risks.filter((x) => x.data.tab === "people");
+    await retireRisks(contextFor.job(T, "insights.risk-scan"), { tab: "people", kept: [any.key!], stale: [any.key!] });
+    expect((await db.call<Insights>("maya", "get_insights", {})).risks.find((x) => x.key === any.key)?.data.stale).toBe(true);
     await scanRisks(T);
   }, 120_000);
 

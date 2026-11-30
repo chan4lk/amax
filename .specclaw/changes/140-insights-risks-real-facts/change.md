@@ -54,6 +54,9 @@ The card keeps its title, its Delivery / Commercial / People switch and its pin.
 - [x] `T9` — Review round 2 fixes: retiring rows is an audited service, projects the scan could not evaluate keep their row, the trend baseline is an earlier day, the schedule read applies the reader's scope, one definition of a wide viewer, several currencies are said, contracts are read once per manager, the summary counts projects (AC-1, AC-2, AC-3, AC-5, AC-6)
   Files: modules/insights/server/write.ts, modules/insights/server/risk.ts, modules/insights/server/risk-rows.ts, modules/insights/server/risk-commercial.ts, modules/insights/server/store.ts, modules/delivery/server/schedule.ts, modules/insights/tests/agents.test.ts, modules/insights/tests/delivery-risk.test.ts, modules/delivery/tests/go-live.test.ts
   Depends: T8
+- [x] `T10` — Round 3 fixes done early, before the review was dropped from this change: retiring a risk emits an event, a row the scan could not refresh is marked "not refreshed", a partial-currency Commercial row says so in its data, and tests drive the scan (AC-1, AC-3, AC-6)
+  Files: modules/insights/contracts.ts, modules/insights/module.ts, modules/insights/server/write.ts, modules/insights/server/risk.ts, modules/insights/server/risk-commercial.ts, modules/insights/ui/RiskPeople.tsx, modules/insights/tests/agents.test.ts
+  Depends: T9
 
 ## Verify
 
