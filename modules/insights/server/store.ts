@@ -16,7 +16,7 @@ export const toInsight = (r: Record<string, unknown>): InsightRef => ({
 
 // An insight shows to a viewer who may read insights in its legal entity and holds what it needs
 // there (a People risk needs hr:read), and only while it has a source (AC-1).
-const ofMyProjects = (v: Viewer, data?: Record<string, unknown>) => {
+export const ofMyProjects = (v: Viewer, data?: Record<string, unknown>) => {
   const id = data?.projectId;
   return typeof id !== "string" || v.actualRoles.includes("Admin") || !v.managedProjects.length || v.managedProjects.includes(id);
 };

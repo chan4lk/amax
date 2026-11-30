@@ -7,7 +7,7 @@ import { approvedLeave } from "@amax/leave/contracts";
 import { projectHours } from "@amax/time/contracts";
 import type { InsightSource } from "../contracts";
 import { addDays, monthEnd, shortDay } from "./days";
-import { sum, weekdays, windowEnd } from "./risk-days";
+import { personMonths, sum, weekdays, windowEnd } from "./risk-days";
 import { installed } from "./read";
 import type { InsightInput } from "./write";
 
@@ -27,9 +27,7 @@ export async function projectRisk(tx: Tx, v: Viewer, p: ProjectRef, today: strin
   const names = new Map((await listPeople(tx, v, { ids: plan.map((a) => a.personId) })).map((x) => [x.id, x.name]));
   const stretch = (a: { month: string }) => ({ from: a.month > range.from ? a.month : range.from, to: monthEnd(a.month.slice(0, 7)) < range.to ? monthEnd(a.month.slice(0, 7)) : range.to });
   const leaveIn = (id: string, from: string, to: string) => sum(leave.filter((l) => l.personId === id && l.startsOn <= to && l.endsOn >= from).map((l) => (l.halfDay ? 0.5 : weekdays(l.startsOn > from ? l.startsOn : from, l.endsOn < to ? l.endsOn : to))));
-  const rows = new Map<string, { id: string; month: string; percent: number }>();
-  for (const a of plan) { const k = `${a.personId}|${a.month}`; rows.set(k, { id: a.personId, month: a.month, percent: (rows.get(k)?.percent ?? 0) + a.percent }); }
-  const month = [...rows.values()].map((a) => { const t = stretch(a); return { id: a.id, percent: a.percent, days: t.from <= t.to ? leaveIn(a.id, t.from, t.to) : 0, planned: t.from <= t.to ? weekdays(t.from, t.to) : 0 }; });
+  const month = personMonths(plan).map((a) => { const t = stretch(a); return { id: a.id, percent: a.percent, days: t.from <= t.to ? leaveIn(a.id, t.from, t.to) : 0, planned: t.from <= t.to ? weekdays(t.from, t.to) : 0 }; });
   const lost = sum(month.map((m) => m.days * m.percent)), planned = sum(month.map((m) => m.planned * m.percent));
   const drop = await hoursDrop(tx, v, p.id, today);
   if (!lost && !drop) return null;

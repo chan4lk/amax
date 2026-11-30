@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { commercialRisk } from "../server/risk-commercial";
-import { windowEnd } from "../server/risk-days";
+import { personMonths, windowEnd } from "../server/risk-days";
 import { deliveryRisk } from "../server/risk-delivery";
+import { ofMyProjects } from "../server/store";
 
 const p = { id: "p1", key: "FLT", name: "Fleet Tracker", client: "Acme", billing: "t&m", managerUserId: "u1", managerName: "Maya", legalEntityId: null };
 const sched = (over = {}) => ({ id: "p1", key: "FLT", goLiveDate: "2026-10-23", sprintStart: "2026-10-12", sprintDone: 5, tasksLeft: 31, ...over });
@@ -39,5 +40,12 @@ describe("projects at risk", () => {
     expect(windowEnd("2026-10-16", 90, "2026-10-23")).toBe("2026-10-23");
     expect(windowEnd("2026-10-16", 90, null)).toBe("2027-01-14");
     expect(windowEnd("2026-10-16", 90, "2027-03-01")).toBe("2027-01-14");
+    expect(personMonths([{ personId: "a", month: "2026-10-01", percent: 30 }, { personId: "a", month: "2026-10-01", percent: 20 }, { personId: "a", month: "2026-11-01", percent: 40 }])).toEqual([{ id: "a", month: "2026-10-01", percent: 50 }, { id: "a", month: "2026-11-01", percent: 40 }]);
+  });
+
+  it("AC1 a PM sees only the projects they manage; an Admin, or someone who manages none, sees all", () => {
+    const pm = { actualRoles: ["PM"], managedProjects: ["p1"] } as never, admin = { actualRoles: ["Admin"], managedProjects: ["p1"] } as never, none = { actualRoles: ["Leadership"], managedProjects: [] } as never;
+    for (const [viewer, project, shown] of [[pm, "p1", true], [pm, "p2", false], [admin, "p2", true], [none, "p2", true]] as const) expect(ofMyProjects(viewer, { projectId: project })).toBe(shown);
+    expect(ofMyProjects(pm, {})).toBe(true);
   });
 });

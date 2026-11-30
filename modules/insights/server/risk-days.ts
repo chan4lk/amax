@@ -11,3 +11,9 @@ export const windowEnd = (today: string, days: number, goLive: string | null) =>
   const end = addDays(today, days);
   return goLive && goLive < end ? goLive : end;
 };
+
+export const personMonths = (plan: { personId: string; month: string; percent: number }[]) => {
+  const rows = new Map<string, { id: string; month: string; percent: number }>();
+  for (const a of plan) { const k = `${a.personId}|${a.month}`; rows.set(k, { id: a.personId, month: a.month, percent: (rows.get(k)?.percent ?? 0) + a.percent }); }
+  return [...rows.values()];
+};

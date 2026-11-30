@@ -48,6 +48,9 @@ The card keeps its title, its Delivery / Commercial / People switch and its pin.
 - [x] `T7` — People risk counts leave only up to the project's go-live date (AC-7, AC-8)
   Files: modules/insights/server/risk-days.ts, modules/insights/server/risk-people.ts, modules/insights/server/risk.ts, modules/insights/ui/RiskPeople.tsx, modules/insights/tests/delivery-risk.test.ts, modules/insights/tests/agents.test.ts
   Depends: T6
+- [x] `T8` — Tests for the review fixes (PM-only visibility, a person counted once, the go-live tool and the scoped schedule read), the READMEs for what 140 added, and the mock's People line (AC-1, AC-2, AC-7)
+  Files: modules/insights/server/risk-days.ts, modules/insights/server/risk-people.ts, modules/insights/server/store.ts, modules/insights/tests/delivery-risk.test.ts, modules/delivery/tests/go-live.test.ts, modules/delivery/README.md, modules/insights/README.md, .specclaw/mock/index.html
+  Depends: T7
 
 ## Verify
 
