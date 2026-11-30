@@ -1,6 +1,6 @@
 # Insights: Delivery health and Money tiles, and the page look
 
-**Change:** 141-insights-delivery-money-tiles · **Created:** 2026-11-30 · **Review:** change
+**Change:** 141-insights-delivery-money-tiles · **Created:** 2026-11-30 · **Review:** covered-by 143-insights-spare-capacity-months
 
 ## Problem
 
@@ -30,4 +30,15 @@ The Delivery health card shows a gradient ring and three tinted groups (On track
 
 ## Verify
 
-<!-- Filled by verify. -->
+**Verdict:** PASS
+
+- AC-1: pass — ring 0/3 with groups On track 0, Tight 2 (Contoso Portal, HR Insights), Behind 1 (Fleet Tracker); `health.test.ts` AC2
+- AC-2: pass — `delivery-level.test.ts` table (60 / 25 / late day / on track)
+- AC-3: pass — Money shows 54% invoiced, 46% still to invoice, no amounts; `health.test.ts` AC3
+- AC-4: pass — Needs attention has no delivery rows; `get_health` returns onTrack, tight, behind
+- AC-5: pass — label, title, summary line and Reports look in all three screenshots
+- AC-6: pass — the Insights suite passes
+- Commands: Insights suite with Postgres up (`vitest run`, 10 files, 26 tests) exit 0; presales closing + contracts tests exit 0; `tsc --noEmit` (insights) exit 0; `pnpm lint` exit 0 (graph check ok); `specclaw-preset-check` clean for the files these changes touched (older comments in files not touched by them remain).
+- Screenshots (light, dark, phone 390px, no horizontal scroll): .specclaw/changes/141-insights-delivery-money-tiles/shots/insights-{light,dark,phone}.png.
+- Review: not run in this change; one combined review runs at the end (module-end on 143).
+

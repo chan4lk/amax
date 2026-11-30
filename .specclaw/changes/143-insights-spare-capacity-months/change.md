@@ -29,4 +29,14 @@ The Spare capacity card has one tab per month. The tabs move on by themselves ev
 
 ## Verify
 
-<!-- Filled by verify. -->
+**Verdict:** PASS
+
+- AC-1: pass — `presales/tests/closing.test.ts`
+- AC-2: pass — month tabs with free people and the month's deals (screenshot); `spare.test.ts`
+- AC-3: pass — pause on card hover and keyboard focus checked in the browser earlier; reduced motion keeps months still
+- AC-4: pass — one tip per month (likely, even, unlikely, no deals) with people needed per month
+- AC-5: pass — a month with no plan shows "no plan" (null in `get_health`); joiners counted only from their start month; `spare.test.ts`
+- Commands: Insights suite with Postgres up (`vitest run`, 10 files, 26 tests) exit 0; presales closing + contracts tests exit 0; `tsc --noEmit` (insights) exit 0; `pnpm lint` exit 0 (graph check ok); `specclaw-preset-check` clean for the files these changes touched (older comments in files not touched by them remain).
+- Screenshots (light, dark, phone 390px, no horizontal scroll): .specclaw/changes/141-insights-delivery-money-tiles/shots/insights-{light,dark,phone}.png.
+- Review: not run in this change; one combined review runs at the end (module-end on 143).
+

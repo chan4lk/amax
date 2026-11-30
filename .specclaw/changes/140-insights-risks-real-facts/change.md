@@ -1,6 +1,6 @@
 # Insights: Projects at risk, computed from real data
 
-**Change:** 140-insights-risks-real-facts · **Created:** 2026-11-26 · **Review:** change
+**Change:** 140-insights-risks-real-facts · **Created:** 2026-11-26 · **Review:** covered-by 143-insights-spare-capacity-months
 
 **Status:** backfill. The product owner told the build to go ahead without the specclaw flow (2026-11-26, "I will tell you when to use specclaw") and asked for this proposal on 2026-11-29. The code is built and was shown on screen; **approval is pending**. `agent-briefs.md` keeps the first build instructions, which describe an earlier design that was replaced, so this page is the source of truth.
 

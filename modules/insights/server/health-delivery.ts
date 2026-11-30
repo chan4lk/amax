@@ -6,10 +6,6 @@ import { liveInsights } from "./store";
 
 export const levelOf = (percent: number, late: number): Level => (percent >= 60 ? "bad" : percent >= 25 || late > 0 ? "warn" : "ok");
 
-/**
- * Delivery health for the horizon: every project the daily risk scan judged against its go-live date, as the viewer may see it.
- * Looks ahead (go-live, tasks left and pace), not back at this month's logged hours. Worst first.
- */
 export async function delivery(tx: Tx, v: Viewer, horizon: Horizon): Promise<Delivery> {
   const reach = horizon === "12m" ? 365 : 90;
   const risks = (await liveInsights(tx, v, { kind: "risk", horizon })).filter((i) => i.data.tab === "delivery" && Number(i.data.daysLeft) <= reach);

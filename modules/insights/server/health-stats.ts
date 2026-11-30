@@ -7,7 +7,6 @@ type Util = { value: number | null; target: number } | null;
 const HORIZON = { "90d": "next 90 days", "12m": "next 12 months" } as const;
 
 const short = (list: string[]) => list.map((m) => monthName(m, "short")).join(", ");
-/** Months with someone over 100%, then the months that were checked and are clear, so a quiet month is said, not left out. */
 function overSub(p: Pieces, horizon: Horizon, months: string[]) {
   const over = p.over?.months ?? [], clear = months.filter((m) => !over.includes(m));
   if (!over.length) return HORIZON[horizon];

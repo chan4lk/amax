@@ -27,4 +27,12 @@ Utilisation shows the real figure from Reports (billable ÷ available, this mont
 
 ## Verify
 
-<!-- Filled by verify. -->
+**Verdict:** PASS
+
+- AC-1: pass — Utilisation 84% with its meaning and target; over-allocated shows "Oct, Nov · none in Dec"; `health-stats.test.ts`
+- AC-2: pass — Timesheets in draft names the horizon; `health-stats.test.ts`
+- AC-3: pass — certifications read the 90-day or 12-month range and say so; `health-stats.test.ts`
+- Commands: Insights suite with Postgres up (`vitest run`, 10 files, 26 tests) exit 0; presales closing + contracts tests exit 0; `tsc --noEmit` (insights) exit 0; `pnpm lint` exit 0 (graph check ok); `specclaw-preset-check` clean for the files these changes touched (older comments in files not touched by them remain).
+- Screenshots (light, dark, phone 390px, no horizontal scroll): .specclaw/changes/141-insights-delivery-money-tiles/shots/insights-{light,dark,phone}.png.
+- Review: not run in this change; one combined review runs at the end (module-end on 143).
+
