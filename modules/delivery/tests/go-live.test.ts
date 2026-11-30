@@ -23,10 +23,10 @@ describe.skipIf(!hasDb)("140 the go-live date (Postgres)", () => {
     expect(audit).toMatchObject({ after: { goLiveDate: "2026-12-15" } });
     await expect(set(kasun, "CON", "2026-12-20")).rejects.toThrow();
     await expect(set(maya, "CON", "2026-12-15")).rejects.toThrow(/already has that go-live date/);
-    const rows = await withTenant(db.app, T, (tx) => listProjectSchedules(tx, [con.id as string]));
+    const rows = await withTenant(db.app, T, (tx) => listProjectSchedules(tx, maya, [con.id as string]));
     expect(rows.map((r) => [r.key, r.goLiveDate])).toEqual([["CON", "2026-12-15"]]);
     expect(rows.some((r) => r.id === flt.id)).toBe(false);
     await expect(set(maya, "CON", null)).resolves.toMatchObject({ goLiveDate: null });
-    expect((await withTenant(db.app, T, (tx) => listProjectSchedules(tx, [con.id as string])))[0].goLiveDate).toBeNull();
+    expect((await withTenant(db.app, T, (tx) => listProjectSchedules(tx, maya, [con.id as string])))[0].goLiveDate).toBeNull();
   });
 });

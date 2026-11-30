@@ -7,7 +7,9 @@ import { contextForViewer } from "@amax/auth";
 import { setScheduleEnabled } from "@amax/workflows/server";
 import { writeBriefing, BRIEFING_KIND } from "../server/agents";
 import { matchSkills } from "../server/match";
+import { contextFor } from "@amax/core/server";
 import { scanRisks } from "../server/risk";
+import { retireRisks } from "../server/write";
 import type { Insights } from "../server/views";
 import { sharedDb, T } from "./db";
 
@@ -35,7 +37,7 @@ describe.skipIf(!hasDb)("the insights agents (Postgres)", () => {
 
   it("AC2 the risk scan and skills match read allocations, leave, time, hr, learning and presales through contracts as a person, and record what they find with its sources", async () => {
     const db = use();
-    expect(await scanRisks(T)).toEqual({ summary: "7 projects at risk" });
+    expect(await scanRisks(T)).toEqual({ summary: "3 projects at risk" });
     expect(await matchSkills(T)).toEqual({ summary: "1 match" });
     const r = await db.call<Insights>("maya", "get_insights", {});
     const people = r.risks.filter((x) => x.recordedBy.startsWith("job:insights.risk-scan for user:") && x.data.tab === "people");
@@ -49,6 +51,16 @@ describe.skipIf(!hasDb)("the insights agents (Postgres)", () => {
     const after = await db.call<Insights>("maya", "get_insights", {});
     expect(after.risks.filter((x) => x.data.tab === "delivery").map((x) => x.title)).not.toContain("Fleet Tracker");
     await db.q(sql`update delivery.project set go_live_date = '2026-10-23' where key = 'FLT'`);
+    for (const tab of ["delivery", "commercial", "people"] as const) {
+      await scanRisks(T);
+      const rows = async () => (await db.call<Insights>("maya", "get_insights", {})).risks.filter((x) => x.data.tab === tab);
+      const [first] = await rows();
+      await retireRisks(contextFor.job(T, "insights.risk-scan"), { tab, kept: [first.key!] });
+      expect((await rows()).map((x) => x.key)).toEqual([first.key]);
+      await retireRisks(contextFor.job(T, "insights.risk-scan"), { tab, kept: [] });
+      expect(await rows()).toEqual([]);
+    }
+    await scanRisks(T);
   }, 120_000);
 
   it("AC3 recurring agent work lists every installed module's agent jobs, the inbox agent's scan among them, each switchable", async () => {

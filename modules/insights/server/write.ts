@@ -45,6 +45,16 @@ export const recordInsight = defineService({
   },
 });
 
+export const retireRisks = defineService({
+  name: "insights.insight.retire", action: "insights:record", resource: "insights.insight",
+  input: z.object({ tab: z.enum(["delivery", "commercial", "people"]), kept: z.array(z.string()).max(1000) }),
+  async run(tx, a, ctx) {
+    const keep = a.kept.length ? sql`and key not in (${sql.join(a.kept.map((k) => sql`${k}`), sql`, `)})` : sql``;
+    const rows = await tx.execute(sql`update insights.insight set superseded_at = now() where key like ${`risk:${a.tab}:%`} and superseded_at is null ${keep} returning id`);
+    return { result: { retired: rows.length }, resourceId: ctx.tenantId, after: { tab: a.tab, retired: rows.length } };
+  },
+});
+
 export const dismissInsight = defineService({
   name: "insights.insight.dismiss", action: "insights:dismiss", resource: "insights.insight", input: z.object({ insightId: z.uuid() }),
   async run(tx, a, ctx) {

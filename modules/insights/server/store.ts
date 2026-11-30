@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Tx } from "@amax/db";
 import { can, type Viewer } from "@amax/auth";
 import type { Confidence, Horizon, InsightKind, InsightRef, InsightSource } from "../contracts";
+import { wide } from "./health-scope";
 import { asDay, READ } from "./read";
 
 const INSIGHT = sql`select i.*, coalesce((select json_agg(json_build_object('label', s.label, 'evidenceRef', s.evidence_ref) order by s.position)
@@ -18,7 +19,7 @@ export const toInsight = (r: Record<string, unknown>): InsightRef => ({
 // there (a People risk needs hr:read), and only while it has a source (AC-1).
 export const ofMyProjects = (v: Viewer, data?: Record<string, unknown>) => {
   const id = data?.projectId;
-  return typeof id !== "string" || v.actualRoles.includes("Admin") || !v.managedProjects.length || v.managedProjects.includes(id);
+  return typeof id !== "string" || wide(v) || v.managedProjects.includes(id);
 };
 
 export const sees = (v: Viewer, i: { scope: string | null; needs: string | null; sources: InsightSource[]; data?: Record<string, unknown> }) => {

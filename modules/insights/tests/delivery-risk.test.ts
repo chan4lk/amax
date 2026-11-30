@@ -34,6 +34,7 @@ describe("projects at risk", () => {
     expect(commercialRisk(p, [{ ...contract, value: "0" }], "2026-10-16")).toBeNull();
     const two = commercialRisk(p, [contract, { ...contract, id: "c2", value: "90000.00", invoiced: "0.00" }], "2026-10-16");
     expect(two?.data).toMatchObject({ invoiced: 50, left: 50 });
+    expect(commercialRisk(p, [contract, { ...contract, id: "c3", currency: "EUR", value: "50000.00", invoiced: "0.00" }], "2026-10-16")?.body).toMatch(/USD contracts only/);
   });
 
   it("AC7 the people window ends at the go-live date, or after 90 days when there is none or it is later", () => {
