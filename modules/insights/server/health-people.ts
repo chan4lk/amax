@@ -2,7 +2,7 @@ import type { Tx } from "@amax/db";
 import { canEver, type Viewer } from "@amax/auth";
 import { personMonthTotals } from "@amax/allocations/contracts";
 import { listPeople } from "@amax/hr/contracts";
-import { pipelineTotals } from "@amax/presales/contracts";
+import { dealsClosing, pipelineTotals } from "@amax/presales/contracts";
 import { utilisation, utilisationTarget } from "@amax/reports/contracts";
 import { isoWeekOf, weekTotals, type IsoWeek } from "@amax/time/contracts";
 import type { Horizon } from "../contracts";
@@ -35,13 +35,16 @@ export async function timesheets(tx: Tx, v: Viewer, today: string, horizon: Hori
 }
 
 export async function spare(tx: Tx, v: Viewer, today: string, months: string[]): Promise<Spare> {
-  if (!(await installed(tx, "allocations.allocation"))) return { state: "off", months: [], spare: [], pipeline: null };
+  if (!(await installed(tx, "allocations.allocation"))) return { state: "off", months: [], spare: [], pipeline: null, deals: [] };
   const totals = (await personMonthTotals(tx, v, range(months))).rows;
-  const everyone = wide(v) ? (await listPeople(tx, v, { on: today, status: ["active"] })).map((p) => p.id) : totals.map((t) => t.personId);
-  const ids = [...new Set(everyone)];
+  const staff = wide(v) ? await listPeople(tx, v, { on: today, status: ["active"] }) : [...new Set(totals.map((t) => t.personId))].map((id) => ({ id, joinedOn: null, leftOn: null }));
+  const here = (p: { joinedOn: string | null; leftOn: string | null }, m: string) => (!p.joinedOn || p.joinedOn.slice(0, 7) <= m) && (!p.leftOn || p.leftOn.slice(0, 7) >= m);
   const used = (id: string, m: string) => totals.filter((t) => t.personId === id && t.month.slice(0, 7) === m).reduce((n, t) => n + t.percent, 0);
-  const free = months.map((m) => Math.round(ids.reduce((n, id) => n + Math.max(0, 100 - used(id, m)), 0) / 10) / 10);
+  const planned = (m: string) => totals.some((t) => t.month.slice(0, 7) === m);
+  const free = months.map((m) => (planned(m) ? Math.round(staff.filter((p) => here(p, m)).reduce((n, p) => n + Math.max(0, 100 - used(p.id, m)), 0) / 10) / 10 : null));
   const open = canEver(v, "presales:read") ? await pipelineTotals(tx) : null;
   const pipeline = open ? `${open.count} open, ${open.weighted.currency} ${grouped(Number(open.weighted.amount))} weighted` : null;
-  return { state: "ok", months, spare: free, pipeline };
+  const closing = canEver(v, "presales:read") ? await dealsClosing(tx, range(months)) : [];
+  const deals = closing.map((d) => ({ number: d.number, title: d.title, client: d.client, month: d.expectedClose.slice(0, 7), close: d.expectedClose, chance: d.winChance, days: d.estimateDays, competing: d.competing }));
+  return { state: "ok", months, spare: free, pipeline, deals };
 }

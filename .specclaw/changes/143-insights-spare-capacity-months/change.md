@@ -1,0 +1,32 @@
+# Insights: Spare capacity by month, with the deals that could land
+
+**Change:** 143-insights-spare-capacity-months · **Created:** 2026-11-30 · **Review:** module-end
+
+## Problem
+
+Spare capacity was one flat list of numbers. It did not say which deals could use the free people, showed a future joiner as free in October (6.1), showed 144 for months with no plan, and gave no next step.
+
+## Mock Delta
+
+The Spare capacity card has one tab per month. The tabs move on by themselves every few seconds and stop while the cursor is on the card (or a tab has keyboard focus). Each month shows people free, ten person icons, the deals expected to close that month (client, close date, win chance, competitor), and one tip on what to do. A month with no plan says "no plan yet", not 144. See [`143-insights-spare-capacity-months`](../../mock/index.html#143-insights-spare-capacity-months).
+
+## Acceptance Criteria
+
+1. **AC-1** Presales exposes `dealsClosing(from, to)` through its contract: open deals expected to close in the range, with client, stage, win chance, value, expected close, estimated days and competitor. Only someone who can read Presales sees them.
+2. **AC-2** Spare capacity shows one tab per month of the horizon with the people free in it, and the deals expected to close in the selected month.
+3. **AC-3** The month tabs advance by themselves, pause while the cursor is on the card or a tab has keyboard focus, and resume when it leaves. With reduced motion they do not move by themselves.
+4. **AC-4** Each month ends with one tip: likely deals say who to pick, even deals say name who would start, unlikely deals say keep people on other work, and a month with no deals says what the free time is for. A deal's size is shown as people needed for a month.
+5. **AC-5** A month with no allocation plan says "no plan yet" instead of counting everyone as free, and a person who has not joined yet is not counted as free before their start date.
+
+## Tasks
+
+- [x] `T1` — The month tabs, deals panel, tip, pause behaviour and styling (AC-2, AC-3, AC-4)
+  Files: modules/insights/ui/SpareMonths.tsx, modules/insights/ui/HealthSpare.tsx, modules/insights/ui/health-lists.css
+- [x] `T2` — Presales `dealsClosing` and the deals on the Spare read (AC-1, AC-2)
+  Files: modules/presales/server/closing.ts, modules/presales/contracts.ts, modules/insights/server/health-people.ts, modules/insights/server/health-types.ts
+- [x] `T3` — Months with no plan, the joiner fix, tests and README (AC-1, AC-5)
+  Files: modules/insights/server/health-people.ts, modules/insights/ui/SpareMonths.tsx, modules/insights/tests/spare.test.ts, modules/presales/tests/closing.test.ts, modules/presales/README.md
+
+## Verify
+
+<!-- Filled by verify. -->

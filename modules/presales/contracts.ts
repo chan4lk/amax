@@ -40,6 +40,8 @@ export async function listOpportunityRefs(tx: Tx, opts: { open?: boolean } = {})
   return (await tx.execute(sql`${OPPORTUNITY} where ${LIVE} ${open} order by o.number desc`)).map(toRef);
 }
 
+export { dealsClosing, type ClosingDeal } from "./server/closing";
+
 export async function getOpportunityRef(tx: Tx, idOrNumber: string): Promise<OpportunityRef | null> {
   const n = /^PS-(\d+)$/.exec(idOrNumber)?.[1];
   const [r] = await tx.execute(n ? sql`${OPPORTUNITY} where o.number = ${Number(n)} and ${LIVE}` : sql`${OPPORTUNITY} where o.id::text = ${idOrNumber} and ${LIVE}`);
