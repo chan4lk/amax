@@ -1,45 +1,58 @@
 import { PinButton } from "@amax/ui";
 import { healthPin } from "../pins";
-import { grouped } from "../server/health-scope";
 import type { Health } from "../server/health-types";
 
-type Seg = { key: string; label: string; value: number };
-
-function Bar({ label, segs }: { label: string; segs: Seg[] }) {
-  return <div className="hb-bar" role="img" aria-label={label}>{segs.filter((s) => s.value > 0).map((s) => <i key={s.key} className={s.key} style={{ flexGrow: s.value }} />)}</div>;
-}
-
-const Legend = ({ segs }: { segs: Seg[] }) => <ul className="hb-legend">{segs.map((s) => <li key={s.key} className={s.key}><i />{s.label}</li>)}</ul>;
+const LANES = [["ok", "On track"], ["warn", "Tight"], ["bad", "Behind"]] as const;
+const C = 2 * Math.PI * 54;
 
 function Delivery({ h }: { h: Health }) {
-  const d = h.delivery, worst = [...d.rows].filter((r) => r.flag).sort((a, b) => Math.abs(b.drift) - Math.abs(a.drift))[0];
-  const segs: Seg[] = [{ key: "ok", label: `${d.onPlan} on plan`, value: d.onPlan }, { key: "warn", label: `${d.behind} behind`, value: d.behind }, { key: "bad", label: `${d.over} over`, value: d.over }];
+  const d = h.delivery, total = d.rows.length || 1;
+  const live = LANES.filter(([k]) => d.rows.some((r) => r.level === k)), gap = live.length > 1 ? 8 : 0;
+  let used = 0;
+  const arcs = live.map(([k]) => { const share = (d.rows.filter((r) => r.level === k).length / total) * C, at = used; used += share; return { k, len: Math.max(share - gap, 1), at }; });
   return (
-    <section className="card pinnable hb-hero" aria-label="Delivery health">
+    <section className="card pinnable hb-hero hb-delivery" aria-label="Delivery health">
       <PinButton pin={healthPin("Delivery health", "delivery", h.horizon)} />
       <h2 className="hb-k">Delivery health</h2>
-      {d.state !== "ok" || !d.rows.length ? <p className="hb-fig hb-empty">{d.state === "off" ? "Allocations or Time is not installed" : "No planned project hours yet this month"}</p> : (
-        <>
-          <p className="hb-fig">{d.onPlan} of {d.rows.length} on plan <span>{worst ? `${worst.name} is ${Math.abs(worst.drift)}% ${worst.flag === "over" ? "over" : "behind"} plan` : "every project is within 20% of plan"}</span></p>
-          <Bar label={segs.map((s) => s.label).join(", ")} segs={segs} />
-          <Legend segs={segs} />
-        </>
+      {!d.rows.length ? <p className="hb-fig hb-empty">No project has a go-live date in this window</p> : (
+        <div className="hb-dv">
+          <div className="hb-ring" role="img" aria-label={LANES.map(([k, l]) => `${d.rows.filter((r) => r.level === k).length} ${l}`).join(", ")}>
+            <svg viewBox="0 0 132 132" aria-hidden="true">
+              <defs>
+                <linearGradient id="dv-ok" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5EEAD4" /><stop offset="1" stopColor="#14B8A6" /></linearGradient>
+                <linearGradient id="dv-warn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FCD34D" /><stop offset="1" stopColor="#F59E0B" /></linearGradient>
+                <linearGradient id="dv-bad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FB7185" /><stop offset="1" stopColor="#E11D48" /></linearGradient>
+              </defs>
+              <circle cx="66" cy="66" r="54" fill="none" strokeWidth="14" className="trk" />
+              {arcs.map((a) => <circle key={a.k} cx="66" cy="66" r="54" fill="none" strokeWidth="14" strokeLinecap="round" className={a.k} strokeDasharray={`${a.len} ${C}`} strokeDashoffset={-(a.at + gap / 2)} transform="rotate(-90 66 66)" />)}
+            </svg>
+            <b>{d.onTrack}<small>/{d.rows.length}</small></b>
+          </div>
+          <ul className="hb-dvlist">{LANES.map(([k, label]) => {
+            const names = d.rows.filter((r) => r.level === k).map((r) => r.name);
+            return <li key={k} className={k}><i /><b>{names.length}</b><span><em>{label}</em><small>{names.slice(0, 3).join(", ")}{names.length > 3 ? ` +${names.length - 3}` : ""}</small></span></li>;
+          })}</ul>
+        </div>
       )}
     </section>
   );
 }
 
 function Money({ h }: { h: Health }) {
-  const m = h.money, first = m.ready[0], book = m.books[0];
-  const segs: Seg[] = book ? [{ key: "inv", label: `Invoiced ${book.currency} ${grouped(book.invoiced)}`, value: book.invoiced }, { key: "rest", label: `Still to invoice ${book.currency} ${grouped(Math.max(0, book.value - book.invoiced))}`, value: Math.max(0, book.value - book.invoiced) }] : [];
+  const m = h.money, book = m.books[0], ready = (m.ready[0]?.total ?? 0) > 0;
+  const invoiced = book && book.value > 0 ? Math.min(100, Math.round((book.invoiced / book.value) * 100)) : 0, left = 100 - invoiced;
   return (
-    <section className="card pinnable hb-hero" aria-label="Money">
+    <section className="card pinnable hb-hero hb-money" aria-label="Money">
       <PinButton pin={healthPin("Money", "money", h.horizon)} />
       <h2 className="hb-k">Money</h2>
-      {m.state === "hidden" ? <p className="hb-fig hb-empty">Money is for Finance and Leadership</p> : m.state === "off" ? <p className="hb-fig hb-empty">Finance is not installed</p> : (
+      {m.state === "hidden" ? <p className="hb-fig hb-empty">Money is for Finance and Leadership</p> : m.state === "off" ? <p className="hb-fig hb-empty">Finance is not installed</p> : !book ? <p className="hb-fig hb-empty">No contracts yet</p> : (
         <>
-          <p className="hb-fig">{first ? `${first.currency} ${grouped(first.total)}` : "Nothing"} <span>ready to invoice{book ? ` · ${book.currency} ${grouped(book.invoiced)} of ${grouped(book.value)} invoiced` : ""}</span></p>
-          {book && <><Bar label={segs.map((s) => s.label).join(", ")} segs={segs} /><Legend segs={segs} /></>}
+          <p className="hb-mbig"><b>{invoiced}%</b><span>of the contract value is invoiced</span></p>
+          <div className="hb-split" role="img" aria-label={`${invoiced}% invoiced, ${left}% still to invoice`}>
+            <div className="inv" style={{ flexGrow: Math.max(invoiced, 20) }}><b>{invoiced}%</b><span>invoiced</span></div>
+            {left > 0 && <div className="rest" style={{ flexGrow: Math.max(left, 20) }}><b>{left}%</b><span>still to invoice</span></div>}
+          </div>
+          {ready && <p className="hb-ready"><i />Invoices are ready to send</p>}
         </>
       )}
     </section>

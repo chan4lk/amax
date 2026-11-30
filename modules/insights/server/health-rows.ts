@@ -20,10 +20,6 @@ const months = (list: string[]) => list.map((m) => monthName(m, "short")).join("
 export function attentionRows(p: Pieces): Attention[] {
   const rows: Attention[] = [];
   if (p.over?.people.length) rows.push({ id: "over", part: "over", level: "bad", text: `${plural(p.over.people.length, "person", "people")} over 100%`, detail: `${p.over.people.slice(0, 3).join(", ")} · ${months(p.over.months)}` });
-  for (const r of p.delivery.rows.filter((x) => x.flag).slice(0, 3)) {
-    const over = r.flag === "over";
-    rows.push({ id: `project-${r.id}`, part: "delivery", level: over ? "bad" : "warn", text: `${r.name} ${Math.abs(r.drift)}% ${over ? "over" : "behind"} plan`, detail: `${r.logged} h logged against ${r.planned} h planned` });
-  }
   if (p.sheets?.open) rows.push({ id: "open-sheets", part: "timesheets", level: "bad", text: `${plural(p.sheets.open, "timesheet")} not submitted`, detail: `week ${p.sheets.week}` });
   if (p.sheets?.waiting) rows.push({ id: "waiting-sheets", part: "timesheets", level: "warn", text: `${plural(p.sheets.waiting, "timesheet")} waiting for approval`, detail: `week ${p.sheets.week}` });
   if (p.certs?.length) rows.push({ id: "certs", part: "certifications", level: "warn", text: `${plural(p.certs.length, "certification")} expire within 90 days`, detail: p.certs.slice(0, 2).map((c) => `${c.person}, ${shortDay(c.on)}`).join(" · ") });

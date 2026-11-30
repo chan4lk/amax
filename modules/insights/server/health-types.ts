@@ -1,12 +1,11 @@
 import type { Horizon } from "../contracts";
 
 export type State = "ok" | "hidden" | "off";
-export type Flag = "behind" | "over" | null;
 export type Level = "bad" | "warn" | "ok";
 export type Part = "delivery" | "money" | "utilisation" | "over" | "timesheets" | "certifications" | "spare" | "attention" | "coming";
 
-export type ProjectRow = { id: string; name: string; planned: number; logged: number; drift: number; flag: Flag };
-export type Delivery = { state: State; rows: ProjectRow[]; onPlan: number; behind: number; over: number };
+export type ProjectRow = { id: string; name: string; percent: number; late: number; goLive: string; level: Level };
+export type Delivery = { state: State; rows: ProjectRow[]; onTrack: number; tight: number; behind: number };
 export type Money = { state: State; ready: { currency: string; total: number }[]; books: { currency: string; value: number; invoiced: number }[] };
 export type Stat = { key: Part; label: string; value: string; sub: string; bad: boolean };
 export type Attention = { id: string; part: Part; level: Level; text: string; detail: string };

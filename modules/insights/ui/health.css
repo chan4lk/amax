@@ -32,3 +32,35 @@
 @media (max-width:520px){.insights .hb-stats{grid-template-columns:1fr}.insights .hb-fig{font-size:28px}}
 .insights .hb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
 .insights .hb-chips span{padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--sunken);color:var(--ink-2)}
+
+/* Delivery health: a gradient ring and its three groups. Money: one big figure over a split that fills the tile. */
+.insights .hb-delivery,.insights .hb-money{display:flex;flex-direction:column;--dv-ok:#14B8A6;--dv-warn:#F59E0B;--dv-bad:#E11D48}
+.insights .hb-delivery{background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,#14B8A6 9%,var(--card)),var(--card) 55%)}
+.insights .hb-dv{display:flex;align-items:center;gap:26px;flex:1;flex-wrap:wrap}
+.insights .hb-ring{position:relative;flex:none;width:156px;height:156px;display:grid;place-items:center;filter:drop-shadow(0 16px 22px rgba(20,60,90,.16))}
+.insights .hb-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.insights .hb-ring .trk{stroke:color-mix(in srgb,var(--ink) 7%,transparent)}
+.insights .hb-ring .ok{stroke:url(#dv-ok)}.insights .hb-ring .warn{stroke:url(#dv-warn)}.insights .hb-ring .bad{stroke:url(#dv-bad)}
+.insights .hb-ring b{position:relative;z-index:1;font-size:40px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.insights .hb-ring small{font-size:16px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.insights .hb-dvlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;flex:1;min-width:210px}
+.insights .hb-dvlist li{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px 10px 18px;border-radius:16px;background:color-mix(in srgb,var(--c) 10%,var(--card));overflow:hidden}
+.insights .hb-dvlist li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.insights .hb-dvlist li.ok{--c:var(--dv-ok)}.insights .hb-dvlist li.warn{--c:var(--dv-warn)}.insights .hb-dvlist li.bad{--c:var(--dv-bad)}
+.insights .hb-dvlist i{display:none}
+.insights .hb-dvlist b{font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--c)}
+.insights .hb-dvlist em{display:block;font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+.insights .hb-dvlist small{display:block;font-size:12.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:1.2em}
+.insights .hb-money{background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,#7B61FF 10%,var(--card)),var(--card) 55%)}
+.insights .hb-mbig{margin:2px 0 14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.insights .hb-mbig b{font-size:58px;font-weight:800;letter-spacing:-.06em;line-height:1;background:linear-gradient(90deg,#5B44D6,#A895FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.insights .hb-mbig span{font-size:14px;font-weight:600;color:var(--ink-2)}
+.insights .hb-split{display:flex;gap:10px;flex:1;min-height:96px}
+.insights .hb-split>div{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:14px 20px;border-radius:22px;min-width:0}
+.insights .hb-split b{font-size:34px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.insights .hb-split span{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.insights .hb-split .inv{background:linear-gradient(135deg,#8B73FF,#4F38C9);color:#fff;box-shadow:0 18px 28px -18px rgba(79,56,201,.95)}
+.insights .hb-split .rest{background:repeating-linear-gradient(135deg,color-mix(in srgb,#7B61FF 14%,var(--card)) 0 10px,color-mix(in srgb,#7B61FF 9%,var(--card)) 10px 20px);color:var(--ink-2);box-shadow:inset 0 0 0 1px color-mix(in srgb,#7B61FF 22%,transparent)}
+.insights .hb-ready{display:flex;align-items:center;gap:8px;margin:12px 2px 0;font-size:13px;font-weight:600;color:var(--ink-2)}
+.insights .hb-ready i{width:9px;height:9px;border-radius:50%;background:#2FCB8C;box-shadow:0 0 0 4px color-mix(in srgb,#2FCB8C 22%,transparent)}
+@media (prefers-reduced-motion:no-preference){.insights .hb-ring svg circle:not(.trk){transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)}}

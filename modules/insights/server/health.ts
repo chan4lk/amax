@@ -15,7 +15,7 @@ export async function getHealth(v: Viewer, horizon: Horizon = "90d"): Promise<He
     const { today } = await settingsOf(tx);
     const months = horizonMonths(today, horizon);
     const pieces: Pieces = {
-      delivery: await delivery(tx, v),
+      delivery: await delivery(tx, v, horizon),
       over: await overAllocated(tx, v, months),
       sheets: await timesheets(tx, v, today),
       certs: await certs(tx, v, today),

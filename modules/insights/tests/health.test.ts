@@ -18,11 +18,11 @@ describe.skipIf(!hasDb)("health board (Postgres)", () => {
     expect(h.show).toBe("/insights");
   });
 
-  it("AC2 delivery health counts projects on plan, behind and over from the Reports figures", async () => {
+  it("AC2 delivery health counts projects on track, tight and behind for their go-live date, from the risk scan's rows", async () => {
     const { delivery } = await use().call<Health>("maya", "get_health", {});
     expect(delivery.state).toBe("ok");
-    expect(delivery.onPlan + delivery.behind + delivery.over).toBe(delivery.rows.length);
-    expect(delivery.rows.every((r) => r.planned > 0)).toBe(true);
+    expect(delivery.onTrack + delivery.tight + delivery.behind).toBe(delivery.rows.length);
+    expect(delivery.rows.every((r) => r.goLive && r.late >= 0)).toBe(true);
   });
 
   it("AC3 AC10 a PM who may not read finance sees only their projects and no money", async () => {

@@ -33,5 +33,5 @@ export const showDescription = "Open the Insights page at a horizon so the user 
 
 export async function showTool(v: Viewer, a: z.infer<typeof showInput>) {
   const h = await getHealth(v, a.horizon);
-  return { show: `/insights${h.horizon === "90d" ? "" : `?horizon=${h.horizon}`}`, showing: h.scope === "all" ? "everyone you may see" : "your projects", needsAttention: h.attention.filter((r) => r.level !== "ok").length, projectsBehindOrOver: h.delivery.behind + h.delivery.over };
+  return { show: `/insights${h.horizon === "90d" ? "" : `?horizon=${h.horizon}`}`, showing: h.scope === "all" ? "everyone you may see" : "your projects", needsAttention: h.attention.filter((r) => r.level !== "ok").length, projectsBehindOrTight: h.delivery.behind + h.delivery.tight };
 }
