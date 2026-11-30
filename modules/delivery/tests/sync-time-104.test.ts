@@ -7,7 +7,7 @@ import { at, commit, fakeRepo, sha, syncTimeDb } from "./sync-time-db";
 // and never logs time itself.
 describe.skipIf(!hasDb)("104 sync_specclaw drafts hours from commits", () => {
   let db: Awaited<ReturnType<typeof syncTimeDb>>;
-  const today = "2026-11-20";
+  const today = new Date().toISOString().slice(0, 10);
   beforeAll(async () => {
     db = await syncTimeDb();
     await db.q(sql`insert into delivery.clock_pin (tenant_id, today) values (${db.nimal.tenantId}, ${today}) on conflict (tenant_id) do update set today = excluded.today`);
