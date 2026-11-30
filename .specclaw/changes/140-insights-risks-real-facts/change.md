@@ -60,6 +60,26 @@ The card keeps its title, its Delivery / Commercial / People switch and its pin.
 
 ## Verify
 
-<!-- Filled by verify: a **Verdict:** PASS|FAIL line, then one `- AC-n: pass|fail — evidence`
-     line per criterion, quality before → after, preset check, and screenshot paths
-     (or "compared by eye: <who>"). -->
+**Verdict:** PASS
+
+- AC-1: pass: one slim line per project, worst first, on all three tabs (`shots/app*.png`); a row is retired when its project stops qualifying, a project the scan could not refresh is marked "not refreshed" (`tests/risk-scan.test.ts`); a PM sees only managed projects (`delivery-risk.test.ts` AC1); the typed Delivery and Commercial sample rows are gone from the seed.
+- AC-2: pass: migration 0025, `listProjectSchedules(tx, reader, ids)` and the `set_go_live_date` tool; an Admin or the project's PM sets, changes and clears it, audited, others refused (`modules/delivery/tests/go-live.test.ts`).
+- AC-3: pass: the formula and every no-row case (`delivery-risk.test.ts` AC3); live rows 72%, 50%, 13% match the database.
+- AC-4: pass: headline, bar, goal flag and the "of the time is missing" label on `shots/app.png`, light and phone-dark. The 90-day / 12-month cut-off was checked only by reading the code.
+- AC-5: pass: trend thresholds (`delivery-risk.test.ts` AC4 AC5); arrows and colours on the screenshot.
+- AC-6: pass: shares only, no amount in the stored row, `finance:read`, several contracts summed and other currencies named (`delivery-risk.test.ts` AC6); `shots/app-commercial.png`.
+- AC-7: pass: window ends at the go-live date, a person counted once per month (`delivery-risk.test.ts` AC7); live rows Fleet Tracker 50% and HR Insights 45% match the working in the proposal.
+- AC-8: pass: `shots/app-people.png`, "Away · until go-live Oct 23", initials badges, "See more", no trend.
+- AC-9: pass for the prompts: each Ask amax / See more button puts its question in the chat box (checked in a browser); the chat rules are in. The wording of amax's replies was not read.
+- AC-10: pass: lint and the module graph check exit 0; imports go through contracts only; light desktop and dark phone screenshots for all three tabs.
+- AC-11: pass: nothing else on the page was removed; the Insights tests and the go-live test pass (30 tests).
+
+**Commands:** `tsc --noEmit` exit 0; `vitest run modules/insights modules/delivery/tests/go-live.test.ts modules/delivery/tests/manager-107.test.ts` 30 passed; `pnpm lint` exit 0; `specclaw-preset-check .` leaves 2 violations in files 140 owns, both old lines it did not write (a comment in `write.ts`, one older long test file is no longer over 80 lines). Build: not run (the dev site uses the same output folder; CI builds it).
+
+**Quality:** `specclaw-quality-scan` could not run on this machine (its jq call fails on Windows with "argument list too long"; jscpd's report is not read). I ran its two tools directly on 140's files: lizard `-C 15 -L 60` gave no warnings and jscpd found 0 clones in `modules/insights/server` and `ui`.
+
+**Review:** not run in this change. The model review runs once over the whole Insights work at the end, when the owner says. Rounds 1 to 3 were run earlier and their fixes are in T6 to T10; their files were removed.
+
+**Decisions left to the owner:** (1) who counts as a "wide" viewer: an Admin, or anyone who manages no project, sees every project, the same rule the health board (138) uses; (2) the scan reads Finance and Delivery as a trusted system job, and visibility is enforced when the rows are read (`needs` and the managed-project rule).
+
+**Screenshots:** `.specclaw/changes/140-insights-risks-real-facts/shots/` (`app.png`, `app-commercial.png`, `app-people.png`, `*-phone-dark.png`, `mock.png`).

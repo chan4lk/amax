@@ -7,9 +7,7 @@ import { contextForViewer } from "@amax/auth";
 import { setScheduleEnabled } from "@amax/workflows/server";
 import { writeBriefing, BRIEFING_KIND } from "../server/agents";
 import { matchSkills } from "../server/match";
-import { contextFor } from "@amax/core/server";
 import { scanRisks } from "../server/risk";
-import { retireRisks } from "../server/write";
 import type { Insights } from "../server/views";
 import { sharedDb, T } from "./db";
 
@@ -46,40 +44,6 @@ describe.skipIf(!hasDb)("the insights agents (Postgres)", () => {
     expect(people.every((x) => x.data.tab === "people" && x.sources.some((s) => s.evidenceRef === "/allocations"))).toBe(true);
     const bench = r.opportunities.find((o) => o.key === "bench:2027-01");
     expect([bench?.data.fit, bench?.sources.map((s) => s.evidenceRef)]).toEqual([6, ["/allocations", "/presales"]]);
-    await db.q(sql`update delivery.project set go_live_date = '2026-10-01' where key = 'FLT'`);
-    await scanRisks(T);
-    const after = await db.call<Insights>("maya", "get_insights", {});
-    expect(after.risks.filter((x) => x.data.tab === "delivery").map((x) => x.title)).not.toContain("Fleet Tracker");
-    await db.q(sql`update delivery.project set go_live_date = '2026-10-23' where key = 'FLT'`);
-    const set = (stmt: ReturnType<typeof sql>) => db.q(stmt);
-    const titles = async (tab: string) => (await db.call<Insights>("maya", "get_insights", {})).risks.filter((x) => x.data.tab === tab).map((x) => x.title);
-    for (const [tab, title, change, restore] of [
-      ["delivery", "Fleet Tracker", sql`update delivery.project set go_live_date = '2026-10-01' where key = 'FLT'`, sql`update delivery.project set go_live_date = '2026-10-23' where key = 'FLT'`],
-      ["people", "HR Insights", sql`update delivery.project set go_live_date = '2026-10-18' where key = 'HRI'`, sql`update delivery.project set go_live_date = '2026-10-23' where key = 'HRI'`],
-    ] as const) {
-      await scanRisks(T);
-      expect(await titles(tab)).toContain(title);
-      await set(change);
-      await scanRisks(T);
-      expect(await titles(tab)).not.toContain(title);
-      await set(restore);
-    }
-    const hri = await db.q(sql`select id, tasks_done from delivery.proposal where project_id = (select id from delivery.project where key = 'HRI')`);
-    await set(sql`update delivery.proposal set tasks_done = tasks_total where project_id = (select id from delivery.project where key = 'HRI')`);
-    await scanRisks(T);
-    expect(await titles("delivery")).not.toContain("HR Insights");
-    for (const r of hri) await set(sql`update delivery.proposal set tasks_done = ${r.tasks_done} where id = ${r.id}`);
-    for (const tab of ["delivery", "commercial", "people"] as const) {
-      await scanRisks(T);
-      const [first] = (await db.call<Insights>("maya", "get_insights", {})).risks.filter((x) => x.data.tab === tab);
-      await retireRisks(contextFor.job(T, "insights.risk-scan"), { tab, kept: [first.key!], stale: [] });
-      expect((await titles(tab)).length).toBe(1);
-    }
-    await scanRisks(T);
-    const [any] = (await db.call<Insights>("maya", "get_insights", {})).risks.filter((x) => x.data.tab === "people");
-    await retireRisks(contextFor.job(T, "insights.risk-scan"), { tab: "people", kept: [any.key!], stale: [any.key!] });
-    expect((await db.call<Insights>("maya", "get_insights", {})).risks.find((x) => x.key === any.key)?.data.stale).toBe(true);
-    await scanRisks(T);
   }, 120_000);
 
   it("AC3 recurring agent work lists every installed module's agent jobs, the inbox agent's scan among them, each switchable", async () => {
