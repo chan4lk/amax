@@ -8,7 +8,7 @@ import { projectHours } from "@amax/time/contracts";
 import type { InsightSource } from "../contracts";
 import { addDays, monthEnd, shortDay } from "./days";
 import { personMonths, sum, weekdays, windowEnd } from "./risk-days";
-import { installed } from "./read";
+import { moduleOn } from "./health-scope";
 import type { InsightInput } from "./write";
 
 const WINDOW = 90;
@@ -22,8 +22,8 @@ async function hoursDrop(tx: Tx, v: Viewer, projectId: string, today: string) {
 export async function projectRisk(tx: Tx, v: Viewer, p: ProjectRef, today: string, goLive: string | null): Promise<InsightInput | null> {
   const range = { from: addDays(today, 1), to: windowEnd(today, WINDOW, goLive) };
   if (range.to < range.from) return null;
-  const plan = (await installed(tx, "allocations.allocation")) ? (await listAllocations(tx, v, { ...range, projectIds: [p.id] })).rows : [];
-  const leave = plan.length && (await installed(tx, "leave.request")) ? await approvedLeave(tx, v, { ...range, personIds: plan.map((a) => a.personId) }) : [];
+  const plan = (await moduleOn(tx, "allocations", "allocations.allocation")) ? (await listAllocations(tx, v, { ...range, projectIds: [p.id] })).rows : [];
+  const leave = plan.length && (await moduleOn(tx, "leave", "leave.request")) ? await approvedLeave(tx, v, { ...range, personIds: plan.map((a) => a.personId) }) : [];
   const names = new Map((await listPeople(tx, v, { ids: plan.map((a) => a.personId) })).map((x) => [x.id, x.name]));
   const stretch = (a: { month: string }) => ({ from: a.month > range.from ? a.month : range.from, to: monthEnd(a.month.slice(0, 7)) < range.to ? monthEnd(a.month.slice(0, 7)) : range.to });
   const leaveIn = (id: string, from: string, to: string) => sum(leave.filter((l) => l.personId === id && l.startsOn <= to && l.endsOn >= from).map((l) => (l.halfDay ? 0.5 : weekdays(l.startsOn > from ? l.startsOn : from, l.endsOn < to ? l.endsOn : to))));

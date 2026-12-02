@@ -8,6 +8,7 @@ export const PARTS = ["delivery", "money", "utilisation", "over", "timesheets", 
 
 export const healthInput = z.object({
   horizon: z.enum(HORIZONS).optional().describe("90d = the next 90 days (default), 12m = the next 12 months"),
+  id: z.string().optional().describe("With part coming: one dated event, by its id"),
   part: z.enum(PARTS).optional().describe("Only one part of the health board: delivery, money, utilisation, over (over-allocated people), timesheets, certifications, spare (capacity by month), attention (the ranked list) or coming (dated events)"),
 });
 
@@ -25,6 +26,7 @@ const only = (h: Health, part: Part) => {
 export async function healthTool(v: Viewer, a: z.infer<typeof healthInput>) {
   const h = await getHealth(v, a.horizon);
   const show = `/insights${h.horizon === "90d" ? "" : `?horizon=${h.horizon}`}`;
+  if (a.part === "coming" && a.id) return { show, today: h.today, scope: h.scope, coming: h.coming.filter((c) => c.id === a.id), note: h.coming.some((c) => c.id === a.id) ? undefined : "That event is not in this view's next 8 dated events (or it has passed)." };
   return a.part ? { show, today: h.today, scope: h.scope, ...only(h, a.part) } : { show, ...h };
 }
 

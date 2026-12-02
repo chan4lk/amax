@@ -13,7 +13,7 @@ export function HealthComing({ h }: { h: Health }) {
         <ol className="hb-tl">
           {h.coming.map((c) => (
             <li key={c.id} className="pinnable">
-              <PinButton pin={healthPin(c.text, c.part, h.horizon)} />
+              <PinButton pin={{ ...healthPin(c.text, "coming", h.horizon), args: { horizon: h.horizon, part: "coming", id: c.id } }} />
               <time dateTime={c.on} className="hb-when">{shortDay(c.on)}</time>
               <div><b>{c.text}</b><small>{c.detail}</small></div>
             </li>

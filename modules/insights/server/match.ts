@@ -8,7 +8,8 @@ import { certificationsOf } from "@amax/learning/contracts";
 import { listOpportunityRefs } from "@amax/presales/contracts";
 import { JOBS, type InsightSource } from "../contracts";
 import { monthName, shiftMonth } from "./days";
-import { installed, settingsOf } from "./read";
+import { moduleOn } from "./health-scope";
+import { settingsOf } from "./read";
 import { recordInsight, type InsightInput } from "./write";
 
 // The weekly skills-to-opportunity match (026 T3), for the person the briefing is written for: who
@@ -29,7 +30,7 @@ async function rollingOff(tx: Tx, v: Viewer, month: string) {
 export async function benchMatch(tx: Tx, v: Viewer, month: string, today: string): Promise<InsightInput | null> {
   const free = await rollingOff(tx, v, month);
   if (!free.length) return null;
-  const learning = await installed(tx, "learning.certification");
+  const learning = await moduleOn(tx, "learning", "learning.certification");
   const certs = learning ? count((await Promise.all(free.map((id) => certificationsOf(tx, id)))).flat().filter((c) => !c.expiresOn || c.expiresOn >= today).map((c) => c.name)) : [];
   const open = canEver(v, "presales:read") ? await listOpportunityRefs(tx, { open: true }) : [];
   const fits = new Set((await listPeople(tx, v, { ids: free })).map((p) => p.legalEntityId));
@@ -44,7 +45,7 @@ export async function matchSkills(tenantId: string) {
   const db = getRuntime().db;
   const { today, briefingFor } = await withTenant(db, tenantId, settingsOf);
   const v = briefingFor ? await host().viewerFor(tenantId, briefingFor) : null;
-  if (!v || !(await withTenant(db, tenantId, (tx) => installed(tx, "allocations.allocation")))) return { summary: "Skipped: no allocations to match" };
+  if (!v || !(await withTenant(db, tenantId, (tx) => moduleOn(tx, "allocations", "allocations.allocation")))) return { summary: "Skipped: no allocations to match" };
   let n = 0;
   for (const month of [1, 2, 3].map((i) => shiftMonth(today.slice(0, 7), i))) {
     const match = await withTenant(db, tenantId, (tx) => benchMatch(tx, v, month, today));

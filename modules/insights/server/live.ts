@@ -6,7 +6,7 @@ import { listOpportunityRefs, pipelineTotals } from "@amax/presales/contracts";
 import { utilisation } from "@amax/reports/contracts";
 import type { InsightSource } from "../contracts";
 import { addDays, monthEnd, monthsBack } from "./days";
-import { installed } from "./read";
+import { moduleOn } from "./health-scope";
 
 // Live figures, read through the other modules' contracts as the viewer (AC-2): each carries the
 // source it comes from and a link to it (AC-1). A figure whose module isn't installed is null.
@@ -33,7 +33,7 @@ export async function headcount(tx: Tx, v: Viewer, today: string) {
 
 /** Certifications still valid today of the people the viewer may see, and those that lapse in the next 90 days. */
 export async function certifications(tx: Tx, ids: string[], today: string): Promise<Figure<{ valid: number; expiring: number }>> {
-  if (!(await installed(tx, "learning.certification"))) return null;
+  if (!(await moduleOn(tx, "learning", "learning.certification"))) return null;
   const seen = new Set(ids);
   const held = (await Promise.all(ids.map((id) => certificationsOf(tx, id)))).flat().filter((c) => !c.expiresOn || c.expiresOn >= today);
   const expiring = (await expiringCertifications(tx, today, addDays(today, 90))).filter((c) => seen.has(c.personId));
@@ -52,7 +52,7 @@ export async function pipeline(tx: Tx, v: Viewer): Promise<Figure<{ open: string
 
 /** Team utilisation this month to date, when reports is installed and the viewer may read it. */
 export async function teamUtilisation(tx: Tx, v: Viewer, today: string): Promise<Figure<number | null>> {
-  if (!(await installed(tx, "reports.logged_hours")) || !canEver(v, "reports:read")) return null;
+  if (!(await moduleOn(tx, "reports", "reports.logged_hours")) || !canEver(v, "reports:read")) return null;
   const { team } = await utilisation(tx, v, { from: `${today.slice(0, 7)}-01`, to: today });
   return { value: team.utilisation, sources: [{ label: "Utilisation in Reports", evidenceRef: "/reports" }] };
 }

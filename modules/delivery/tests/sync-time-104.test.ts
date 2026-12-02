@@ -8,7 +8,10 @@ import { at, commit, fakeRepo, sha, syncTimeDb } from "./sync-time-db";
 describe.skipIf(!hasDb)("104 sync_specclaw drafts hours from commits", () => {
   let db: Awaited<ReturnType<typeof syncTimeDb>>;
   const today = new Date().toISOString().slice(0, 10);
-  beforeAll(async () => { db = await syncTimeDb(); }, 120_000);
+  beforeAll(async () => {
+    db = await syncTimeDb();
+    await db.q(sql`insert into delivery.clock_pin (tenant_id, today) values (${db.nimal.tenantId}, ${today}) on conflict (tenant_id) do update set today = excluded.today`);
+  }, 120_000);
   afterAll(() => db?.t.drop());
 
   it("AC-6 with commit time off for the author's entity the push drafts nothing and reads as today", async () => {

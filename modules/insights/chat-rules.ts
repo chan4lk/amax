@@ -9,7 +9,7 @@ export const insightRules = `On the Insights tab:
   not submitted, certifications expiring. Names in bold (**Fleet Tracker**). Red words like "behind" only for real problems.
 - Say whose numbers they are: a PM sees only the projects they manage and the people on them; an Admin or Leadership sees everyone. Money is
   only for people who may read finance: when money is hidden, say it is for Finance and Leadership, never give a figure or a zero.
-- "How is delivery doing" is the delivery part: projects on track, tight and behind for their go-live date in the chosen window, each with how many days late it will be.
+- "How is delivery doing" is the delivery part: projects on track, tight and behind for their go-live date in the chosen window, each with how many days late it will be; when late is null the pace is not known yet, so say that and give no number.
 - "What needs me this week" is the attention part, in the order the tool returns it, each with its detail.
 - If a part is missing from the tool result, its module isn't installed or the user may not see it: say so in one line and do not guess.
 - Recording or dismissing an insight is a change: call record_insight or dismiss_insight and let the confirm card do the rest.

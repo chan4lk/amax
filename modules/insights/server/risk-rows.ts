@@ -5,7 +5,7 @@ import { host } from "@amax/agents/run";
 import { listContractRefs, type ContractRef } from "@amax/finance/contracts";
 import type { ProjectRef, ProjectSchedule } from "@amax/delivery/contracts";
 import { JOBS } from "../contracts";
-import { installed } from "./read";
+import { moduleOn } from "./health-scope";
 import { commercialRisk } from "./risk-commercial";
 import { deliveryRisk } from "./risk-delivery";
 import { projectRisk } from "./risk-people";
@@ -30,16 +30,18 @@ export async function deliveryRows(db: Db, tenantId: string, projects: ProjectRe
   const out: Rows = { saved: [], unknown: [] };
   for (const p of projects) {
     const sched = schedules.find((x) => x.id === p.id);
+    if (!sched) { out.unknown.push(`risk:delivery:${p.key}`); continue; }
     if (sched) out.saved.push(...(await save(tenantId, p, deliveryRisk(p, sched, today, await earlier(db, tenantId, `risk:delivery:${p.key}`, today)))));
   }
   return out;
 }
 
 export async function commercialRows(db: Db, tenantId: string, projects: ProjectRef[], today: string): Promise<Rows | null> {
-  if (!(await withTenant(db, tenantId, (tx) => installed(tx, "finance.contract")))) return null;
-  const out: Rows = { saved: [], unknown: [] }, byManager = new Map<string, ContractRef[]>();
+  if (!(await withTenant(db, tenantId, (tx) => moduleOn(tx, "finance", "finance.contract")))) return null;
+  const out: Rows = { saved: [], unknown: [] }, byManager = new Map<string, ContractRef[] | null>();
   for (const p of projects) {
-    if (!byManager.has(p.managerUserId!)) byManager.set(p.managerUserId!, await withTenant(db, tenantId, (tx) => listContractRefs(tx, asJob(tenantId, p))));
+    if (!byManager.has(p.managerUserId!)) { const reader = await host().viewerFor(tenantId, p.managerUserId!); byManager.set(p.managerUserId!, reader ? await withTenant(db, tenantId, (tx) => listContractRefs(tx, reader)) : null); }
+    if (byManager.get(p.managerUserId!) === null) { out.unknown.push(`risk:commercial:${p.key}`); continue; }
     out.saved.push(...(await save(tenantId, p, commercialRisk(p, byManager.get(p.managerUserId!)!.filter((c) => c.projectId === p.id), today))));
   }
   return out;

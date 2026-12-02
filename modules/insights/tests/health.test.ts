@@ -22,7 +22,7 @@ describe.skipIf(!hasDb)("health board (Postgres)", () => {
     const { delivery } = await use().call<Health>("maya", "get_health", {});
     expect(delivery.state).toBe("ok");
     expect(delivery.onTrack + delivery.tight + delivery.behind).toBe(delivery.rows.length);
-    expect(delivery.rows.every((r) => r.goLive && r.late >= 0)).toBe(true);
+    expect(delivery.rows.every((r) => r.goLive && (r.late ?? 0) >= 0)).toBe(true);
   });
 
   it("AC3 AC10 a PM who may not read finance sees only their projects and no money", async () => {
@@ -62,5 +62,14 @@ describe.skipIf(!hasDb)("health board (Postgres)", () => {
     expect(Object.keys(part).sort()).toEqual(["money", "scope", "show", "today"]);
     const shown = await db.call<{ show: string }>("maya", "show_insights", { horizon: "12m" });
     expect(shown.show).toBe("/insights?horizon=12m");
+  });
+  it("a Coming up pin resolves to exactly one dated event, and an unknown id says so instead of reading as empty", async () => {
+    const { coming } = await use().call<Health>("maya", "get_health", {});
+    expect(coming.length).toBeGreaterThan(0);
+    const one = await use().call<{ coming: { id: string }[] }>("maya", "get_health", { part: "coming", id: coming[0].id });
+    expect(one.coming.map((c) => c.id)).toEqual([coming[0].id]);
+    const none = await use().call<{ coming: unknown[]; note?: string }>("maya", "get_health", { part: "coming", id: "cert-none" });
+    expect(none.coming).toEqual([]);
+    expect(none.note).toMatch(/not in this view/);
   });
 });

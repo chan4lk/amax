@@ -14,7 +14,7 @@ function Delivery({ h }: { h: Health }) {
     <section className="card pinnable hb-hero hb-delivery" aria-label="Delivery health">
       <PinButton pin={healthPin("Delivery health", "delivery", h.horizon)} />
       <h2 className="hb-k">Delivery health</h2>
-      {!d.rows.length ? <p className="hb-fig hb-empty">No project has a go-live date in this window</p> : (
+      {d.state === "off" ? <p className="hb-fig hb-empty">Delivery is not installed or not visible to you</p> : !d.rows.length ? <p className="hb-fig hb-empty">No project has a go-live date in this window</p> : (
         <div className="hb-dv">
           <div className="hb-ring" role="img" aria-label={LANES.map(([k, l]) => `${d.rows.filter((r) => r.level === k).length} ${l}`).join(", ")}>
             <svg viewBox="0 0 132 132" aria-hidden="true">
@@ -39,7 +39,7 @@ function Delivery({ h }: { h: Health }) {
 }
 
 function Money({ h }: { h: Health }) {
-  const m = h.money, book = m.books[0], ready = (m.ready[0]?.total ?? 0) > 0;
+  const m = h.money, book = m.books[0], ready = m.ready.some((r) => r.total > 0);
   const invoiced = book && book.value > 0 ? Math.min(100, Math.round((book.invoiced / book.value) * 100)) : 0, left = 100 - invoiced;
   return (
     <section className="card pinnable hb-hero hb-money" aria-label="Money">
@@ -47,7 +47,7 @@ function Money({ h }: { h: Health }) {
       <h2 className="hb-k">Money</h2>
       {m.state === "hidden" ? <p className="hb-fig hb-empty">Money is for Finance and Leadership</p> : m.state === "off" ? <p className="hb-fig hb-empty">Finance is not installed</p> : !book ? <p className="hb-fig hb-empty">No contracts yet</p> : (
         <>
-          <p className="hb-mbig"><b>{invoiced}%</b><span>of the contract value is invoiced</span></p>
+          <p className="hb-mbig"><b>{invoiced}%</b><span>of the contract value is invoiced{m.books.length > 1 ? ` (${book.currency} contracts only)` : ""}</span></p>
           <div className="hb-split" role="img" aria-label={`${invoiced}% invoiced, ${left}% still to invoice`}>
             <div className="inv" style={{ flexGrow: Math.max(invoiced, 20) }}><b>{invoiced}%</b><span>invoiced</span></div>
             {left > 0 && <div className="rest" style={{ flexGrow: Math.max(left, 20) }}><b>{left}%</b><span>still to invoice</span></div>}
