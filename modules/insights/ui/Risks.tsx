@@ -1,6 +1,6 @@
 import { horizonDays } from "../server/health-scope";
 import { PinButton } from "@amax/ui";
-import type { InsightRef } from "../contracts";
+import type { Horizon, InsightRef } from "../contracts";
 import { viewPin } from "../pins";
 import { RISK_TABS, type RiskTab } from "../server/views";
 import { RiskCommercial } from "./RiskCommercial";
@@ -11,8 +11,8 @@ import { num } from "./parts";
 const LABEL: Record<RiskTab, string> = { delivery: "Delivery", commercial: "Commercial", people: "People" };
 const VIEW = { delivery: RiskDelivery, commercial: RiskCommercial, people: RiskPeople };
 
-export function Risks({ risks, tab, horizon }: { risks: InsightRef[]; tab: RiskTab; horizon: string }) {
-  const rows = risks.filter((r) => r.data.tab === tab && (tab !== "delivery" || num(r.data.daysLeft) <= horizonDays(horizon === "12m" ? "12m" : "90d")));
+export function Risks({ risks, tab, horizon }: { risks: InsightRef[]; tab: RiskTab; horizon: Horizon }) {
+  const rows = risks.filter((r) => r.data.tab === tab && (tab !== "delivery" || num(r.data.daysLeft) <= horizonDays(horizon)));
   const View = VIEW[tab];
   return (
     <section className="card flush pinnable" id="risks" aria-labelledby="risks-title">

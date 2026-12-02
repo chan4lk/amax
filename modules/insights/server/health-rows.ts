@@ -31,7 +31,7 @@ export function attentionRows(p: Pieces): Attention[] {
 }
 
 export function comingRows(p: Pieces): Coming[] {
-  const certs = (p.certs ?? []).map((c): Coming => ({ id: `cert-${c.id}`, part: "certifications", on: c.on, text: `${c.person}: ${c.name} expires`, detail: "certification" }));
-  const moves = p.movers.map((m): Coming => ({ id: m.id, part: "attention", on: m.on, text: `${m.name} ${m.kind}`, detail: m.kind === "joins" ? "joiner" : "leaver" }));
+  const certs = (p.certs ?? []).map((c): Coming => ({ id: `cert-${c.id}`, part: "certifications", on: c.on, text: `${c.person}: ${c.name} expires`, detail: "certification", pin: { tool: "get_certification", args: { certificationId: c.id } } }));
+  const moves = p.movers.map((m): Coming => ({ id: m.id, part: "attention", on: m.on, text: `${m.name} ${m.kind}`, detail: m.kind === "joins" ? "joiner" : "leaver", pin: { tool: "get_person", args: { personId: m.id.replace(/^(join|leave)-/, "") } } }));
   return [...certs, ...moves].sort((a, b) => a.on.localeCompare(b.on)).slice(0, 8);
 }

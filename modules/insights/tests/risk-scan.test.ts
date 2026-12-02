@@ -1,8 +1,11 @@
 import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { hasDb } from "@amax/db/testdb";
-import { contextFor } from "@amax/core/server";
+import { contextFor, getRuntime } from "@amax/core/server";
+import { withTenant } from "@amax/db";
+import { listProjectRefs } from "@amax/delivery/contracts";
 import { host } from "@amax/agents/run";
+import { peopleRows } from "../server/risk-rows";
 import { scanRisks } from "../server/risk";
 import type { Insights } from "../server/views";
 import { retireRisks } from "../server/write";
@@ -53,10 +56,22 @@ describe.skipIf(!hasDb)("140 the risk scan follows the data (Postgres)", () => {
     try { await scanRisks(T); } finally { deps.viewerFor = original; }
     for (const tab of ["delivery", "commercial", "people"] as const) {
       const rows = await risks(tab);
+      expect(before[tab].length).toBeGreaterThan(0);
       expect(rows.map((x) => x.title).sort()).toEqual([...before[tab]].sort());
       expect(rows.every((x) => x.data.stale === true)).toBe(true);
     }
     await scanRisks(T);
     expect((await risks("delivery")).some((x) => x.data.stale === true)).toBe(false);
+  }, 240_000);
+  it("AC3 a People row is kept as unknown when the manager can be found but the project has no schedule they may read, and saved when the schedule only has no go-live date", async () => {
+    const db = getRuntime().db;
+    const projects = (await withTenant(db, T, (tx) => listProjectRefs(tx))).filter((p) => p.managerUserId);
+    expect(projects.length).toBeGreaterThan(0);
+    const none = await peopleRows(db, T, projects, "2026-10-16", []);
+    expect(none.saved).toEqual([]);
+    expect([...none.unknown].sort()).toEqual(projects.map((p) => `risk:people:${p.key}`).sort());
+    const undated = projects.map((p) => ({ id: p.id, key: p.key, goLiveDate: null, sprintStart: null, sprintDone: 0, tasksLeft: 0 }));
+    const some = await peopleRows(db, T, projects, "2026-10-16", undated);
+    expect(some.unknown).toEqual([]);
   }, 240_000);
 });

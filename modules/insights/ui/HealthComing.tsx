@@ -3,10 +3,6 @@ import { healthPin } from "../pins";
 import { shortDay } from "../server/days";
 import type { Health } from "../server/health-types";
 
-const comingPin = (c: { id: string; text: string }) => (c.id.startsWith("cert-")
-  ? { label: c.text, tool: "get_certification", args: { certificationId: c.id.slice(5) } }
-  : { label: c.text, tool: "get_person", args: { personId: c.id.replace(/^(join|leave)-/, "") } });
-
 export function HealthComing({ h }: { h: Health }) {
   return (
     <section className="card pinnable hb-coming" aria-label="Coming up">
@@ -17,7 +13,7 @@ export function HealthComing({ h }: { h: Health }) {
         <ol className="hb-tl">
           {h.coming.map((c) => (
             <li key={c.id} className="pinnable">
-              <PinButton pin={comingPin(c)} />
+              <PinButton pin={{ label: c.text, ...c.pin }} />
               <time dateTime={c.on} className="hb-when">{shortDay(c.on)}</time>
               <div><b>{c.text}</b><small>{c.detail}</small></div>
             </li>

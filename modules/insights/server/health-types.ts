@@ -9,7 +9,8 @@ export type Delivery = { state: State; rows: ProjectRow[]; onTrack: number; tigh
 export type Money = { state: State; ready: { currency: string; total: number }[]; books: { currency: string; value: number; invoiced: number }[] };
 export type Stat = { key: Part; label: string; value: string; sub: string; bad: boolean };
 export type Attention = { id: string; part: Part; level: Level; text: string; detail: string };
-export type Coming = { id: string; part: Part; on: string; text: string; detail: string };
+export type PinTarget = { tool: string; args: Record<string, string> };
+export type Coming = { id: string; part: Part; on: string; text: string; detail: string; pin: PinTarget };
 export type Deal = { id: string; number: string; title: string; client: string; month: string; close: string; chance: number; days: number | null; competing: string | null };
 export type Spare = { state: State; months: string[]; spare: (number | null)[]; pipeline: string | null; deals: Deal[] };
 

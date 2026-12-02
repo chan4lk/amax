@@ -63,4 +63,17 @@ describe.skipIf(!hasDb)("health board (Postgres)", () => {
     const shown = await db.call<{ show: string }>("maya", "show_insights", { horizon: "12m" });
     expect(shown.show).toBe("/insights?horizon=12m");
   });
+  it("AC7 each Coming up row's pin opens that row's own certification or person", async () => {
+    const db = use();
+    const { coming } = await db.call<Health>("maya", "get_health", {});
+    const kinds = new Set(coming.map((c) => c.id.split("-")[0]));
+    expect(kinds.has("cert")).toBe(true);
+    expect(kinds.has("join") || kinds.has("leave")).toBe(true);
+    for (const c of coming) {
+      const wanted = Object.values(c.pin.args)[0];
+      expect(c.pin.tool).toBe(c.id.startsWith("cert-") ? "get_certification" : "get_person");
+      expect(c.id.endsWith(wanted)).toBe(true);
+      expect(JSON.stringify(await db.call("maya", c.pin.tool, c.pin.args))).toContain(wanted);
+    }
+  });
 });
