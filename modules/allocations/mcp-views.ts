@@ -47,7 +47,7 @@ const summaryTool = tool({ ...read, name: "allocation_summary",
   } });
 
 const loadTool = tool({ ...read, name: "get_load_summary",
-  description: "Use this for every question about capacity, demand, planned, spare, short, free, FTE, load or \"how loaded are we\". Per month (the five shown): how many FTE the people have (capacityFte), how many FTE are planned (plannedFte), the spare or short FTE (spareFte, negative is short), the load percent, who is over 100%, who has room (free, in percent of a full month) and who has nothing planned, with a ready sentence per month; and the whole delivery team's capacity and demand for the same month (team). Covers your projects' people, or everyone you can see if you manage none or everyone is true; scope says which. The numbers are already worked out: read them out, never recalculate. Nothing is written.",
+  description: "Use this for every question about capacity, demand, planned, spare, short, free, FTE, load or \"how loaded are we\". Per month (the six shown): how many FTE the people have (capacityFte), how many FTE are planned (plannedFte), the spare or short FTE (spareFte, negative is short), the load percent, who is over 100%, who has room (free, in percent of a full month) and who has nothing planned, with a ready sentence per month; and the whole delivery team's capacity and demand for the same month (team). Covers your projects' people, or everyone you can see if you manage none or everyone is true; scope says which. The numbers are already worked out: read them out, never recalculate. Nothing is written.",
   input: z.object({ everyone: z.boolean().optional() }),
   run: async (v, a) => {
     const { forecast, mine, all } = await context(v);

@@ -2,6 +2,7 @@ import type { Tx } from "@amax/db";
 import type { Viewer } from "@amax/auth";
 import { forecastIn } from "./forecast";
 import { gridIn } from "./grid";
+import { isOver } from "./is-over";
 
 export type MonthOutlook = {
   month: string;
@@ -21,7 +22,7 @@ export async function monthOutlook(tx: Tx, v: Viewer, months: string[], today: D
     month,
     capacity: sum(forecasts.map((f) => f.months[i].capacity)),
     demand: sum(forecasts.map((f) => f.months[i].demand)),
-    over: grid.people.filter((p) => p.totals[i] > p.capacity[i]).map((p) => ({ personId: p.personId, name: p.name, percent: p.totals[i] })),
+    over: grid.people.filter((p) => isOver(p.totals[i], p.capacity[i])).map((p) => ({ personId: p.personId, name: p.name, percent: p.totals[i] })),
     bench: forecasts.flatMap((f) => f.months[i].bench),
   }));
 }

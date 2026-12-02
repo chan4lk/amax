@@ -47,18 +47,22 @@ export function personFigures(p: Person, inputs: Inputs, range: Range): PersonUt
   };
 }
 
+export function teamFigures(rows: PersonUtilisation[]) {
+  const counted = rows.filter((r) => r.availableHours !== null && !r.hoursIncomplete && !r.noTime);
+  const sum = (f: (r: PersonUtilisation) => number) => tidy(counted.reduce((n, r) => n + f(r), 0));
+  const availableHours = sum((r) => r.availableHours ?? 0), billableHours = sum((r) => r.billableHours);
+  return { people: counted.length, leftOut: rows.length - counted.length, availableHours, loggedHours: sum((r) => r.loggedHours), billableHours, utilisation: pct(billableHours, availableHours) };
+}
+
 /** Per person with logged hours in the range, and the team: sums over the people whose available hours are known. */
 export function utilisationOf(inputs: Inputs, range: Range): { rows: PersonUtilisation[]; team: TeamUtilisation } {
   const rows = inputs.people
     .filter((p) => inputs.roster.has(p.personId) || inputs.hoursUnknown.has(p.userId) || (inputs.hours.get(p.userId) ?? []).some((h) => h.day >= range.from && h.day <= range.to))
     .map((p) => personFigures(p, inputs, range))
     .sort((a, b) => (b.utilisation ?? -1) - (a.utilisation ?? -1) || a.name.localeCompare(b.name));
-  const counted = rows.filter((r) => r.availableHours !== null && !r.hoursIncomplete && !r.noTime);
-  const sum = (f: (r: PersonUtilisation) => number) => tidy(counted.reduce((n, r) => n + f(r), 0));
-  const availableHours = sum((r) => r.availableHours ?? 0), billableHours = sum((r) => r.billableHours);
   return {
     rows,
-    team: { from: range.from, to: range.to, people: counted.length, leftOut: rows.length - counted.length,
-      leaveHidden: rows.filter((r) => r.availableHours === null).length, statusUnknown: rows.filter((r) => r.hoursIncomplete).length, availableHours, loggedHours: sum((r) => r.loggedHours), billableHours, utilisation: pct(billableHours, availableHours) },
+    team: { from: range.from, to: range.to, ...teamFigures(rows),
+      leaveHidden: rows.filter((r) => r.availableHours === null).length, statusUnknown: rows.filter((r) => r.hoursIncomplete).length },
   };
 }

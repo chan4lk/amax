@@ -1,5 +1,6 @@
 import type { Grid, GridPerson } from "./grid";
 import type { MonthPoint } from "./forecast";
+import { isOver } from "./is-over";
 
 export type Known = { employeeNo: string; name: string; initials: string };
 export type Flag = Known & { kind: "over" | "free"; personId: string; months: string[]; total: number; capacity: number };
@@ -9,7 +10,7 @@ export const filterOf = (value?: string): Filter => (value === "over" || value =
 
 export function overFlags(grid: Grid): Flag[] {
   return grid.people.flatMap((p) => {
-    const hits = grid.months.flatMap((_, i) => (p.capacity[i] > 0 && p.totals[i] > p.capacity[i] ? [i] : []));
+    const hits = grid.months.flatMap((_, i) => (isOver(p.totals[i], p.capacity[i]) ? [i] : []));
     if (!hits.length) return [];
     const { employeeNo, name, initials, personId } = p;
     return [{ kind: "over" as const, personId, employeeNo, name, initials, months: hits.map((i) => grid.months[i].month), total: p.totals[hits[0]], capacity: p.capacity[hits[0]] }];

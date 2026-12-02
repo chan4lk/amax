@@ -47,26 +47,18 @@ export async function scopeCheck(v: Viewer, a: Slot, clearsOthers = false) {
     const projects = await listProjectRefs(tx);
     const find = (said: string) => projects.find((p) => p.key.toLowerCase() === said.trim().toLowerCase() || p.name.toLowerCase() === said.trim().toLowerCase());
     const target = find(a.projectKey ?? a.work ?? "");
-    const slots: { name: string; projectId: string | null; manager: string | null }[] = [{ name: target?.name ?? a.work ?? "", projectId: target?.id ?? null, manager: target?.managerUserId ?? null }];
+    const slots: { name: string; projectId: string | null; manager: string | null }[] = [{ name: target?.name ?? a.work ?? "", projectId: target?.id ?? null, manager: target?.managerName ?? null }];
     if (clearsOthers) {
       const person = await personOf(tx, ctxFor(v, "chat"), a.person);
       const months = monthsBetween(monthOf(a.month), monthOf(a.through ?? a.month));
       const rows = await tx.execute(sql`select distinct project_id, work from allocations.allocation where person_id = ${person.id} and month between ${months[0]}::date and ${months[months.length - 1]}::date`);
       for (const r of rows) {
         const p = projects.find((x) => x.id === r.project_id);
-        if (p ? p.id !== target?.id : (r.work as string) !== a.work) slots.push({ name: p?.name ?? (r.work as string), projectId: p?.id ?? null, manager: p?.managerUserId ?? null });
+        if (p ? p.id !== target?.id : (r.work as string) !== a.work) slots.push({ name: p?.name ?? (r.work as string), projectId: p?.id ?? null, manager: p?.managerName ?? null });
       }
     }
     const no = slots.filter((s) => !can(v, "allocations:allocate", s.projectId ? { projectId: s.projectId } : {}));
-    return Promise.all(no.map(async (s) => {
-      const [m] = s.manager ? await tx.execute(sql`select name from auth.user where id = ${s.manager}`) : [];
-      return s.projectId ? `${s.name} is managed by ${(m?.name as string | undefined) ?? "another manager"} (or an admin can change it), not you` : `${s.name} isn't one of your projects, only an admin can change it`;
-    }));
+    return no.map((s) => (s.projectId ? `${s.name} is managed by ${s.manager ?? "another manager"} (or an admin can change it), not you` : `${s.name} isn't one of your projects, only an admin can change it`));
   });
   if (refused.length) throw new ToolError(`You can't change this: ${refused.join("; ")}. Tell the user that plainly in one line, before anything else, make no card, then give the person's current record (every project with its percent, the total) as information only`, "forbidden");
-}
-
-export async function proposeAllocate(v: Viewer, a: Ask) {
-  await scopeCheck(v, a);
-  await overCheck(v, a);
 }

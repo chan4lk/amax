@@ -6,16 +6,11 @@ import type { Viewer } from "@amax/auth";
 import type { PersonUtilisation, TeamUtilisation } from "../contracts";
 import { briefingOf } from "./briefing";
 import { ExportRefused } from "./export-types";
+import { teamFigures } from "./figures";
 import type { Pulse } from "./pulse-types";
 import { installed, read } from "./read";
 
-export const teamOf = (rows: PersonUtilisation[], base: TeamUtilisation): TeamUtilisation => {
-  const counted = rows.filter((r) => r.availableHours !== null && !r.hoursIncomplete && !r.noTime);
-  const sum = (f: (r: PersonUtilisation) => number) => Math.round(counted.reduce((n, r) => n + f(r), 0) * 100) / 100;
-  const availableHours = sum((r) => r.availableHours ?? 0), billableHours = sum((r) => r.billableHours);
-  return { ...base, people: counted.length, leftOut: rows.length - counted.length, availableHours, billableHours, loggedHours: sum((r) => r.loggedHours),
-    utilisation: availableHours > 0 ? Math.round((billableHours / availableHours) * 100) : null };
-};
+export const teamOf = (rows: PersonUtilisation[], base: TeamUtilisation): TeamUtilisation => ({ ...base, ...teamFigures(rows) });
 
 export function narrow(p: Pulse, rows: PersonUtilisation[], team: TeamUtilisation, projectId: string | null): Pulse {
   const names = new Set(rows.map((r) => r.name));

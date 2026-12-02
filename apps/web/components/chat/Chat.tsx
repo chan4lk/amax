@@ -343,7 +343,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
 
   async function savePercent(action: PendingAction, percent: number) {
     if (!convo.current) return;
-    const r = await changeChat(convo.current, action.id, percent);
+    const r = await changeChat(convo.current, action.id, percent, userId);
     if (!r.ok) { patch(action.id, { note: r.note }); announce(r.note); return; }
     const text = `You changed the percent to ${percent}%. Check it, then press Add it to confirm.`;
     patch(action.id, { action: r.action, editing: false, note: undefined, edited: text });

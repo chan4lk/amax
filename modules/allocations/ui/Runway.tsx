@@ -37,7 +37,7 @@ export function Runway({ f, people, who }: { f: Forecast; people: GridPerson[]; 
           <h2>Capacity runway<PinButton inline pin={{ label: "Capacity and demand", tool: "get_capacity_forecast", args: {} }} /></h2>
           <p className="muted">{f.team}, FTE · green gap = spare people · hatched = forecast</p>
         </div>
-        <div className="a-chips">{runwayFacts(f).map((c) => <span key={c.text} className={`a-pill ${c.tone}`}>{c.text}</span>)}</div>
+        <div className="a-chips">{runwayFacts(f).map((c) => <span key={c.text} className={`a-pill ${c.tone}`}>{c.text}<PinButton inline pin={{ label: c.text, tool: "get_capacity_forecast", args: {} }} /></span>)}</div>
       </div>
       <div className="a-rw" ref={frame}>
         <RunwayChart f={f} onHover={(i, el) => held === null && place(i, el)} onLeave={() => held === null && setSpot(null)}

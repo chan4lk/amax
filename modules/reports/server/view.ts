@@ -42,7 +42,8 @@ export async function getReport(v: Viewer, month?: string, asked?: string, opts:
     const range = rangeOf(m, today);
     if (!range) throw new Error(`${monthName(m)} ${m.slice(0, 4)} hasn't started yet`);
     const back = parts.trend ? 11 : parts.heat ? 5 : 0;
-    const inputs = await loadInputs(tx, v, { from: `${shiftMonth(m, -back)}-01`, to: monthEnd(m) }, await rosterOf(tx, v, m, group), opts.only);
+    const roster = await rosterOf(tx, v, m, group);
+    const inputs = await loadInputs(tx, v, { from: `${shiftMonth(m, -back)}-01`, to: monthEnd(m) }, roster, opts.only ?? (group === "mine" ? roster : undefined));
     const { rows, team } = utilisationOf(inputs, range);
     const workingDays = workingDaysOf(rows, inputs, range);
     const name = monthName(m);

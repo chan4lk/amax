@@ -12,6 +12,7 @@ import "./side.css";
 export function Conflicts({ grid, dip = false }: { grid: Grid; dip?: boolean }) {
   const list = conflictsOf(grid);
   const [at, setAt] = useState(0);
+  const [stopped, setStopped] = useState(false);
   const index = list.length ? Math.min(at, list.length - 1) : 0;
   const current = list[index];
   const advance = () => setAt((index + 1) % list.length);
@@ -21,7 +22,7 @@ export function Conflicts({ grid, dip = false }: { grid: Grid; dip?: boolean }) 
       <h2>Conflicts</h2>
       <p className="muted">an agent suggests, a person decides</p>
       {!current ? <p className="ad-clear"><span className="a-pill ok">Clear</span> Nobody is over 100%.</p> : (
-        <div className={dip ? "ad-wrap a-dipper a-dip" : "ad-wrap a-dipper"}>
+        <div className={`${dip ? "ad-wrap a-dipper a-dip" : "ad-wrap a-dipper"}${stopped ? " ad-stopped" : ""}`}>
           <div className="ad-tabs" role="tablist" aria-label="Conflicts">
             {list.map((c, k) => (
               <button key={`${c.person.personId}${c.month}`} type="button" role="tab" aria-selected={k === index} className={k === index ? "on" : undefined} onClick={() => setAt(k)} title={`${c.person.name}, ${monthLabel(c.month, "long")}, ${c.total}%`}>
@@ -31,8 +32,9 @@ export function Conflicts({ grid, dip = false }: { grid: Grid; dip?: boolean }) 
               </button>
             ))}
           </div>
-          <div className="ad-meta"><span><b>{index + 1}</b> of {list.length}</span><span>{list.length > 1 ? "changes every few seconds" : ""}</span></div>
-          <div className="ad-ccard" key={`${current.person.personId}${current.month}`}>
+          <div className="ad-meta"><span><b>{index + 1}</b> of {list.length}</span><span>{list.length > 1 ? "changes every few seconds" : ""}</span>{list.length > 1 && <button type="button" className="ad-pause" aria-pressed={stopped} onClick={() => setStopped((x) => !x)}>Pause conflicts</button>}</div>
+          <div className="ad-ccard pinnable" key={`${current.person.personId}${current.month}`}>
+            <PinButton pin={{ label: `${current.person.name}, total`, tool: "get_allocation", args: { person: current.person.employeeNo } }} />
             <div className="who">
               <span className={`av ${avatarClass(current.person.name)}`} aria-hidden="true">{current.person.initials}</span>
               <div><b>{current.person.name}</b><small>{current.person.title}</small></div>

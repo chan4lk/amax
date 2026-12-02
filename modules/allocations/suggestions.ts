@@ -43,7 +43,7 @@ export async function checkAllocations(tenantId: string) {
       const by = contextFor.job(tenantId, "allocations.agent-check", project.managerUserId ? `user:${project.managerUserId}` : undefined);
       const made = await createSuggestion(by, {
         kind: rebalance.kind, target: { type: "allocations.slot", id: `${person.id}:${project.id}:${r.month}`, label: `${person.name}, ${project.name}, ${monthLabel(r.month as string, "long")}` },
-        title: `${person.name} is at ${r.total}% in ${monthWords(r.month as string)}`, detail: `${parts.join(", ")}, above 100% capacity.`,
+        title: `${person.name} is at ${r.total}% in ${monthWords(r.month as string)}`, detail: `${parts.join(", ")}, above 100% capacity. Accepting sets ${person.name} to ${to}% on ${project.name}.`,
         proposed: { personId: person.id, projectKey: project.key, month: r.month, percent: to }, confidence: 0.8, agentName: "Allocation check", scope: { projectId: project.id, legalEntityId: project.legalEntityId },
         evidence: [{ type: "record", label: `${monthLabel(r.month as string, "long")} plan`, ref: `/allocations` }],
       });
