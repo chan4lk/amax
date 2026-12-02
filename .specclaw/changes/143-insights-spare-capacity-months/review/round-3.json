@@ -1,0 +1,95 @@
+{
+  "counts": {
+    "blocker": 0,
+    "major": 1,
+    "minor": 2
+  },
+  "escalated": [],
+  "files": [
+    "modules/insights/server/health-rows.ts",
+    "modules/insights/server/health-types.ts",
+    "modules/insights/tests/health.test.ts",
+    "modules/insights/tests/risk-scan.test.ts",
+    "modules/insights/ui/HealthComing.tsx",
+    "modules/insights/ui/Risks.tsx"
+  ],
+  "final": false,
+  "findings": [
+    {
+      "file": "modules/insights/tests/risk-scan.test.ts",
+      "fp": "50267b285f52",
+      "in_delta": true,
+      "line": 66,
+      "message": "The new AC3 test doesn't drive the real path. It calls `peopleRows` with a hand-built `[]` for the 'no schedule they may read' case, but the state it claims to test only arises inside `scanRisks` (risk.ts:13-16), where each manager reads the schedules through `listProjectSchedules(tx, reader, …)`. The second case is also missing an assertion. Its title says the row is 'saved when the schedule only has no go-live date', but it only checks `some.unknown` is empty and never checks `some.saved`. Fix: drive `scanRisks` with a manager who exists but can't read the project's schedule, for example a project that manager doesn't own, or a `listProjectSchedules` result filtered by scope. Then assert the People key is kept as stale or unknown. For the undated case, assert that `saved` holds the expected `risk:people:<key>` rows.",
+      "original_severity": "major",
+      "pass": "review",
+      "pre_existing": false,
+      "rule": "B2",
+      "scenario": "Change `scanRisks` to read schedules with the wrong viewer, or with none, so a manager who can read the schedule gets []. The People rows wrongly become unknown and the test stays green. Or make `projectRisk` return null for a project with no go-live date: nothing is saved and the 'saved' case still passes.",
+      "severity": "major"
+    },
+    {
+      "file": "modules/insights/server/health-rows.ts",
+      "fp": "43c0ef02e537",
+      "in_delta": true,
+      "line": 35,
+      "message": "The person id is packed into the mover id in one place (health-attention.ts:48-49 builds `join-${p.id}` and `leave-${p.id}`) and unpacked in another with a regex (`m.id.replace(/^(join|leave)-/, \"\")`). These two copies of the format can drift apart. Fix: have `Mover` carry `personId` and build the pin from it.",
+      "original_severity": "minor",
+      "pass": "review",
+      "pre_existing": false,
+      "rule": "B4",
+      "scenario": "Rename the prefix to `joins-` in health-attention. The replace then leaves `joins-<uuid>`, and `get_person` rejects that because it isn't a UUID, so the pin breaks. The AC7 `endsWith` check would still pass.",
+      "severity": "minor"
+    },
+    {
+      "file": "modules/insights/tests/risk-scan.test.ts",
+      "fp": "923706a29bf8",
+      "in_delta": true,
+      "line": 74,
+      "message": "The undated `peopleRows` call goes through `save` → `recordInsight` and writes real `risk:people:*` insight rows into the shared test tenant, and nothing cleans them up afterwards. Tests that run later and read People risks can see different data depending on test order. Fix: use a throwaway tenant or project, or delete the rows in a finally block.",
+      "original_severity": "minor",
+      "pass": "review",
+      "pre_existing": false,
+      "rule": "B10",
+      "scenario": "Running this file before another People-risk test in the same tenant leaves extra `risk:people:<key>` rows dated as of 2026-10-16.",
+      "severity": "minor"
+    }
+  ],
+  "head": "9e9bbf48390826287a41d6fc0cd881da538e04a9",
+  "impact": [
+    "apps/mock/public/mock/index.html",
+    "apps/web/components/chat/Chat.tsx",
+    "apps/web/components/shell/useRouteFocus.ts",
+    "apps/web/public/marketing/amax-product.en.vtt",
+    "apps/web/tests/chat-eval/cases.json",
+    "apps/web/tests/e2e/delivery.spec.ts",
+    "modules/allocations/chat-rules.ts",
+    "modules/allocations/server/fix.ts",
+    "modules/allocations/tests/fix.test.ts",
+    "modules/allocations/tests/window.test.ts",
+    "modules/career/mcp.ts",
+    "modules/career/server/live.ts",
+    "modules/career/server/view.ts",
+    "modules/insights/server/health-attention.ts",
+    "modules/insights/server/health-stats.ts",
+    "modules/insights/server/health.ts",
+    "modules/insights/server/match.ts",
+    "modules/insights/server/views.ts",
+    "modules/insights/tests/health-stats.test.ts",
+    "modules/insights/ui/InsightsPage.tsx"
+  ],
+  "model": "opus",
+  "passes": [
+    "review",
+    "design"
+  ],
+  "prompt_chars": 60854,
+  "round": 3,
+  "since": "14aef167",
+  "status": "open",
+  "system_chars": 43522,
+  "tier": "review",
+  "tools": "Read,Grep,Glob",
+  "ts_end": 1796234209,
+  "ts_start": 1796233732
+}
