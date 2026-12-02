@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { IntentButton } from "@amax/ui";
+import { IntentButton, PinButton } from "@amax/ui";
 import type { Forecast } from "../server/forecast";
 import type { Grid } from "../server/grid";
 import { monthLabel } from "../server/months";
@@ -22,9 +22,9 @@ export function Header({ f, grid, group, line, canAllocate, dip = false }: Props
     <header className="a-head">
       <div className="a-title">
         <h1>Allocations and forecast</h1>
-        <span className={`a-pill${fade}`}><b>{monthLabel(f.months[0].month)} → {monthLabel(f.months[last].month)}</b></span>
-        <span className={`a-pill${fade}`}>{group === "all" ? "Everyone" : "My projects"} · {peopleCount(grid.people.length)}</span>
-        <span className={`${conflicts.length ? "a-pill bad" : "a-pill ok"}${fade}`}>{conflicts.length ? `${plural(conflicts.length, "conflict")} · ${months}` : "No conflicts"}</span>
+        <span className={`a-pill${fade}`}><b>{monthLabel(f.months[0].month)} → {monthLabel(f.months[last].month)}</b><PinButton inline pin={{ label: "Months shown", tool: "list_allocations", args: { everyone: grid.scope === "everyone" } }} /></span>
+        <span className={`a-pill${fade}`}>{group === "all" ? "Everyone" : "My projects"} · {peopleCount(grid.people.length)}<PinButton inline pin={{ label: "People in this view", tool: "list_allocations", args: { everyone: grid.scope === "everyone" } }} /></span>
+        <span className={`${conflicts.length ? "a-pill bad" : "a-pill ok"}${fade}`}>{conflicts.length ? `${plural(conflicts.length, "conflict")} · ${months}` : "No conflicts"}<PinButton inline pin={{ label: "Conflicts", tool: "list_allocations", args: { everyone: grid.scope === "everyone" } }} /></span>
         {canAllocate && <span className="a-head-actions"><IntentButton intent="allocations.allocate" label="Allocate" primary={false} /></span>}
       </div>
       {grid.scope !== "none" && (

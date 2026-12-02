@@ -1,4 +1,5 @@
 import type { Grid } from "./grid";
+import { isOver as over } from "./is-over";
 
 export type Over =
   | { found: true; personId: string; person: string; employeeNo: string; month: string; total: number; capacity: number; projectKey: string; project: string; percent: number; others: number; trimTo: number; projects: { project: string; percent: number }[] }
@@ -8,7 +9,7 @@ export function overLine(grid: Grid, name: string, may: (projectId: string) => b
   const needle = name.trim().toLowerCase();
   const p = grid.people.find((x) => x.name.toLowerCase().startsWith(needle) || x.employeeNo.toLowerCase() === needle);
   if (!p) return { found: false, note: `Nobody called ${name} in the people you can see.` };
-  const isOver = (k: number) => p.capacity[k] > 0 && p.totals[k] > p.capacity[k];
+  const isOver = (k: number) => over(p.totals[k], p.capacity[k]);
   const ahead = p.totals.findIndex((_, k) => k > 0 && isOver(k));
   const i = ahead >= 0 ? ahead : isOver(0) ? 0 : -1;
   if (i < 0) return { found: false, note: `${p.name} isn't over-allocated in the months I can see.` };

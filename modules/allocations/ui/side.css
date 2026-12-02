@@ -65,3 +65,8 @@
 @media (prefers-reduced-motion:no-preference){.alloc-look .ad-free li{animation:a-rowin .55s cubic-bezier(.4,0,.2,1) both}}
 @keyframes a-rowin{from{max-height:0;opacity:0;padding-top:0;padding-bottom:0}to{max-height:50px;opacity:1}}
 @media (prefers-reduced-motion:reduce){.alloc-look .ad-tabs i{animation:none;width:0}.alloc-look .ad-tabs button,.alloc-look .ad-ccard,.alloc-look .a-dipper{transition:none;animation:none}}
+
+.alloc-look .ad-stopped .ad-tabs i{animation-play-state:paused}
+.alloc-look .ad-pause{margin-left:auto;padding:2px 10px;border:1px solid var(--line,#d9d6e8);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.alloc-look .ad-pause:focus-visible{outline:2px solid var(--a-v2,#6d4cff);outline-offset:2px}
+.alloc-look .ad-ccard.pinnable{position:relative}

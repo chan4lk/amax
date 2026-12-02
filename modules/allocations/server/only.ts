@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { defineService } from "@amax/core/server";
-import { listProjectRefs } from "@amax/delivery/contracts";
+import { getProjectRef, listProjectRefs } from "@amax/delivery/contracts";
 import { monthOf } from "../contracts";
 import { MAX_MONTHS, personOf, projectNamed, setAllocation, span } from "./services";
 
@@ -24,13 +24,16 @@ export const allocateOnly = defineService({
     const person = await personOf(tx, ctx, input.person);
     const projects = await listProjectRefs(tx);
     const rows = await tx.execute(sql`select distinct project_id, work from allocations.allocation where person_id = ${person.id} and month between ${input.month}::date and ${through}::date`);
-    const others = rows.flatMap((r) => {
-      const key = projects.find((p) => p.id === r.project_id)?.key;
-      return (key ?? r.work) === (input.projectKey ?? input.work) ? [] : [key ? { projectKey: key } : { work: r.work as string }];
-    });
-    const cleared = [];
+    const others = [];
+    for (const r of rows) {
+      const ref = r.project_id ? (projects.find((p) => p.id === r.project_id) ?? (await getProjectRef(tx, r.project_id as string))) : null;
+      const key = ref?.key;
+      if ((key ?? r.work) !== (input.projectKey ?? input.work)) others.push(key ? { projectKey: key } : { work: r.work as string });
+    }
+    const cleared: Awaited<ReturnType<typeof setAllocation>>[] = [];
     for (const slot of others) cleared.push(await setAllocation(tx, { person: input.person, ...slot, month: input.month, through, percent: 0 }, ctx));
     const set = await setAllocation(tx, input, ctx);
-    return { ...set, result: { ...set.result, cleared: others.length }, events: [...cleared.flatMap((c) => c.events), ...set.events] };
+    const rowsOf = (side: "before" | "after") => [...cleared, set].flatMap((c) => ((c as Record<string, unknown>)[side] as { rows?: unknown[] } | undefined)?.rows ?? []);
+    return { ...set, before: { rows: rowsOf("before") }, result: { ...set.result, cleared: others.length }, events: [...cleared.flatMap((c) => c.events), ...set.events] };
   },
 });

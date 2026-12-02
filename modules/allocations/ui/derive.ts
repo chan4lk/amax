@@ -1,5 +1,6 @@
 import type { Forecast } from "../server/forecast";
 import type { Grid, GridPerson } from "../server/grid";
+import { isOver } from "../server/is-over";
 import { monthLabel } from "../server/months";
 import { firstName, round1 } from "./look";
 
@@ -7,7 +8,7 @@ export type Conflict = { person: GridPerson; month: string; index: number; total
 
 export const conflictsOf = (grid: Grid): Conflict[] =>
   grid.people
-    .flatMap((person) => grid.months.flatMap((m, index) => (person.capacity[index] > 0 && person.totals[index] > person.capacity[index] ? [{ person, month: m.month, index, total: person.totals[index], capacity: person.capacity[index] }] : [])))
+    .flatMap((person) => grid.months.flatMap((m, index) => (isOver(person.totals[index], person.capacity[index]) ? [{ person, month: m.month, index, total: person.totals[index], capacity: person.capacity[index] }] : [])))
     .sort((a, b) => b.total - a.total || a.index - b.index);
 
 export const rollingOffOf = (grid: Grid) =>

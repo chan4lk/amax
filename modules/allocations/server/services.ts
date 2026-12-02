@@ -63,8 +63,11 @@ export async function setAllocation(tx: Tx, asked: AllocateInput, ctx: ServiceCo
   if (!mayAllocate(ctx, project?.id ?? null)) throw new ScopeError("allocations:allocate");
   if (input.standing && project) {
     const { months, removed, standing } = await setStanding(tx, { personId: person.id, projectId: project.id, month: input.month, percent: input.percent, by: by(ctx), tenantId: ctx.tenantId });
-    const payload: AllocationSet = { personId: person.id, projectId: project.id, work: null, months, percent: input.percent, by: by(ctx), standing: true };
-    return { result: { person: person.name, months, percent: input.percent, standing: true }, resourceId: person.id, before: { rows: removed, standing }, after: { from: input.month, percent: input.percent, project: input.projectKey, standing: true }, events: [{ name: EVENTS.allocationSet, payload }] };
+    const { settled, ...load } = months.length ? await loadOf(tx, person.id, months) : { settled: [] as string[], month: undefined, total: undefined };
+    const settledEvents = person.userId ? settled.map((m) => ({ name: EVENTS.monthSettled, payload: { personUserId: person.userId!, month: m } satisfies MonthSettled })) : [];
+    const payload: AllocationSet = { personId: person.id, projectId: project.id, work: null, months, percent: input.percent, by: by(ctx), standing: true,
+      personUserId: person.userId, project: project.name, ...load, over: (load.total ?? 0) > 100 && input.percent > 0, byUser: (ctx.onBehalfOf ?? ctx.actor.id).replace(/^user:/, "") };
+    return { result: { person: person.name, months, percent: input.percent, standing: true }, resourceId: person.id, before: { rows: removed, standing }, after: { from: input.month, percent: input.percent, project: input.projectKey, standing: true }, events: [...settledEvents, { name: EVENTS.allocationSet, payload }] };
   }
   const months = monthsBetween(input.month, input.through ?? input.month);
   if (project) await lockStanding(tx, person.id, project.id);

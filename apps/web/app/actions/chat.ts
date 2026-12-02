@@ -115,12 +115,14 @@ export async function cancelChat(conversationId: string, actionId: string, as?: 
 
 export type ChangeResult = { ok: true; action: PendingAction } | { ok: false; note: string };
 
-export async function changeChat(conversationId: string, actionId: string, percent: number): Promise<ChangeResult> {
+export async function changeChat(conversationId: string, actionId: string, percent: number, as?: string): Promise<ChangeResult> {
   try {
     const viewer = await currentViewer();
+    sameUser(viewer, as);
     return { ok: true, action: await changeAction(getDb()!, toolRegistry(), viewer, conversationId, actionId, percent) };
   } catch (e) {
     logError("chat.change", e);
+    if (e instanceof SignedInElsewhere) return { ok: false, note: "You are signed in as someone else in another tab. Reload this page." };
     return { ok: false, note: e instanceof z.ZodError ? "Use a whole number from 0 to 200." : "That card can't be changed any more. Ask again." };
   }
 }
