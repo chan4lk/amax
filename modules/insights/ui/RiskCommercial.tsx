@@ -8,7 +8,7 @@ export function RiskCommercial({ rows }: { rows: InsightRef[] }) {
   return (
     <div className="stories">{[...rows].sort((a, b) => num(a.data.percent) - num(b.data.percent)).map((r) => {
       const invoiced = num(r.data.invoiced);
-      return <RiskLine key={r.id} r={r} tone="var(--violet)" big={invoiced} label="invoiced" button="Ask amax" prompt={askFor(r.title)} sub={String(r.data.kind ?? "")}
+      return <RiskLine key={r.id} r={r} tone="var(--violet)" big={invoiced} label="invoiced" button="Ask amax" prompt={askFor(r.title)} sub={`${String(r.data.kind ?? "")}${r.data.stale ? " · not refreshed" : ""}`}
         mid={<><span className="story-say">{r.body}</span><span className="graph" aria-hidden="true"><span className="g-track"><i className="g-ok" style={{ width: `${invoiced}%` }} /><b className="g-flag" /></span></span></>} />;
     })}</div>
   );

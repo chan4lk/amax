@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { hasDb } from "@amax/db/testdb";
 import { contextFor } from "@amax/core/server";
+import { host } from "@amax/agents/run";
 import { scanRisks } from "../server/risk";
 import type { Insights } from "../server/views";
 import { retireRisks } from "../server/write";
@@ -43,5 +44,19 @@ describe.skipIf(!hasDb)("140 the risk scan follows the data (Postgres)", () => {
     const [any] = await risks("people");
     await retireRisks(job(), { tab: "people", kept: [any.key!], stale: [any.key!] });
     expect((await risks("people")).find((x) => x.key === any.key)?.data.stale).toBe(true);
+  }, 240_000);
+  it("AC3 a manager the scan cannot look up keeps every row and marks it not refreshed, on all three tabs", async () => {
+    await scanRisks(T);
+    const before = Object.fromEntries(await Promise.all(["delivery", "commercial", "people"].map(async (tab) => [tab, await titles(tab)] as const)));
+    const deps = host(), original = deps.viewerFor;
+    deps.viewerFor = async () => null;
+    try { await scanRisks(T); } finally { deps.viewerFor = original; }
+    for (const tab of ["delivery", "commercial", "people"] as const) {
+      const rows = await risks(tab);
+      expect(rows.map((x) => x.title).sort()).toEqual([...before[tab]].sort());
+      expect(rows.every((x) => x.data.stale === true)).toBe(true);
+    }
+    await scanRisks(T);
+    expect((await risks("delivery")).some((x) => x.data.stale === true)).toBe(false);
   }, 240_000);
 });

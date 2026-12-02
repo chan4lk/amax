@@ -34,6 +34,7 @@ function Delivery({ h }: { h: Health }) {
           })}</ul>
         </div>
       )}
+      {d.stale > 0 && <p className="muted">{d.stale === 1 ? "1 project" : `${d.stale} projects`} not refreshed by the last scan</p>}
     </section>
   );
 }

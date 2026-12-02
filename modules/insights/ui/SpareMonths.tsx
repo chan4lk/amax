@@ -46,7 +46,7 @@ export function SpareMonths({ months, spare, deals, horizon }: { months: string[
       {still && months.length > 1 && <p className="sp-still">Months do not change by themselves because your device asks for reduced motion. Click a month to move.</p>}
       <div className="sp-stage" role="tabpanel" aria-live={paused || still ? "polite" : "off"}>
         <div className="sp-free pinnable">
-          <PinButton pin={healthPin(`Spare capacity, ${name}`, "spare", horizon)} />
+          <PinButton pin={healthPin("Spare capacity by month", "spare", horizon)} />
           <span className="sp-k">{name} · people free</span>
           <b className="sp-big">{none ? "–" : fmt(free)}<small>{none ? "no plan yet" : "people free"}</small></b>
           <p>{none ? `Nobody has been planned onto projects for ${name} yet, so there is nothing to compare.` : free < 0.5 ? `Almost everyone is fully booked in ${name}.` : `About ${Math.round(free)} ${Math.round(free) === 1 ? "person's" : "people's"} time is not booked on any project in ${name}.`}</p>

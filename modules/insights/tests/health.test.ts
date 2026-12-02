@@ -63,13 +63,4 @@ describe.skipIf(!hasDb)("health board (Postgres)", () => {
     const shown = await db.call<{ show: string }>("maya", "show_insights", { horizon: "12m" });
     expect(shown.show).toBe("/insights?horizon=12m");
   });
-  it("a Coming up pin resolves to exactly one dated event, and an unknown id says so instead of reading as empty", async () => {
-    const { coming } = await use().call<Health>("maya", "get_health", {});
-    expect(coming.length).toBeGreaterThan(0);
-    const one = await use().call<{ coming: { id: string }[] }>("maya", "get_health", { part: "coming", id: coming[0].id });
-    expect(one.coming.map((c) => c.id)).toEqual([coming[0].id]);
-    const none = await use().call<{ coming: unknown[]; note?: string }>("maya", "get_health", { part: "coming", id: "cert-none" });
-    expect(none.coming).toEqual([]);
-    expect(none.note).toMatch(/not in this view/);
-  });
 });

@@ -7,7 +7,7 @@ import { utilisation, utilisationTarget } from "@amax/reports/contracts";
 import { isoWeekOf, weekTotals, type IsoWeek } from "@amax/time/contracts";
 import type { Horizon } from "../contracts";
 import { addDays, monthEnd } from "./days";
-import { grouped, monthStart, wide } from "./health-scope";
+import { grouped, monthStart, wide, horizonDays } from "./health-scope";
 import { freeByMonth } from "./health-free";
 import type { Spare } from "./health-types";
 import { moduleOn } from "./health-scope";
@@ -29,7 +29,7 @@ export async function overAllocated(tx: Tx, v: Viewer, months: string[]) {
 
 export async function timesheets(tx: Tx, v: Viewer, today: string, horizon: Horizon) {
   if (!(await moduleOn(tx, "time", "time.week"))) return null;
-  const end = addDays(today, horizon === "12m" ? 365 : 90), weeks = new Map<string, IsoWeek>();
+  const end = addDays(today, horizonDays(horizon)), weeks = new Map<string, IsoWeek>();
   for (let d = today; d <= end; d = addDays(d, 7)) { const w = isoWeekOf(new Date(`${d}T00:00:00Z`)); weeks.set(`${w.year}-${w.week}`, w); }
   const sheets = (await Promise.all([...weeks.values()].map((w) => weekTotals(tx, v, w)))).flat();
   return { week: isoWeekOf(new Date(`${today}T00:00:00Z`)).week, open: sheets.filter((w) => w.status === "draft" || w.status === "rejected").length, waiting: sheets.filter((w) => w.status === "submitted").length };

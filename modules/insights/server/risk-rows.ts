@@ -52,7 +52,9 @@ export async function peopleRows(db: Db, tenantId: string, projects: ProjectRef[
   for (const p of projects) {
     const v = await host().viewerFor(tenantId, p.managerUserId!);
     if (!v) { out.unknown.push(`risk:people:${p.key}`); continue; }
-    const goLive = schedules.find((x) => x.id === p.id)?.goLiveDate ?? null;
+    const sched = schedules.find((x) => x.id === p.id);
+    if (!sched) { out.unknown.push(`risk:people:${p.key}`); continue; }
+    const goLive = sched.goLiveDate;
     out.saved.push(...(await save(tenantId, p, await withTenant(db, tenantId, (tx) => projectRisk(tx, v, p, today, goLive)))));
   }
   return out;

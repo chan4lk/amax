@@ -13,7 +13,7 @@ The Delivery health card shows a gradient ring and three tinted groups (On track
 ## Acceptance Criteria
 
 1. **AC-1** Delivery health counts the projects the Delivery tab of Projects at risk judged against their go-live date, inside the chosen horizon (90 days, or 12 months), as On track, Tight and Behind. It shows a ring and three groups, each naming up to three projects, and says "No project has a go-live date in this window" when there are none. A PM sees only their projects.
-2. **AC-2** A project is Behind from 60% risk, Tight from 25% risk, and On track under 25% risk.
+2. **AC-2** A project is Behind from 60% risk, Tight from 25% risk, and On track under 25% risk. This is the product owner's rule (confirmed 2026-12-02): days late do not change the level, so a project under 25% risk is On track even if the scan expects it a day late.
 3. **AC-3** Money shows the invoiced share and the share still to invoice as percentages, with a split block that fills the card and "Invoices are ready to send" when drafts are waiting. No amount appears on the board. Someone who may not read finance sees one line, "Money is for Finance and Leadership".
 4. **AC-4** "Needs attention" no longer lists delivery projects (they are on Projects at risk). `get_health` returns the Delivery counts as onTrack, tight and behind with each project's late days and go-live date, and the chat rules describe delivery that way.
 5. **AC-5** The page opens with a small label showing the horizon and the date, the title "Insights", and one summary line (projects on track, people over 100%, certifications expiring), above the original sentence. The cards and the horizon switch use the Reports look, in light and dark and at phone width, with reduced motion respected.
