@@ -6,7 +6,8 @@ import { defineService, isSystemContext, type ServiceContext } from "@amax/core/
 import { getProjectRef, listProjectRefs } from "@amax/delivery/contracts";
 import { EVENTS, monthOf, type AllocationSet, type MonthCopied, type MonthSettled } from "../contracts";
 import { teamMembers } from "./forecast";
-import { loadOf } from "./load";
+import { capacityOf, loadOf } from "./load";
+import { isOver } from "./is-over";
 import { lockStanding, setStanding, skipMonths } from "./standing";
 import { STANDING_WITH_END, standingWithEnd } from "./rules";
 import { ambiguous, resolvePerson } from "./person";
@@ -63,10 +64,10 @@ export async function setAllocation(tx: Tx, asked: AllocateInput, ctx: ServiceCo
   if (!mayAllocate(ctx, project?.id ?? null)) throw new ScopeError("allocations:allocate");
   if (input.standing && project) {
     const { months, removed, standing } = await setStanding(tx, { personId: person.id, projectId: project.id, month: input.month, percent: input.percent, by: by(ctx), tenantId: ctx.tenantId });
-    const { settled, ...load } = months.length ? await loadOf(tx, person.id, months) : { settled: [] as string[], month: undefined, total: undefined };
+    const { settled, iso, ...load } = months.length ? await loadOf(tx, person.id, months) : { settled: [] as string[], iso: "", month: undefined, total: undefined };
     const settledEvents = person.userId ? settled.map((m) => ({ name: EVENTS.monthSettled, payload: { personUserId: person.userId!, month: m } satisfies MonthSettled })) : [];
     const payload: AllocationSet = { personId: person.id, projectId: project.id, work: null, months, percent: input.percent, by: by(ctx), standing: true,
-      personUserId: person.userId, project: project.name, ...load, over: (load.total ?? 0) > 100 && input.percent > 0, byUser: (ctx.onBehalfOf ?? ctx.actor.id).replace(/^user:/, "") };
+      personUserId: person.userId, project: project.name, ...load, over: iso !== "" && isOver(load.total ?? 0, await capacityOf(tx, ctx, person.id, iso)) && input.percent > 0, byUser: (ctx.onBehalfOf ?? ctx.actor.id).replace(/^user:/, "") };
     return { result: { person: person.name, months, percent: input.percent, standing: true }, resourceId: person.id, before: { rows: removed, standing }, after: { from: input.month, percent: input.percent, project: input.projectKey, standing: true }, events: [...settledEvents, { name: EVENTS.allocationSet, payload }] };
   }
   const months = monthsBetween(input.month, input.through ?? input.month);
@@ -78,10 +79,10 @@ export async function setAllocation(tx: Tx, asked: AllocateInput, ctx: ServiceCo
     await tx.execute(sql`insert into allocations.allocation (tenant_id, person_id, project_id, work, month, percent, updated_by) values (${ctx.tenantId}, ${person.id}, ${project?.id ?? null}, ${project ? null : input.work}, ${m}, ${input.percent}, ${by(ctx)})`);
   }
   else if (project) await skipMonths(tx, person.id, project.id, months);
-  const { settled, ...load } = await loadOf(tx, person.id, months);
+  const { settled, iso, ...load } = await loadOf(tx, person.id, months);
   const fixed = person.userId ? settled.map((m) => ({ name: EVENTS.monthSettled, payload: { personUserId: person.userId!, month: m } satisfies MonthSettled })) : [];
   const payload: AllocationSet = { personId: person.id, projectId: project?.id ?? null, work: project ? null : input.work!, months, percent: input.percent, by: by(ctx),
-    personUserId: person.userId, project: project?.name ?? input.work!, ...load, over: load.total > 100 && input.percent > Math.max(0, ...before.map((r) => Number(r.percent))), byUser: (ctx.onBehalfOf ?? ctx.actor.id).replace(/^user:/, "") };
+    personUserId: person.userId, project: project?.name ?? input.work!, ...load, over: isOver(load.total, await capacityOf(tx, ctx, person.id, iso)) && input.percent > Math.max(0, ...before.map((r) => Number(r.percent))), byUser: (ctx.onBehalfOf ?? ctx.actor.id).replace(/^user:/, "") };
   return { result: { person: person.name, months, percent: input.percent, standing: false }, resourceId: person.id, before: { rows: before }, after: { months, percent: input.percent, project: input.projectKey ?? input.work }, events: [{ name: EVENTS.allocationSet, payload }, ...fixed] };
 }
 

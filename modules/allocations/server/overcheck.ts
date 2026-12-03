@@ -1,10 +1,11 @@
 import { sql } from "drizzle-orm";
 import { can, type Viewer } from "@amax/auth";
 import { ToolError } from "@amax/mcp";
-import { listProjectRefs } from "@amax/delivery/contracts";
+import { getProjectRef, listProjectRefs } from "@amax/delivery/contracts";
 import { monthOf } from "../contracts";
 import { ctxFor } from "./context";
-import { monthWords } from "./load";
+import { isOver } from "./is-over";
+import { capacityOf, monthWords } from "./load";
 import { readAlloc } from "./read";
 import { monthsBetween, personOf } from "./services";
 
@@ -22,10 +23,12 @@ export async function overLines(v: Viewer, a: Ask) {
       where person_id = ${person.id} and month between ${months[0]}::date and ${months[months.length - 1]}::date`);
     const others = (m: string) => rows.filter((r) => r.month === m && !(project ? r.project_id === project.id : r.work === a.work));
     const name = (r: Record<string, unknown>) => projects.find((p) => p.id === r.project_id)?.name ?? (r.work as string);
-    return months.flatMap((m) => {
+    const lines: string[] = [];
+    for (const m of months) {
       const total = others(m).reduce((n, r) => n + Number(r.percent), 0) + a.percent;
-      return total > 100 ? [`**${person.name}** would be at ${total}% in ${monthWords(m)} (${[...others(m).map((r) => `${name(r)} ${r.percent}%`), `${project?.name ?? a.work} ${a.percent}%`].join(", ")})`] : [];
-    });
+      if (isOver(total, await capacityOf(tx, ctxFor(v, "chat"), person.id, m))) lines.push(`**${person.name}** would be at ${total}% in ${monthWords(m)} (${[...others(m).map((r) => `${name(r)} ${r.percent}%`), `${project?.name ?? a.work} ${a.percent}%`].join(", ")})`);
+    }
+    return lines;
   });
 }
 
@@ -53,7 +56,7 @@ export async function scopeCheck(v: Viewer, a: Slot, clearsOthers = false) {
       const months = monthsBetween(monthOf(a.month), monthOf(a.through ?? a.month));
       const rows = await tx.execute(sql`select distinct project_id, work from allocations.allocation where person_id = ${person.id} and month between ${months[0]}::date and ${months[months.length - 1]}::date`);
       for (const r of rows) {
-        const p = projects.find((x) => x.id === r.project_id);
+        const p = projects.find((x) => x.id === r.project_id) ?? (r.project_id ? await getProjectRef(tx, r.project_id as string) : undefined);
         if (p ? p.id !== target?.id : (r.work as string) !== a.work) slots.push({ name: p?.name ?? (r.work as string), projectId: p?.id ?? null, manager: p?.managerName ?? null });
       }
     }
