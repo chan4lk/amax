@@ -1,6 +1,6 @@
 # Insights: a health board across the company, then the agent briefing
 
-**Change:** 200-insights-health-board · **Created:** 2026-11-20
+**Change:** 200-insights-health-board · **Created:** 2026-11-20 · **Review:** covered-by 204-insights-spare-capacity-months
 
 ## Problem
 
