@@ -3,6 +3,6 @@
   "phase": "verify",
   "branch": "",
   "phases": {
-    "verify": {"status":"done","at":"2026-11-17T09:29:43Z"}
+    "verify": {"status":"passed","at":"2026-12-03T11:00:01Z","verdict":"PASS"}
   }
 }

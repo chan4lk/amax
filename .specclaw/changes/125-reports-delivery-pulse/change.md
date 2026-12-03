@@ -128,3 +128,5 @@ Written afterwards (2026-11-17), when this branch was prepared for review: this 
 
 Commands run on the final code: type-check for allocations, chat, notifications, core, ui, reports and web (7 of 7 clean); tests: Reports 29 of 29, Allocations 62 of 62, chat 50 of 50, notifications 5 of 5 files. The tests cited above are in those packages. Preset check: the code this branch added has no comment lines and no new file over 80 lines (change 124). Screens: the Reports screen this change built was replaced by 128, so no screen comparison was made here. The specclaw-review loop was not run (the tool is not installed here).
 
+
+**Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.

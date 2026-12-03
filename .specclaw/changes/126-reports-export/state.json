@@ -5,6 +5,6 @@
   "phases": {
     "proposal": {"status":"approved","at":"2026-11-05T10:37:05Z"},
     "tasks": {"status":"done","at":"2026-11-05T10:39:28Z"},
-    "verify": {"status":"done","at":"2026-11-17T09:29:33Z"}
+    "verify": {"status":"passed","at":"2026-12-03T11:01:11Z","verdict":"PASS"}
   }
 }

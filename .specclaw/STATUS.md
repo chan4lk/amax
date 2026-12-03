@@ -1,7 +1,7 @@
 # 🦞 SpecClaw Dashboard
 
 **Project:** amax
-**Last Updated:** 2026-11-10 15:01 UTC
+**Last Updated:** 2026-11-29 09:06 UTC
 
 _1 unnumbered change · run `/specclaw-extras:renumber` to order them_
 
@@ -15,16 +15,14 @@ _1 unnumbered change · run `/specclaw-extras:renumber` to order them_
 - 🔀 **071-time-access-and-integrity** — pr raised | 8/8 tasks (100%) | 0 failed | PR #103 closed
 - 🔀 **072-time-consumers-sync** — pr raised | 6/6 tasks (100%) | 0 failed | PR #104 closed
 - 🔀 **073-time-workflow-enhancements** — pr done | 10/10 tasks (100%) | 0 failed | PR #105 merged
-- 📝 **099-dev-demo-data** — tasks done | 7/7 tasks (100%) | 0 failed
 - 🔀 **074-fork-pr-review-gate** — pr raised | PR #108 merged
 - 🔀 **075-amaxerp-url** — pr raised | 1/1 tasks (100%) | 0 failed | PR #109 merged
-- 🔍 **100-team-time-status-band** — verify done | 4/4 tasks (100%) | 0 failed
 - 🔍 **076-chat-choice-cards** — verify done | 5/5 tasks (100%) | 0 failed
 - 🔍 **077-time-requests-history** — verify done | 3/3 tasks (100%) | 0 failed
 - 🔍 **078-review-covered-by** — verify done | 4/4 tasks (100%) | 0 failed
 - 🔍 **079-ci-test-fixes** — verify done | 7/7 tasks (100%) | 0 failed
 - 🔍 **080-e2e-month-window** — verify done | 2/2 tasks (100%) | 0 failed
-- 🔀 **081-proposals-end-to-end** — pr raised | 38/40 tasks (95%) | 0 failed | PR #113 open
+- 🔀 **081-proposals-end-to-end** — pr raised | 39/40 tasks (97%) | 0 failed | PR #113 closed
 - 🔍 **082-dev-fresh-cache** — verify done | 1/1 tasks (100%) | 0 failed
 - 🔍 **083-profile-menu-closes** — verify done | 1/1 tasks (100%) | 0 failed
 - 🔍 **084-chat-quick-replies** — verify done | 4/5 tasks (80%) | 0 failed
@@ -41,6 +39,47 @@ _1 unnumbered change · run `/specclaw-extras:renumber` to order them_
 - 🔍 **095-pr-113-ci-green** — verify done | 5/5 tasks (100%) | 0 failed
 - 🔍 **096-repo-sync-follow-ups** — verify done | 3/3 tasks (100%) | 0 failed
 - 🔍 **097-e2e-released-row** — verify done | 1/1 tasks (100%) | 0 failed
+- 🔀 **098-renumber-duplicate-changes** — pr raised | 6/6 tasks (100%) | 0 failed | PR #115 closed
+- 📝 **099-dev-demo-data** — tasks done | 7/7 tasks (100%) | 0 failed
+- 🔍 **100-team-time-status-band** — verify done | 4/4 tasks (100%) | 0 failed
+- 🔀 **102-admin-cli-audit-key** — pr raised | 3/3 tasks (100%) | 0 failed | PR #116 closed
+- 🔍 **103-compliance-breach-clock** ▫ — verify PASS | 2/2 tasks (100%) | 0 failed
+- 🔀 **104-agentic-time-from-sync** — pr raised | 9/9 tasks (100%) | 0 failed | PR #117 closed
+- 🔀 **105-pr-117-ci-green** — pr raised | 2/2 tasks (100%) | 0 failed
+- 🔀 **106-set-up-project-card** — pr done | 6/6 tasks (100%) | 0 failed | PR #118 closed
+- 🔍 **107-project-team** — verify done | 6/6 tasks (100%) | 0 failed
+- 🔍 **108-connect-github** — verify done | 5/5 tasks (100%) | 0 failed
+- 🔍 **109-project-team-follow-ups** — verify done | 4/4 tasks (100%) | 0 failed
+- 🔍 **110-hr-one-today** — verify done | 4/4 tasks (100%) | 0 failed
+- 🔍 **111-hr-today-follow-ups** — verify done | 1/1 tasks (100%) | 0 failed
+- 🔍 **112-git-accounts-follow-ups** — verify done | 3/3 tasks (100%) | 0 failed | PR #119 merged
+- 🔍 **113-pr-119-ci-green** — verify done | 3/3 tasks (100%) | 0 failed
+- 🔍 **114-pr-119-codeql** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **115-log-keeps-spaces** — verify done | 1/1 tasks (100%) | 0 failed
+- 🔍 **116-allocations-usability** — verify done | 41/41 tasks (100%) | 0 failed
+- 🔍 **117-allocations-take-action-record** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **118-allocations-bot-facts** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **119-allocations-bot-capacity-answers** — verify done | 4/4 tasks (100%) | 0 failed
+- 🔍 **120-allocations-demo-look** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **121-allocations-switch-speed** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **122-rocket-mode-chat-context** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **123-allocations-rows-on-demand** — verify done | 1/1 tasks (100%) | 0 failed
+- 🔍 **124-preset-clean-up** — verify done | 1/1 tasks (100%) | 0 failed
+- 🔍 **125-reports-delivery-pulse** — verify done | 7/7 tasks (100%) | 0 failed
+- 🔍 **126-reports-export** — verify done | 7/7 tasks (100%) | 0 failed
+- 🔍 **127-reports-group-switch** — verify done | 3/3 tasks (100%) | 0 failed
+- 🔍 **128-reports-demo-look** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **129-reports-export-month** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **130-reports-person-plan** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **131-reports-extra-hours** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **132-reports-several-people** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **133-reports-load-only-what-is-asked** — verify done | 2/2 tasks (100%) | 0 failed
+- 🔍 **134-reports-same-months-as-allocations** — verify done | 1/1 tasks (100%) | 0 failed
+- 🔍 **135-reports-no-unasked-reports** — verify done | 1/1 tasks (100%) | 0 failed
+- 🔍 **136-reports-target-is-a-setting** — verify done | 1/1 tasks (100%) | 0 failed
+- 🔍 **137-reports-pm-sets-target** — verify done | 2/2 tasks (100%) | 0 failed
+- ✅ **138-insights-health-board** — 4/4 tasks (100%) | 0 failed
+- 📝 **140-insights-risks-real-facts** — tasks done | 5/5 tasks (100%) | 0 failed
 
 ## Pending Proposals
 
@@ -48,6 +87,7 @@ _1 unnumbered change · run `/specclaw-extras:renumber` to order them_
 - 📋 **015-payroll-sri-lanka** — proposal ready, awaiting planning
 - 📋 **016-payroll-australia** — proposal ready, awaiting planning
 - 📋 **019-accounting-journals** — proposal ready, awaiting planning
+- 📋 **139-insights-calm-design** — proposal ready, awaiting planning
 
 ## Recently Completed
 
@@ -110,15 +150,16 @@ _1 unnumbered change · run `/specclaw-extras:renumber` to order them_
 - ✅ **059-stable-pins**
 - ✅ **060-privacy-api-hardening**
 - ✅ **061-ci-test-load**
-- ✅ **101-marketing-site**
+- ✅ **062-marketing-site**
 - ✅ **062-specclaw-sync-plugin**
 - ✅ **063-public-assets-in-image**
 - ✅ **064-marketing-revamp**
 - ✅ **065-review-pass-cap**
 - ✅ **066-career-tree**
+- ✅ **101-marketing-site**
 
 ## Stats
 
-- **Total changes:** 97
-- **Active:** 33
-- **Completed:** 64
+- **Total changes:** 137
+- **Active:** 72
+- **Completed:** 65

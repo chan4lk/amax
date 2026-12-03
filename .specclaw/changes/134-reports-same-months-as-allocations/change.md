@@ -33,3 +33,5 @@ No new screen. Coming up's over-allocated and bench items follow the six months 
 
 Type-check clean. Reports tests: 27 of 27 pass. Allocations tests: the same 3 old failures, the rest pass. Consequence to know: October, the month Reports itself is on (its date is October 16, behind the calendar), is no longer in Coming up, so Nimal's 120% in October shows only in the availability figures. The two screens still run on two different "today"s; this change only makes them list the same months. Browser not looked at.
 
+
+**Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.

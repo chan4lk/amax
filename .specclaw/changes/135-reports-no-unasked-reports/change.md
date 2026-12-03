@@ -32,3 +32,5 @@ In chat, a question about a person gets a short written answer and, at most, an 
 
 Type-check clean. Reports tests: 27 of 27 pass. NOT verified: that the real bot now answers in chat. A model follows instructions rather than a fixed rule, so please try "tell me about Nimal" on localhost:3000 and say if it still makes a file; the next step would be to name more examples in the rule or to stop offering a file unless asked.
 
+
+**Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.

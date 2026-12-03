@@ -58,3 +58,5 @@ Automated: the Insights tests pass (16, of which 7 are new and cite AC-1 to AC-9
 - AC-13: not checked — implemented with installed() checks but not tried with a module switched off.
 
 Not run: the specclaw-review loop (tool not installed), the quality scan (needs jq), the browser e2e spec and `next build`. Compared by eye: not yet by a person.
+
+**Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.

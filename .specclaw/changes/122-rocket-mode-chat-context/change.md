@@ -34,3 +34,5 @@ No screen changes: the skill is a file for the coding assistant and the chat cha
 
 This record was written afterwards for work done on 2026-11-05 without a change, so it was checked by reading the code that is in the repository now, not by building it again. Chat tests: 11 pass and 39 are skipped because they need the database; they were not run here.
 
+
+**Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.

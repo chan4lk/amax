@@ -43,3 +43,5 @@ A ring of billable against available, the 12-month graph with a hover box, a Nee
 
 Type-check clean. Reports tests: 23 of 23 pass. The Reports browser spec was updated for the new layout but not run. The test database was behind on one Reports table (`week_status`); it was brought up with the repo's own migrate command. The real bot was not asked questions in a browser here; check it on localhost:3000.
 
+
+**Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.

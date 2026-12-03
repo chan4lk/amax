@@ -83,3 +83,5 @@ The card keeps its title, its Delivery / Commercial / People switch and its pin.
 **Decisions left to the owner:** (1) who counts as a "wide" viewer: an Admin, or anyone who manages no project, sees every project, the same rule the health board (138) uses; (2) the scan reads Finance and Delivery as a trusted system job, and visibility is enforced when the rows are read (`needs` and the managed-project rule).
 
 **Screenshots:** `.specclaw/changes/140-insights-risks-real-facts/shots/` (`app.png`, `app-commercial.png`, `app-people.png`, `*-phone-dark.png`, `mock.png`).
+
+**Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.

@@ -43,3 +43,5 @@ The title row, the 6-month capacity and demand graph with a month box, the Peopl
 
 Type-check clean. Allocations tests: 58 pass, 3 fail (AC-3 audit events, AC19 only, suggestions AC2/AC3); the same 3 failed before this change. Not run: the Allocations browser spec. The real bot was not asked questions in a browser here; check it on localhost:3000.
 
+
+**Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.
