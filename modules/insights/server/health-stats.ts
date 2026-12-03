@@ -18,7 +18,7 @@ export function statsOf(util: Util, p: Pieces, horizon: Horizon, months: string[
   return [
     { key: "utilisation", label: "Utilisation", value: util?.value == null ? "–" : `${util.value}%`, sub: util ? `billable ÷ available, this month so far · target ${util.target}%` : "not visible to you", bad: under },
     { key: "over", label: "Over-allocated", value: p.over ? String(p.over.people.length) : "–", sub: overSub(p, horizon, months), bad: Boolean(p.over?.people.length) },
-    { key: "timesheets", label: "Timesheets in draft", value: p.sheets ? String(p.sheets.open) : "–", sub: p.sheets ? `${p.sheets.waiting} waiting for approval · ${HORIZON[horizon]}` : "Time is not installed", bad: Boolean(p.sheets?.open) },
+    { key: "timesheets", label: "Timesheets in draft", value: p.sheets ? String(p.sheets.open) : "–", sub: p.sheets ? `${p.sheets.waiting} waiting for approval · ${p.sheets.span}` : "Time is not installed", bad: Boolean(p.sheets?.open) },
     { key: "certifications", label: "Certifications expiring", value: p.certs ? String(p.certs.length) : "–", sub: HORIZON[horizon], bad: false },
   ];
 }

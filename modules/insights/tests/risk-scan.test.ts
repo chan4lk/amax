@@ -22,7 +22,7 @@ describe.skipIf(!hasDb)("140 the risk scan follows the data (Postgres)", () => {
   it("AC1 AC3 a row goes when its project stops qualifying, a project the scan could not refresh is marked, and retiring keeps only what it is told to", async () => {
     const db = use();
     for (const [tab, title, change, restore] of [
-      ["delivery", "Fleet Tracker", sql`update delivery.project set go_live_date = '2026-10-01' where key = 'FLT'`, sql`update delivery.project set go_live_date = '2026-10-23' where key = 'FLT'`],
+      ["delivery", "Fleet Tracker", sql`update delivery.project set go_live_date = null where key = 'FLT'`, sql`update delivery.project set go_live_date = '2026-10-23' where key = 'FLT'`],
       ["people", "HR Insights", sql`update delivery.project set go_live_date = '2026-10-18' where key = 'HRI'`, sql`update delivery.project set go_live_date = '2026-10-23' where key = 'HRI'`],
     ] as const) {
       await scanRisks(T);

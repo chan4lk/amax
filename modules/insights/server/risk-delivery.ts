@@ -15,7 +15,7 @@ const headline = (pace: number, short: number, finish: string) => {
 export const trendOf = (before: number | null, now: number) => (before === null ? "steady" : now - before >= MOVE ? "worse" : before - now >= MOVE ? "better" : "steady");
 
 export function deliveryRisk(p: ProjectRef, s: ProjectSchedule, today: string, before: number | null): InsightInput | null {
-  if (!s.goLiveDate || !s.sprintStart || s.goLiveDate < today || !s.tasksLeft) return null;
+  if (!s.goLiveDate || !s.sprintStart || !s.tasksLeft) return null;
   const since = Math.max(gap(s.sprintStart, today), 1), daysLeft = gap(today, s.goLiveDate), pace = s.sprintDone / since;
   const needed = pace > 0 ? s.tasksLeft / pace : Infinity;
   const percent = needed === Infinity ? 95 : Math.min(95, Math.max(0, Math.round((1 - daysLeft / needed) * 100)));

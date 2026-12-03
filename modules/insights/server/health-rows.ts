@@ -6,7 +6,7 @@ import type { Cert, Mover } from "./health-attention";
 export type Pieces = {
   delivery: Delivery;
   over: { people: string[]; months: string[] } | null;
-  sheets: { week: number; open: number; waiting: number } | null;
+  sheets: { span: string; open: number; waiting: number } | null;
   certs: Cert[] | null;
   review: { accounts: number; reviewed: number; days: number | null } | null;
   backlog: { joiners: number; leavers: number } | null;
@@ -20,8 +20,8 @@ const months = (list: string[]) => list.map((m) => monthName(m, "short")).join("
 export function attentionRows(p: Pieces): Attention[] {
   const rows: Attention[] = [];
   if (p.over?.people.length) rows.push({ id: "over", part: "over", level: "bad", text: `${plural(p.over.people.length, "person", "people")} over 100%`, detail: `${p.over.people.slice(0, 3).join(", ")} · ${months(p.over.months)}` });
-  if (p.sheets?.open) rows.push({ id: "open-sheets", part: "timesheets", level: "bad", text: `${plural(p.sheets.open, "timesheet")} not submitted`, detail: `week ${p.sheets.week}` });
-  if (p.sheets?.waiting) rows.push({ id: "waiting-sheets", part: "timesheets", level: "warn", text: `${plural(p.sheets.waiting, "timesheet")} waiting for approval`, detail: `week ${p.sheets.week}` });
+  if (p.sheets?.open) rows.push({ id: "open-sheets", part: "timesheets", level: "bad", text: `${plural(p.sheets.open, "timesheet")} not submitted`, detail: p.sheets.span });
+  if (p.sheets?.waiting) rows.push({ id: "waiting-sheets", part: "timesheets", level: "warn", text: `${plural(p.sheets.waiting, "timesheet")} waiting for approval`, detail: p.sheets.span });
   if (p.certs?.length) rows.push({ id: "certs", part: "certifications", level: "warn", text: `${plural(p.certs.length, "certification")} expire soon`, detail: p.certs.slice(0, 2).map((c) => `${c.person}, ${shortDay(c.on)}`).join(" · ") });
   if (p.review && (p.review.days === null || p.review.days > 30)) rows.push({ id: "review", part: "attention", level: "warn", text: p.review.days === null ? "No access review on record" : `Last access review ${p.review.days} days ago`, detail: `${p.review.reviewed} of ${p.review.accounts} accounts reviewed in 90 days` });
   const open = p.backlog ? p.backlog.joiners + p.backlog.leavers : 0;

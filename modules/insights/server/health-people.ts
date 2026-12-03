@@ -1,6 +1,6 @@
 import type { Tx } from "@amax/db";
 import { canEver, type Viewer } from "@amax/auth";
-import { personMonthTotals } from "@amax/allocations/contracts";
+import { isOver, personMonthTotals } from "@amax/allocations/contracts";
 import { listPeople } from "@amax/hr/contracts";
 import { dealsClosing, pipelineTotals } from "@amax/presales/contracts";
 import { utilisation, utilisationTarget } from "@amax/reports/contracts";
@@ -8,7 +8,7 @@ import { isoWeekOf, weekTotals, type IsoWeek } from "@amax/time/contracts";
 import type { Horizon } from "../contracts";
 import { addDays, monthEnd } from "./days";
 import { grouped, monthStart, wide, horizonDays } from "./health-scope";
-import { freeByMonth } from "./health-free";
+import { freeByMonth, lookBackDays } from "./health-free";
 import type { Spare } from "./health-types";
 import { moduleOn } from "./health-scope";
 
@@ -22,17 +22,17 @@ export async function utilisationStat(tx: Tx, v: Viewer, today: string) {
 
 export async function overAllocated(tx: Tx, v: Viewer, months: string[]) {
   if (!(await moduleOn(tx, "allocations", "allocations.allocation"))) return null;
-  const over = (await personMonthTotals(tx, v, range(months))).rows.filter((r) => r.percent > 100);
+  const over = (await personMonthTotals(tx, v, range(months))).rows.filter((r) => isOver(r.percent, r.capacity));
   const people = await listPeople(tx, v, { ids: [...new Set(over.map((r) => r.personId))] });
   return { people: people.map((p) => p.name), months: [...new Set(over.map((r) => r.month.slice(0, 7)))].sort() };
 }
 
 export async function timesheets(tx: Tx, v: Viewer, today: string, horizon: Horizon) {
   if (!(await moduleOn(tx, "time", "time.week"))) return null;
-  const end = addDays(today, horizonDays(horizon)), weeks = new Map<string, IsoWeek>();
-  for (let d = today; d <= end; d = addDays(d, 7)) { const w = isoWeekOf(new Date(`${d}T00:00:00Z`)); weeks.set(`${w.year}-${w.week}`, w); }
+  const days = horizonDays(horizon), weeks = new Map<string, IsoWeek>();
+  for (const d of lookBackDays(today, days, addDays)) { const w = isoWeekOf(new Date(`${d}T00:00:00Z`)); weeks.set(`${w.year}-${w.week}`, w); }
   const sheets = (await Promise.all([...weeks.values()].map((w) => weekTotals(tx, v, w)))).flat();
-  return { week: isoWeekOf(new Date(`${today}T00:00:00Z`)).week, open: sheets.filter((w) => w.status === "draft" || w.status === "rejected").length, waiting: sheets.filter((w) => w.status === "submitted").length };
+  return { span: `last ${days} days`, open: sheets.filter((w) => w.status === "draft" || w.status === "rejected").length, waiting: sheets.filter((w) => w.status === "submitted").length };
 }
 
 export async function spare(tx: Tx, v: Viewer, today: string, months: string[]): Promise<Spare> {

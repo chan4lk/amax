@@ -5,6 +5,7 @@ import { host } from "@amax/agents/run";
 import { listContractRefs, type ContractRef } from "@amax/finance/contracts";
 import type { ProjectRef, ProjectSchedule } from "@amax/delivery/contracts";
 import { JOBS } from "../contracts";
+import { can, type Viewer } from "@amax/auth";
 import { moduleOn } from "./health-scope";
 import { commercialRisk } from "./risk-commercial";
 import { deliveryRisk } from "./risk-delivery";
@@ -38,11 +39,12 @@ export async function deliveryRows(db: Db, tenantId: string, projects: ProjectRe
 
 export async function commercialRows(db: Db, tenantId: string, projects: ProjectRef[], today: string): Promise<Rows | null> {
   if (!(await withTenant(db, tenantId, (tx) => moduleOn(tx, "finance", "finance.contract")))) return null;
-  const out: Rows = { saved: [], unknown: [] }, byManager = new Map<string, ContractRef[] | null>();
+  const out: Rows = { saved: [], unknown: [] }, byManager = new Map<string, { reader: Viewer | null; contracts: ContractRef[] }>();
   for (const p of projects) {
-    if (!byManager.has(p.managerUserId!)) { const reader = await host().viewerFor(tenantId, p.managerUserId!); byManager.set(p.managerUserId!, reader ? await withTenant(db, tenantId, (tx) => listContractRefs(tx, reader)) : null); }
-    if (byManager.get(p.managerUserId!) === null) { out.unknown.push(`risk:commercial:${p.key}`); continue; }
-    out.saved.push(...(await save(tenantId, p, commercialRisk(p, byManager.get(p.managerUserId!)!.filter((c) => c.projectId === p.id), today))));
+    if (!byManager.has(p.managerUserId!)) { const reader = await host().viewerFor(tenantId, p.managerUserId!); byManager.set(p.managerUserId!, { reader, contracts: reader ? await withTenant(db, tenantId, (tx) => listContractRefs(tx, reader)) : [] }); }
+    const { reader, contracts } = byManager.get(p.managerUserId!)!;
+    if (!reader || !can(reader, "finance:read", { legalEntityId: p.legalEntityId })) { out.unknown.push(`risk:commercial:${p.key}`); continue; }
+    out.saved.push(...(await save(tenantId, p, commercialRisk(p, contracts.filter((c) => c.projectId === p.id), today))));
   }
   return out;
 }

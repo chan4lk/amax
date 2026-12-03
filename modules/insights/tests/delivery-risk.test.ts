@@ -14,7 +14,8 @@ describe("projects at risk", () => {
     expect(risk()?.data?.percent).toBe(72);
     expect(risk({ goLiveDate: "2026-12-01" })?.data?.percent).toBe(0);
     expect(risk({ sprintDone: 0 })?.data?.percent).toBe(95);
-    for (const none of [{ goLiveDate: null }, { sprintStart: null }, { tasksLeft: 0 }, { goLiveDate: "2026-10-10" }]) expect(risk(none)).toBeNull();
+    for (const none of [{ goLiveDate: null }, { sprintStart: null }, { tasksLeft: 0 }]) expect(risk(none)).toBeNull();
+    expect(risk({ goLiveDate: "2026-10-10" })?.data).toMatchObject({ percent: 95, daysLeft: -6 });
   });
 
   it("AC4 AC5 the headline says how late and when it is done, and the trend of the previous run is kept", () => {

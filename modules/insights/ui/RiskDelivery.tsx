@@ -27,7 +27,7 @@ export function RiskDelivery({ rows }: { rows: InsightRef[] }) {
   return (
     <div className="stories">{[...rows].sort((a, b) => num(b.data.percent) - num(a.data.percent)).map((r) => {
       const d = r.data, left = num(d.daysLeft), need = d.needed == null ? null : num(d.needed), go = shortDay(String(d.goLive));
-      const reached = need === null ? 0 : Math.min(left / need, 1), late = need === null || need > left;
+      const reached = need === null ? 0 : Math.max(Math.min(left / need, 1), 0), late = need === null || need > left;
       return <RiskLine key={r.id} r={r} tone={meter(num(d.percent))} big={num(d.percent)} label="of the time is missing" button="Ask amax" prompt={askFor(r.title, go, late)}
         sub={<>Live {go} · <Trend t={d.trend} />{d.stale ? " · not refreshed" : ""}</>} mid={<><span className="story-say">{r.body}</span><Bar r={r} reached={reached} go={go} /></>} />;
     })}</div>

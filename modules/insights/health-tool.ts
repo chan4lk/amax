@@ -11,7 +11,7 @@ export const healthInput = z.object({
   part: z.enum(PARTS).optional().describe("Only one part of the health board: delivery, money, utilisation, over (over-allocated people), timesheets, certifications, spare (capacity by month), attention (the ranked list) or coming (dated events)"),
 });
 
-export const healthDescription = "The Insights health board as the viewer may see it: delivery health (projects on plan, behind or over plan for this month), money (ready to invoice, invoiced against contract value; only for people who may read finance), utilisation against the target, over-allocated people, timesheets still open, certifications expiring, spare capacity by month against the open pipeline, the ranked needs-attention list and the dated coming-up events. A PM gets their own projects and people; an Admin gets everyone. Every figure comes from its own module. show is the page path that shows the same figures.";
+export const healthDescription = "The Insights health board as the viewer may see it: delivery health (projects on track, tight or behind for their go-live date, from the daily risk scan), money (ready to invoice, invoiced against contract value; only for people who may read finance), utilisation against the target, over-allocated people, timesheets in draft or waiting for approval over the last 90 days or 12 months, certifications expiring, spare capacity by month against the open pipeline, the ranked needs-attention list and the dated coming-up events. A PM gets their own projects and people; an Admin gets everyone. Every figure comes from its own module. show is the page path that shows the same figures.";
 
 const only = (h: Health, part: Part) => {
   if (part === "delivery") return { delivery: h.delivery };

@@ -30,7 +30,7 @@ function Delivery({ h }: { h: Health }) {
           </div>
           <ul className="hb-dvlist">{LANES.map(([k, label]) => {
             const names = d.rows.filter((r) => r.level === k).map((r) => r.name);
-            return <li key={k} className={k}><i /><b>{names.length}</b><span><em>{label}</em><small>{names.slice(0, 3).join(", ")}{names.length > 3 ? ` +${names.length - 3}` : ""}</small></span></li>;
+            return <li key={k} className={`${k} pinnable`}><PinButton pin={healthPin(`Delivery health, ${label}`, "delivery", h.horizon)} /><i /><b>{names.length}</b><span><em>{label}</em><small>{names.slice(0, 3).join(", ")}{names.length > 3 ? ` +${names.length - 3}` : ""}</small></span></li>;
           })}</ul>
         </div>
       )}
@@ -50,8 +50,8 @@ function Money({ h }: { h: Health }) {
         <>
           <p className="hb-mbig"><b>{invoiced}%</b><span>of the contract value is invoiced{m.books.length > 1 ? ` (${book.currency} contracts only)` : ""}</span></p>
           <div className="hb-split" role="img" aria-label={`${invoiced}% invoiced, ${left}% still to invoice`}>
-            <div className="inv" style={{ flexGrow: Math.max(invoiced, 20) }}><b>{invoiced}%</b><span>invoiced</span></div>
-            {left > 0 && <div className="rest" style={{ flexGrow: Math.max(left, 20) }}><b>{left}%</b><span>still to invoice</span></div>}
+            <div className="inv pinnable" style={{ flexGrow: Math.max(invoiced, 20) }}><PinButton pin={healthPin("Money, invoiced", "money", h.horizon)} /><b>{invoiced}%</b><span>invoiced</span></div>
+            {left > 0 && <div className="rest pinnable" style={{ flexGrow: Math.max(left, 20) }}><PinButton pin={healthPin("Money, still to invoice", "money", h.horizon)} /><b>{left}%</b><span>still to invoice</span></div>}
           </div>
           {ready && <p className="hb-ready"><i />Invoices are ready to send</p>}
         </>

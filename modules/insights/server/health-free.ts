@@ -1,3 +1,9 @@
+export const lookBackDays = (today: string, days: number, add: (d: string, n: number) => string) => {
+  const out: string[] = [];
+  for (let d = today; d >= add(today, -days); d = add(d, -7)) out.push(d);
+  return out;
+};
+
 type Staff = { id: string; joinedOn: string | null; leftOn: string | null };
 type Total = { personId: string; month: string; percent: number };
 
