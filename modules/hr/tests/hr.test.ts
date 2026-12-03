@@ -44,14 +44,15 @@ describe.skipIf(!hasDb)("hr against Postgres", () => {
 
   it("AC-3 add, change and leave emit hr.person.joined, changed and left; the add-person intent fills add_person", async () => {
     const hr = ctxFor(db.mayaAs("HR"));
-    const added = await addPerson(hr, { name: "Ishara Peiris", title: "QA engineer", department: "Quality", entity: "Sri Lanka", joinedOn: "2026-12-01", managerEmployeeNo: "LL-0291" });
+    const ahead = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10), soon = ahead(14), later = ahead(60);
+    const added = await addPerson(hr, { name: "Ishara Peiris", title: "QA engineer", department: "Quality", entity: "Sri Lanka", joinedOn: soon, managerEmployeeNo: "LL-0291" });
     expect(added).toMatchObject({ employeeNo: "LL-1190", status: "joining" });
-    await changePerson(hr, { employeeNo: added.employeeNo, effectiveOn: "2027-03-01", grade: "E2", fte: 0.8 });
+    await changePerson(hr, { employeeNo: added.employeeNo, effectiveOn: later, grade: "E2", fte: 0.8 });
     await recordLeaver(hr, { employeeNo: "LL-0598", leftOn: "2026-10-31" });
     const events = await db.tx((tx) => tx.execute(sql`select name, payload from core.event where name like 'hr.person.%' order by created_at, id`));
     expect(events.map((e) => e.name)).toEqual(["hr.person.joined", "hr.person.changed", "hr.person.left"]);
-    expect(events[1].payload).toMatchObject({ changed: ["grade", "fte"], effectiveOn: "2027-03-01" });
-    await expect(addPerson(ctxFor(db.mayaAs("PM")), { name: "No Access", title: "x", department: "IT", entity: "LK", joinedOn: "2026-12-01" })).rejects.toThrow(/forbidden/);
+    expect(events[1].payload).toMatchObject({ changed: ["grade", "fte"], effectiveOn: later });
+    await expect(addPerson(ctxFor(db.mayaAs("PM")), { name: "No Access", title: "x", department: "IT", entity: "LK", joinedOn: soon })).rejects.toThrow(/forbidden/);
     const intent = (manifest.chatIntents as { id: string; tool: string; required: string[] }[]).find((i) => i.id === "hr.add-person")!;
     const tool = createRegistry([manifest]).toolsFor(db.mayaAs("HR")).find((t) => t.name === intent.tool);
     expect(tool).toBeDefined();
