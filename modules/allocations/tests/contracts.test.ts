@@ -26,7 +26,7 @@ describe.skipIf(!hasDb)("AC-4 contract reads (Postgres)", () => {
       const rows = await listAllocations(tx, sys, { from: "2026-12-01", to: "2026-12-31", personIds: [ayesha.id] });
       expect(rows.rows.map((r) => r.percent).sort()).toEqual([50, 70]);
       expect(await personMonthTotals(tx, sys, { from: "2026-10-01", to: "2027-02-01", personIds: [ayesha.id] })).toEqual({ hidden: 0, rows:
-        ["2026-10-01", "2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01"].map((month, i) => ({ personId: ayesha.id, month, percent: i === 2 ? 120 : 100 })) });
+        ["2026-10-01", "2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01"].map((month, i) => ({ personId: ayesha.id, month, percent: i === 2 ? 120 : 100, capacity: 100 })) });
       expect(await listAllocations(tx, sys, { from: "2026-10-01", to: "2026-10-01", personIds: [] })).toEqual({ rows: [], hidden: 0 });
     });
   });
