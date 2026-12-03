@@ -3,7 +3,8 @@
 // reaches, a system job gets everyone's. Months are the first day of the month, "2026-10-01".
 import { sql } from "drizzle-orm";
 import type { Tx } from "@amax/db";
-import { listEmploymentPeriods, listPeople, type Reader } from "@amax/hr/contracts";
+import { contextFor } from "@amax/core/server";
+import { listEmploymentPeriods, listPeople, type EmploymentPeriod, type Reader } from "@amax/hr/contracts";
 import { fteIn } from "./server/months";
 
 export type { Reader } from "@amax/hr/contracts";
@@ -57,11 +58,13 @@ export async function personMonthTotals(tx: Tx, reader: Reader, opts: { from: st
   const rows = (await tx.execute(sql`select person_id, month, sum(percent)::int as percent from allocations.allocation
     where month between ${monthOf(opts.from)}::date and ${monthOf(opts.to)}::date ${ids("person_id", opts.personIds)} group by person_id, month order by person_id, month`))
     .map((r) => ({ personId: r.person_id as string, month: day(r.month), percent: Number(r.percent) }));
-  const periods = await listEmploymentPeriods(tx, reader, [...new Set(rows.map((r) => r.personId))]);
+  const periods = await listEmploymentPeriods(tx, contextFor.job(reader.tenantId, "allocations.capacity"), [...new Set(rows.map((r) => r.personId))]);
   return visible(tx, reader, rows.map((r) => ({ ...r, capacity: Math.round(fteIn(periods.filter((x) => x.personId === r.personId), r.month) * 100) })), opts.personIds);
 }
 
 export { isOver } from "./server/is-over";
+/** A person's capacity in a month, in percent, from their employment periods (no pay fields). */
+export const capacityIn = (periods: EmploymentPeriod[], month: string) => Math.round(fteIn(periods, month) * 100);
 
 export { monthOutlook, type MonthOutlook } from "./server/outlook";
 export { windowMonths } from "./server/months";
