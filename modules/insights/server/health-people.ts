@@ -1,7 +1,8 @@
 import type { Tx } from "@amax/db";
 import { canEver, type Viewer } from "@amax/auth";
-import { isOver, personMonthTotals } from "@amax/allocations/contracts";
-import { listPeople } from "@amax/hr/contracts";
+import { capacityIn, isOver, personMonthTotals } from "@amax/allocations/contracts";
+import { contextFor } from "@amax/core/server";
+import { listEmploymentPeriods, listPeople } from "@amax/hr/contracts";
 import { dealsClosing, pipelineTotals } from "@amax/presales/contracts";
 import { utilisation, utilisationTarget } from "@amax/reports/contracts";
 import { isoWeekOf, weekTotals, type IsoWeek } from "@amax/time/contracts";
@@ -39,7 +40,8 @@ export async function spare(tx: Tx, v: Viewer, today: string, months: string[]):
   if (!(await moduleOn(tx, "allocations", "allocations.allocation"))) return { state: "off", months: [], spare: [], pipeline: null, deals: [] };
   const totals = (await personMonthTotals(tx, v, range(months))).rows;
   const staff = wide(v) ? await listPeople(tx, v, { on: today, status: ["active", "joining"] }) : [...new Set(totals.map((t) => t.personId))].map((id) => ({ id, joinedOn: null, leftOn: null }));
-  const free = freeByMonth(staff, totals, months);
+  const periods = await listEmploymentPeriods(tx, contextFor.job(v.tenantId, "insights.capacity"), staff.map((p) => p.id));
+  const free = freeByMonth(staff, totals, months, (id, m) => capacityIn(periods.filter((x) => x.personId === id), m));
   const open = canEver(v, "presales:read") ? await pipelineTotals(tx) : null;
   const pipeline = open ? `${open.count} open, ${open.weighted.currency} ${grouped(Number(open.weighted.amount))} weighted` : null;
   const closing = canEver(v, "presales:read") ? await dealsClosing(tx, range(months)) : [];

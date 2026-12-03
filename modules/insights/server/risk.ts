@@ -17,7 +17,7 @@ export async function scanRisks(tenantId: string) {
   const ran = [["delivery", await deliveryRows(db, tenantId, projects, today, schedules)], ["commercial", await commercialRows(db, tenantId, projects, today)], ["people", await peopleRows(db, tenantId, projects, today, schedules)]] as const;
   const shown = new Set<string>();
   for (const [tab, rows] of ran) {
-    if (!rows) continue;
+    if (!rows) { await retireRisks(asJob(tenantId), { tab, kept: [], stale: [] }); continue; }
     await retireRisks(asJob(tenantId), { tab, kept: [...rows.saved, ...rows.unknown], stale: rows.unknown });
     rows.saved.forEach((key) => shown.add(key.split(":")[2]));
   }

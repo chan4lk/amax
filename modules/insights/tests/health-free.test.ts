@@ -13,6 +13,11 @@ describe("143 spare capacity per month", () => {
     const totals = [plan("2026-10"), plan("2026-11"), plan("2026-12")];
     expect(freeByMonth(staff, totals, ["2026-10", "2026-11", "2026-12", "2027-01"])).toEqual([1.5, 1.5, 1.5, null]);
   });
+
+  it("a part-time person is free against their own capacity, not against 100%", () => {
+    const half = (id: string) => (id === "a" ? 50 : 100);
+    expect(freeByMonth([{ id: "a", joinedOn: null, leftOn: null }], [{ personId: "a", month: "2026-10-01", percent: 20 }], ["2026-10"], (id) => half(id))).toEqual([0.3]);
+  });
 });
 
 describe("142 the timesheet look-back", () => {

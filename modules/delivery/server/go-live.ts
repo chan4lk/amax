@@ -5,7 +5,7 @@ import { defineService } from "@amax/core/server";
 import { MANAGE } from "./manager";
 import { invalid, notFound } from "./refusal";
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "give the day as YYYY-MM-DD");
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "give the day as YYYY-MM-DD").refine((s) => new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s, "that is not a real day")
 export const GoLiveInput = z.object({ projectKey: z.string(), goLiveDate: day.nullable().describe("The day the project must be live in production; null clears it") });
 
 export const setGoLiveDate = defineService({

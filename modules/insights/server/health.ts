@@ -1,4 +1,5 @@
 import type { Viewer } from "@amax/auth";
+import { listProjectRefs } from "@amax/delivery/contracts";
 import type { Horizon } from "../contracts";
 import { accessReview, backlog, certs, movers, roles } from "./health-attention";
 import { delivery } from "./health-delivery";
@@ -27,7 +28,7 @@ export async function getHealth(v: Viewer, horizon: Horizon = "90d"): Promise<He
     const util = await utilisationStat(tx, v, today);
     const off = (label: string, gone: boolean) => (gone ? [`${label} isn't installed or isn't visible to you, so it is left out.`] : []);
     return {
-      today, horizon, scope: wide(v) ? "all" : "mine", projects: wide(v) ? pieces.delivery.rows.length : v.managedProjects.length,
+      today, horizon, scope: wide(v) ? "all" : "mine", projects: wide(v) ? (await listProjectRefs(tx)).length : v.managedProjects.length,
       delivery: pieces.delivery, money: await money(tx, v), stats: statsOf(util, pieces, horizon, months), spare: await spare(tx, v, today, months),
       attention: attentionRows(pieces), coming: comingRows(pieces),
       notes: [...off("Delivery", pieces.delivery.state === "off"), ...off("Utilisation", !util), ...off("Certifications", !pieces.certs), ...off("Timesheets", !pieces.sheets)],
