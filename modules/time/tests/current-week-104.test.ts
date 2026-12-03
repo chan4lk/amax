@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { withTenant } from "@amax/db";
 import { hasDb } from "@amax/db/testdb";
 import { isoWeekOf, weekKey, weekStart } from "../week";
 import { myWeek } from "../server/my";
 import { hoursTrend, timeOverview } from "../server/overview";
+import { currentWeek } from "../server/rules";
 import { teamWeek } from "../server/team";
 import { T, timeDb } from "./db";
 
@@ -15,7 +17,7 @@ describe.skipIf(!hasDb)("104 AC-15 screens open on the current week", () => {
 
   it("AC-15 Team time, My timesheet and the hours trend default to this week for an approver", async () => {
     const maya = await db.as("maya", "PM");
-    const now = weekKey(isoWeekOf(new Date()));
+    const now = weekKey(await withTenant(db.app, T, (tx) => currentWeek(tx, maya.userId)));
     const team = await teamWeek(maya);
     expect(team.key).toBe(now);
     expect(team.key).not.toBe("2026-W42");

@@ -98,19 +98,20 @@ describe.skipIf(!hasDb)("hr records (Postgres)", () => {
 
   it("statuses follow the dates: the daily job starts joiners and moves future leavers to left, and is safe to re-run", async () => {
     expect(manifest.jobs?.map((j) => [j.name, j.cron])).toEqual([["hr.person.status", "5 * * * *"]]);
-    const joiner = await hire("Dated Joiner", "2027-01-04");
+    const ahead = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10), joinDay = ahead(30), leaveDay = ahead(45), onDay = ahead(60);
+    const joiner = await hire("Dated Joiner", joinDay);
     const leaver = await hire("Dated Leaver", "2026-01-05");
-    await recordLeaver(hr, { employeeNo: leaver.employeeNo, leftOn: "2027-01-08" });
+    await recordLeaver(hr, { employeeNo: leaver.employeeNo, leftOn: leaveDay });
     const status = async (no: string) => db.tx(async (tx) => (await getPerson(tx, sys(), no))!.status);
     expect([await status(joiner.employeeNo), await status(leaver.employeeNo)]).toEqual(["joining", "active"]);
     const job = contextFor.job(db.maya.tenantId, "hr.person.status");
-    const first = await applyStatusDates(job, { on: "2027-01-10" });
+    const first = await applyStatusDates(job, { on: onDay });
     expect(first.started).toContain(joiner.employeeNo);
     expect(first.left).toContain(leaver.employeeNo);
     expect([await status(joiner.employeeNo), await status(leaver.employeeNo)]).toEqual(["active", "left"]);
-    expect(await applyStatusDates(job, { on: "2027-01-10" })).toMatchObject({ started: [], left: [] });
-    await expect(applyStatusDates(hr, { on: "2027-01-10" })).rejects.toThrow(/forbidden/);
-    await expect(applyStatusDates({ ...job }, { on: "2027-01-10" })).rejects.toThrow(/forbidden/);
+    expect(await applyStatusDates(job, { on: onDay })).toMatchObject({ started: [], left: [] });
+    await expect(applyStatusDates(hr, { on: onDay })).rejects.toThrow(/forbidden/);
+    await expect(applyStatusDates({ ...job }, { on: onDay })).rejects.toThrow(/forbidden/);
   });
 
   it.each([
