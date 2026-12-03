@@ -78,8 +78,8 @@ _1 unnumbered change · run `/specclaw-extras:renumber` to order them_
 - 🔍 **135-reports-no-unasked-reports** — verify done | 1/1 tasks (100%) | 0 failed
 - 🔍 **136-reports-target-is-a-setting** — verify done | 1/1 tasks (100%) | 0 failed
 - 🔍 **137-reports-pm-sets-target** — verify done | 2/2 tasks (100%) | 0 failed
-- ✅ **138-insights-health-board** — 4/4 tasks (100%) | 0 failed
-- 📝 **140-insights-risks-real-facts** — tasks done | 5/5 tasks (100%) | 0 failed
+- ✅ **200-insights-health-board** — 4/4 tasks (100%) | 0 failed
+- 📝 **201-insights-risks-real-facts** — tasks done | 5/5 tasks (100%) | 0 failed
 
 ## Pending Proposals
 

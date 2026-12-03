@@ -1,6 +1,6 @@
 # Insights: Projects at risk, computed from real data
 
-**Change:** 140-insights-risks-real-facts · **Created:** 2026-11-26 · **Review:** covered-by 143-insights-spare-capacity-months
+**Change:** 201-insights-risks-real-facts · **Created:** 2026-11-26 · **Review:** covered-by 204-insights-spare-capacity-months
 
 **Status:** backfill. The product owner told the build to go ahead without the specclaw flow (2026-11-26, "I will tell you when to use specclaw") and asked for this proposal on 2026-11-29. The code is built and was shown on screen; **approval is pending**. `agent-briefs.md` keeps the first build instructions, which describe an earlier design that was replaced, so this page is the source of truth.
 
@@ -10,7 +10,7 @@ The three tabs of "Projects at risk" on Insights showed typed sample rows: a ris
 
 ## Mock Delta
 
-The card keeps its title, its Delivery / Commercial / People switch and its pin. Under it each tab is one slim line per project, worst first, so ten or twenty projects still read at a glance. Each line has a tinted accent (red, amber or green; violet for Commercial), the project name and its date or contract kind, a one-line headline, a bar, a big percentage with a plain label, Ask amax (See more on People) and a pin. Nothing opens on click and nothing shows a formula or a money amount. See [`140-insights-risks-real-facts`](../../mock/index.html#140-insights-risks-real-facts).
+The card keeps its title, its Delivery / Commercial / People switch and its pin. Under it each tab is one slim line per project, worst first, so ten or twenty projects still read at a glance. Each line has a tinted accent (red, amber or green; violet for Commercial), the project name and its date or contract kind, a one-line headline, a bar, a big percentage with a plain label, Ask amax (See more on People) and a pin. Nothing opens on click and nothing shows a formula or a money amount. See [`201-insights-risks-real-facts`](../../mock/index.html#201-insights-risks-real-facts).
 
 **Out of scope** (separate, uncommitted work on the same page, to get its own change): the health board tiles (Delivery health ring, Money as percentages, Planned utilisation, Over-allocated months, Timesheets) and the page-wide Reports-style restyle.
 
@@ -48,7 +48,7 @@ The card keeps its title, its Delivery / Commercial / People switch and its pin.
 - [x] `T7` — People risk counts leave only up to the project's go-live date (AC-7, AC-8)
   Files: modules/insights/server/risk-days.ts, modules/insights/server/risk-people.ts, modules/insights/server/risk.ts, modules/insights/ui/RiskPeople.tsx, modules/insights/tests/delivery-risk.test.ts, modules/insights/tests/agents.test.ts
   Depends: T6
-- [x] `T8` — Tests for the review fixes (PM-only visibility, a person counted once, the go-live tool and the scoped schedule read), the READMEs for what 140 added, and the mock's People line (AC-1, AC-2, AC-7)
+- [x] `T8` — Tests for the review fixes (PM-only visibility, a person counted once, the go-live tool and the scoped schedule read), the READMEs for what 201 added, and the mock's People line (AC-1, AC-2, AC-7)
   Files: modules/insights/server/risk-days.ts, modules/insights/server/risk-people.ts, modules/insights/server/store.ts, modules/insights/tests/delivery-risk.test.ts, modules/delivery/tests/go-live.test.ts, modules/delivery/README.md, modules/insights/README.md, .specclaw/mock/index.html
   Depends: T7
 - [x] `T9` — Review round 2 fixes: retiring rows is an audited service, projects the scan could not evaluate keep their row, the trend baseline is an earlier day, the schedule read applies the reader's scope, one definition of a wide viewer, several currencies are said, contracts are read once per manager, the summary counts projects (AC-1, AC-2, AC-3, AC-5, AC-6)
@@ -74,14 +74,14 @@ The card keeps its title, its Delivery / Commercial / People switch and its pin.
 - AC-10: pass: lint and the module graph check exit 0; imports go through contracts only; light desktop and dark phone screenshots for all three tabs.
 - AC-11: pass: nothing else on the page was removed; the Insights tests and the go-live test pass (30 tests).
 
-**Commands:** `tsc --noEmit` exit 0; `vitest run modules/insights modules/delivery/tests/go-live.test.ts modules/delivery/tests/manager-107.test.ts` 30 passed; `pnpm lint` exit 0; `specclaw-preset-check .` leaves 2 violations in files 140 owns, both old lines it did not write (a comment in `write.ts`, one older long test file is no longer over 80 lines). Build: not run (the dev site uses the same output folder; CI builds it).
+**Commands:** `tsc --noEmit` exit 0; `vitest run modules/insights modules/delivery/tests/go-live.test.ts modules/delivery/tests/manager-107.test.ts` 30 passed; `pnpm lint` exit 0; `specclaw-preset-check .` leaves 2 violations in files 201 owns, both old lines it did not write (a comment in `write.ts`, one older long test file is no longer over 80 lines). Build: not run (the dev site uses the same output folder; CI builds it).
 
-**Quality:** `specclaw-quality-scan` could not run on this machine (its jq call fails on Windows with "argument list too long"; jscpd's report is not read). I ran its two tools directly on 140's files: lizard `-C 15 -L 60` gave no warnings and jscpd found 0 clones in `modules/insights/server` and `ui`.
+**Quality:** `specclaw-quality-scan` could not run on this machine (its jq call fails on Windows with "argument list too long"; jscpd's report is not read). I ran its two tools directly on 201's files: lizard `-C 15 -L 60` gave no warnings and jscpd found 0 clones in `modules/insights/server` and `ui`.
 
 **Review:** not run in this change. The model review runs once over the whole Insights work at the end, when the owner says. Rounds 1 to 3 were run earlier and their fixes are in T6 to T10; their files were removed.
 
-**Decisions left to the owner:** (1) who counts as a "wide" viewer: an Admin, or anyone who manages no project, sees every project, the same rule the health board (138) uses; (2) the scan reads Finance and Delivery as a trusted system job, and visibility is enforced when the rows are read (`needs` and the managed-project rule).
+**Decisions left to the owner:** (1) who counts as a "wide" viewer: an Admin, or anyone who manages no project, sees every project, the same rule the health board (200) uses; (2) the scan reads Finance and Delivery as a trusted system job, and visibility is enforced when the rows are read (`needs` and the managed-project rule).
 
-**Screenshots:** `.specclaw/changes/140-insights-risks-real-facts/shots/` (`app.png`, `app-commercial.png`, `app-people.png`, `*-phone-dark.png`, `mock.png`).
+**Screenshots:** `.specclaw/changes/201-insights-risks-real-facts/shots/` (`app.png`, `app-commercial.png`, `app-people.png`, `*-phone-dark.png`, `mock.png`).
 
 **Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.

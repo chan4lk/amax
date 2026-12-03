@@ -1,6 +1,6 @@
 # Insights: Spare capacity by month, with the deals that could land
 
-**Change:** 143-insights-spare-capacity-months · **Created:** 2026-11-30 · **Review:** module-end
+**Change:** 204-insights-spare-capacity-months · **Created:** 2026-11-30 · **Review:** module-end
 
 ## Problem
 
@@ -8,7 +8,7 @@ Spare capacity was one flat list of numbers. It did not say which deals could us
 
 ## Mock Delta
 
-The Spare capacity card has one tab per month. The tabs move on by themselves every few seconds and stop while the cursor is on the card (or a tab has keyboard focus). Each month shows people free, ten person icons, the deals expected to close that month (client, close date, win chance, competitor), and one tip on what to do. A month with no plan says "no plan yet", not 144. See [`143-insights-spare-capacity-months`](../../mock/index.html#143-insights-spare-capacity-months).
+The Spare capacity card has one tab per month. The tabs move on by themselves every few seconds and stop while the cursor is on the card (or a tab has keyboard focus). Each month shows people free, ten person icons, the deals expected to close that month (client, close date, win chance, competitor), and one tip on what to do. A month with no plan says "no plan yet", not 144. See [`204-insights-spare-capacity-months`](../../mock/index.html#204-insights-spare-capacity-months).
 
 ## Acceptance Criteria
 
@@ -37,8 +37,8 @@ The Spare capacity card has one tab per month. The tabs move on by themselves ev
 - AC-4: pass — one tip per month (likely, even, unlikely, no deals) with people needed per month
 - AC-5: pass — a month with no plan shows "no plan" (null in `get_health`); joiners counted only from their start month; `spare.test.ts`
 - Commands: Insights suite with Postgres up (`vitest run`, 10 files, 26 tests) exit 0; presales closing + contracts tests exit 0; `tsc --noEmit` (insights) exit 0; `pnpm lint` exit 0 (graph check ok); `specclaw-preset-check` clean for the files these changes touched (older comments in files not touched by them remain).
-- Screenshots (light, dark, phone 390px, no horizontal scroll): .specclaw/changes/141-insights-delivery-money-tiles/shots/insights-{light,dark,phone}.png.
-- Review: one combined loop for 138 and 140 to 143, run once at the end (143 is `module-end`; 140, 141 and 142 are `covered-by 143-insights-spare-capacity-months`). Rounds 1 to 3 ran with `--since a938b6db` over the Insights commits: 0 blockers, and 6, 3 and 1 majors, fixed one round at a time. Round 4 is the final pass. It ran against PR #133's branch as its base, so it covers this change and the fixes made for it, not #133 itself: **0 blockers, 6 majors, 6 minors**.
+- Screenshots (light, dark, phone 390px, no horizontal scroll): .specclaw/changes/202-insights-delivery-money-tiles/shots/insights-{light,dark,phone}.png.
+- Review: one combined loop for 200 and 201 to 204, run once at the end (204 is `module-end`; 201, 202 and 203 are `covered-by 204-insights-spare-capacity-months`). Rounds 1 to 3 ran with `--since a938b6db` over the Insights commits: 0 blockers, and 6, 3 and 1 majors, fixed one round at a time. Round 4 is the final pass. It ran against PR #133's branch as its base, so it covers this change and the fixes made for it, not #133 itself: **0 blockers, 6 majors, 6 minors**.
 - Two earlier final passes ran first (round numbers 4 and 5 at the time): the first reported 5 blockers, all in Allocations code from #133 (pause control, pins, bar contrast, a raw user-table read), the second 1 blocker in this change (metrics with no pin). Both were fixed and tested, and the product owner asked for those two records to be removed because the final pass above supersedes them. That makes 5 real passes in total, within the cap.
 
 Open majors in the final pass, not fixed in this change: capacity read as 0 when employment records are hidden; a few checks still use a fixed 100% instead of the person's capacity (month-settled notification, the agent's rebalance query, `stale.ts`); Spare capacity in Insights counts everyone as full-time; Commercial rows stay unmarked when Finance is switched off; `wide()` does not count Leadership (waits for a product decision). The six minors are in `follow-ups.md`.

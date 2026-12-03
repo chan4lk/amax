@@ -1,6 +1,6 @@
-# Status: 142-insights-four-figures
+# Status: 204-insights-spare-capacity-months
 
-**Change:** 142-insights-four-figures
+**Change:** 204-insights-spare-capacity-months
 **Started:** 2026-11-30
 **Last Updated:** 2026-11-30
 

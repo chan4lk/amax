@@ -1,4 +1,4 @@
-# 140 · Briefs given to the build agent (kept for the specclaw backfill)
+# 201 · Briefs given to the build agent (kept for the specclaw backfill)
 
 **Recorded:** 2026-11-26. The code for this change was built **directly on the product owner's instruction ("no specclaw flow, do it fast, I will tell you when to use specclaw")**. The proposal in `change.md` is therefore a backfill, and its approval is **pending**. Nothing here was approved, committed or reviewed.
 
@@ -8,7 +8,7 @@ The two briefs below are the exact instructions the build agent received, in ord
 
 ## Brief 1 (main build)
 
-Change the REAL Insights tab code directly (user's folder Documents/amax, branch claude/up-to-date-with-main). The user has explicitly said: NO specclaw flow, no proposal, no mock, do it fast, they will say when to use specclaw. Do NOT commit, push, or touch git history; leave the existing .specclaw/changes/140-* files and the mock edit as they are. Edit source files only.
+Change the REAL Insights tab code directly (user's folder Documents/amax, branch claude/up-to-date-with-main). The user has explicitly said: NO specclaw flow, no proposal, no mock, do it fast, they will say when to use specclaw. Do NOT commit, push, or touch git history; leave the existing .specclaw/changes/201-* files and the mock edit as they are. Edit source files only.
 
 WHAT TO BUILD. The Insights page card 'Projects at risk' (modules/insights/ui/Risks.tsx, tabs Delivery / Commercial / People). Rebuild the Delivery and Commercial views (People: see Brief 2, which replaces "keep People as it is"). User's requirements, strict:
 

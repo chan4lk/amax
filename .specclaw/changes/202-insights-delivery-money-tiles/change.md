@@ -1,6 +1,6 @@
 # Insights: Delivery health and Money tiles, and the page look
 
-**Change:** 141-insights-delivery-money-tiles · **Created:** 2026-11-30 · **Review:** covered-by 143-insights-spare-capacity-months
+**Change:** 202-insights-delivery-money-tiles · **Created:** 2026-11-30 · **Review:** covered-by 204-insights-spare-capacity-months
 
 ## Problem
 
@@ -8,7 +8,7 @@ The two cards at the top of Insights read badly. Delivery health counted this mo
 
 ## Mock Delta
 
-The Delivery health card shows a gradient ring and three tinted groups (On track, Tight, Behind), each naming its projects, fed by the same go-live look-ahead as Projects at risk. The Money card shows one big percentage and a split block: invoiced and still to invoice, with no amounts. The page opens with a small label ("Next 90 days · from Oct 16"), a big title and one summary line, and the cards and switch use the Reports look. See [`141-insights-delivery-money-tiles`](../../mock/index.html#141-insights-delivery-money-tiles).
+The Delivery health card shows a gradient ring and three tinted groups (On track, Tight, Behind), each naming its projects, fed by the same go-live look-ahead as Projects at risk. The Money card shows one big percentage and a split block: invoiced and still to invoice, with no amounts. The page opens with a small label ("Next 90 days · from Oct 16"), a big title and one summary line, and the cards and switch use the Reports look. See [`202-insights-delivery-money-tiles`](../../mock/index.html#202-insights-delivery-money-tiles).
 
 ## Acceptance Criteria
 
@@ -39,8 +39,8 @@ The Delivery health card shows a gradient ring and three tinted groups (On track
 - AC-5: pass — label, title, summary line and Reports look in all three screenshots
 - AC-6: pass — the Insights suite passes
 - Commands: Insights suite with Postgres up (`vitest run`, 10 files, 26 tests) exit 0; presales closing + contracts tests exit 0; `tsc --noEmit` (insights) exit 0; `pnpm lint` exit 0 (graph check ok); `specclaw-preset-check` clean for the files these changes touched (older comments in files not touched by them remain).
-- Screenshots (light, dark, phone 390px, no horizontal scroll): .specclaw/changes/141-insights-delivery-money-tiles/shots/insights-{light,dark,phone}.png.
-- Review: not run in this change; one combined review runs at the end (module-end on 143).
+- Screenshots (light, dark, phone 390px, no horizontal scroll): .specclaw/changes/202-insights-delivery-money-tiles/shots/insights-{light,dark,phone}.png.
+- Review: not run in this change; one combined review runs at the end (module-end on 204).
 
 
 **Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.

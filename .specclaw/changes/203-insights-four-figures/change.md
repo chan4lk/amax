@@ -1,6 +1,6 @@
 # Insights: the four stat figures say what they mean
 
-**Change:** 142-insights-four-figures · **Created:** 2026-11-30 · **Review:** covered-by 143-insights-spare-capacity-months
+**Change:** 203-insights-four-figures · **Created:** 2026-11-30 · **Review:** covered-by 204-insights-spare-capacity-months
 
 ## Problem
 
@@ -8,7 +8,7 @@ The four figures under the health band did not say what they measured. Utilisati
 
 ## Mock Delta
 
-Utilisation shows the real figure from Reports (billable ÷ available, this month so far) beside its target. Over-allocated names the months that have someone over 100% and says "none in" the others. Timesheets in draft counts draft and rejected sheets over the chosen horizon, with the waiting-for-approval count. Certifications expiring follows the 90-day or 12-month switch. See [`142-insights-four-figures`](../../mock/index.html#142-insights-four-figures).
+Utilisation shows the real figure from Reports (billable ÷ available, this month so far) beside its target. Over-allocated names the months that have someone over 100% and says "none in" the others. Timesheets in draft counts draft and rejected sheets over the chosen horizon, with the waiting-for-approval count. Certifications expiring follows the 90-day or 12-month switch. See [`203-insights-four-figures`](../../mock/index.html#203-insights-four-figures).
 
 ## Acceptance Criteria
 
@@ -33,8 +33,8 @@ Utilisation shows the real figure from Reports (billable ÷ available, this mont
 - AC-2: pass — Timesheets in draft names the horizon; `health-stats.test.ts`
 - AC-3: pass — certifications read the 90-day or 12-month range and say so; `health-stats.test.ts`
 - Commands: Insights suite with Postgres up (`vitest run`, 10 files, 26 tests) exit 0; presales closing + contracts tests exit 0; `tsc --noEmit` (insights) exit 0; `pnpm lint` exit 0 (graph check ok); `specclaw-preset-check` clean for the files these changes touched (older comments in files not touched by them remain).
-- Screenshots (light, dark, phone 390px, no horizontal scroll): .specclaw/changes/141-insights-delivery-money-tiles/shots/insights-{light,dark,phone}.png.
-- Review: not run in this change; one combined review runs at the end (module-end on 143).
+- Screenshots (light, dark, phone 390px, no horizontal scroll): .specclaw/changes/202-insights-delivery-money-tiles/shots/insights-{light,dark,phone}.png.
+- Review: not run in this change; one combined review runs at the end (module-end on 204).
 
 
 **Re-verified at HEAD (2026-12-03, commit 6a182171):** the code after this change's earlier verify was review fixes and date and time-zone test fixes. Re-run on this commit: `pnpm lint` (lint, types and the module graph check) exit 0. The full test suite and the other checks passed in CI on the same commit (all 9 checks, thevinudassanayake/amax PR #14). Each criterion above keeps the result recorded in its own earlier verify; this note does not re-check them one by one, and what was not checked before is still not checked.
