@@ -47,6 +47,7 @@ describe.skipIf(!hasDb)("AC-2 writes wait for chat's confirm (Postgres, scripted
     expect(await db.q(sql`select 1 from learning.programme where title = 'Threat modelling (fictional)'`)).toHaveLength(0);
     expect((await confirm()).result).toMatchObject({ number: "LP-0019" });
     const [c] = await db.q(sql`select id from learning.certification where name = 'AZ-305 Solutions Architect'`);
+    await db.q(sql`update learning.certification set expires_on = current_date + 90 where id = ${c.id}`);
     const remind = await run("remind_certification", { certificationId: c.id });
     expect(await db.q(sql`select 1 from learning.reminder`)).toHaveLength(0);
     await remind();
