@@ -1,0 +1,90 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 1
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/chat-suggestions.ts",
+  "modules/delivery/server/queries.ts",
+  "modules/delivery/tests/release-suggestions-156.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/chat-suggestions.ts",
+   "fp": "b6ec637079e4",
+   "in_delta": false,
+   "line": 31,
+   "message": "This fixes only the release case. The project-page 'New proposal' suggestion has the same flaw: it decides on its own when a project can take a new record. It checks only `!agentFirst && can(v, 'delivery:proposal:create', { projectId })` and ignores the project's status. The pins' rule for the same pages is `viewOffers(v, {projectKey}, 'proposals')` and `projectOffers` (pin-offers.ts:55 and :203), which offer nothing for a closed project. So on a closed project's pages, the chips and the pin still give different answers. Fix: gate it the same way as Create a release, with `(await manualProjects(v)).some((x) => x.key === p.key)`. manualProjects already applies active, not-agent-first and the permission check. Add a test that closes the project.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": true,
+   "rule": "B1",
+   "scenario": "Maya (PM) opens p/FLT/proposals after FLT is closed. The suggestions still show 'New proposal'. The FLT project pin and the 'All proposals' pin for FLT offer nothing.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/server/queries.ts",
+   "fp": "3e9c37774a8f",
+   "in_delta": true,
+   "line": 55,
+   "message": "The rule 'an active project the viewer may release in' now exists in two places. One is `releaseProjects` (listProjects 'active' plus can 'delivery:release:create'). The other is pin-offers.ts `viewOffers` and `projectOffers` (`p.status !== 'active'` plus `allowed(..., 'delivery:release:create', p.id)`). The comment says the two match, but nothing ties them together, so a later change to either side can make them disagree again. Fix: build both on one predicate, for example a shared `canCreateReleaseIn(v, project)` that pin-offers also calls. Separately, `releaseProjects` runs the full `listProjects`, including `withPortfolio`/portfolioFacts, just to get a yes/no answer for one key on every page render.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "c5065ee2c868d2950af1057cec996f6ce3495f49",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "60002ff18d5f33d1543efdeb769e0b3766fce21f",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/signin/page.tsx",
+  "apps/web/lib/agents-fixtures.ts",
+  "apps/web/lib/backup-fixtures.ts",
+  "apps/web/lib/privacy-fixtures.ts",
+  "apps/web/scripts/demo-extras.ts",
+  "apps/web/tests/add-card-confirm-110.test.ts",
+  "apps/web/tests/admin/api-reveal.test.ts",
+  "apps/web/tests/admin/hardening-053.test.ts",
+  "apps/web/tests/admin/it-admin.test.ts",
+  "apps/web/tests/admin/privacy.test.ts",
+  "apps/web/tests/admin/review-052.test.ts",
+  "apps/web/tests/admin/secret-116.test.ts",
+  "modules/delivery/mcp.ts",
+  "modules/delivery/server/pin-offers.ts",
+  "modules/delivery/tests/agent-first-093.test.ts",
+  "modules/delivery/tests/delivery.test.ts",
+  "modules/delivery/tests/portfolio-121.test.ts",
+  "modules/delivery/ui/ProjectsPage.tsx",
+  "modules/delivery/ui/ProposalsPage.tsx"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 58716,
+ "round": 2,
+ "since": "c5065ee2",
+ "status": "clean",
+ "system_chars": 44106,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796047269,
+ "ts_start": 1796047188
+}

@@ -945,8 +945,149 @@ body.picking .pinnable:hover{outline:2px dashed var(--violet);outline-offset:2px
     </aside>
   </div>
 </section>
+<section data-change="200-insights-health-board" id="200-insights-health-board" data-roles="admin leadership pm" data-title="Insights: a health board" data-nav="no" data-parent="001-amax-foundation-insights">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="margin:0">Insights</h1><span class="muted" style="padding:3px 10px;border-radius:999px;background:#F5F3FC">My projects · 3</span></div>
+  <p class="lede">Agents read your projects, people, pipeline and the market every week, then tell you where you are heading and what to do next. Fictional data.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card pinnable"><span class="muted" style="text-transform:uppercase;font-size:11px;letter-spacing:.06em">Delivery health</span>
+      <div style="font-size:34px;font-weight:800">0 of 3 on plan</div><span class="muted">HR Insights is 79% behind plan</span>
+      <div style="display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 0"><span style="flex:1;background:#F2A93B"></span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="padding:3px 10px;border-radius:999px;background:#E3F7EE">0 on plan</span><span style="padding:3px 10px;border-radius:999px;background:#FFF1D6">3 behind</span><span style="padding:3px 10px;border-radius:999px;background:#FDE7E4">0 over</span></div></div>
+    <div class="card pinnable"><span class="muted" style="text-transform:uppercase;font-size:11px;letter-spacing:.06em">Money</span>
+      <div style="font-size:34px;font-weight:800">USD 14,200 ready to invoice</div><span class="muted">USD 418,200 of 774,000 invoiced across 3 contracts</span>
+      <div style="display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 0"><span style="flex:54;background:#7B61FF"></span><span style="flex:46;background:#E7E3F8"></span></div>
+      <span class="muted" style="font-size:12px">Shown to Finance and Leadership. A PM sees: "Money is for Finance and Leadership."</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px">
+    <div class="card pinnable"><span class="muted" style="font-size:12px">Utilisation</span><div style="font-size:26px;font-weight:800">84%</div><span class="muted" style="font-size:12px">target 80%</span></div>
+    <div class="card pinnable"><span class="muted" style="font-size:12px">Over-allocated</span><div style="font-size:26px;font-weight:800;color:#C2412D">2</div><span class="muted" style="font-size:12px">Oct, Nov</span></div>
+    <div class="card pinnable"><span class="muted" style="font-size:12px">Timesheets open</span><div style="font-size:26px;font-weight:800">0</div><span class="muted" style="font-size:12px">last week · 0 waiting for approval</span></div>
+    <div class="card pinnable"><span class="muted" style="font-size:12px">Certifications expiring</span><div style="font-size:26px;font-weight:800">6</div><span class="muted" style="font-size:12px">next 90 days</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin-top:16px">
+    <div class="card pinnable"><h2>Spare capacity by month</h2><span class="muted">people free, in FTE · open pipeline: 3 open, USD 280,800 weighted</span>
+      <svg viewBox="0 0 600 130" width="100%" height="130" role="img" aria-label="Pipeline and bench by month"><polyline points="10,90 110,80 210,70 310,60 410,64 510,50" fill="none" stroke="#7B61FF" stroke-width="4"/><polyline points="10,40 110,48 210,70 310,86 410,96 510,100" fill="none" stroke="#2FB67C" stroke-width="4" stroke-dasharray="6 6"/></svg>
+      <span class="muted">48.1 Oct · 46 Nov · 45.2 Dec</span></div>
+    <div class="card pinnable"><h2>Needs attention</h2><span class="muted">problems first, then what to keep an eye on</span><p class="pinnable"><span style="color:#E5484D">&#9679;</span> <b>2 people over 100%</b> <span class="muted" style="float:right">Ayesha Rahman, Nimal Silva</span></p><p class="pinnable"><span style="color:#F2A23A">&#9679;</span> <b>Contoso Portal 21% behind plan</b> <span class="muted" style="float:right">71 h of 90 h</span></p><p class="pinnable"><span style="color:#F2A23A">&#9679;</span> <b>6 certifications</b> expire within 90 days <span class="muted" style="float:right">Dec 2</span></p><p class="pinnable"><span style="color:#F2A23A">&#9679;</span> Last access review <b>93 days</b> ago <span class="muted" style="float:right">Admin only</span></p><p class="pinnable"><span style="color:#2FB67C">&#9679;</span> <b>3 open roles</b> <span class="muted" style="float:right">4 openings</span></p></div>
+  </div>
+  <div class="card pinnable" style="margin-top:16px"><h2>Coming up</h2><p class="muted">Nov 2 Lahiru Liyanage joins · Nov 2 Mohamed Rifkhan joins · Dec 2 Nimal Silva: AZ-305 expires · Dec 18 Ayesha Rahman: a certification expires</p></div>
+  <div class="card" style="margin-top:16px"><h2>This week's briefing · Projects at risk · Opportunities · Talent growth · Market position · World trends · Recurring agent work</h2><p class="muted">Everything already on Insights stays below, unchanged, with the horizon switch and Board pack.</p></div>
+</section>
+<section data-change="202-insights-delivery-money-tiles" id="202-insights-delivery-money-tiles" data-roles="admin leadership pm" data-title="Insights: Delivery health and Money" data-nav="no" data-parent="001-amax-foundation-insights">
+  <style>
+    [data-change="202-insights-delivery-money-tiles"] .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+    [data-change="202-insights-delivery-money-tiles"] .ring{width:130px;height:130px;border-radius:50%;background:conic-gradient(#14B8A6 0 33%,#F59E0B 33% 66%,#E11D48 66% 100%);display:grid;place-items:center;position:relative}
+    [data-change="202-insights-delivery-money-tiles"] .ring::after{content:"";position:absolute;inset:16px;border-radius:50%;background:var(--card)}
+    [data-change="202-insights-delivery-money-tiles"] .ring b{position:relative;z-index:1;font-size:34px}
+    [data-change="202-insights-delivery-money-tiles"] .grp{display:flex;align-items:center;gap:10px;padding:8px 14px;margin-bottom:8px;border-radius:14px;background:var(--sunken);border-left:5px solid var(--c)}
+    [data-change="202-insights-delivery-money-tiles"] .grp b{font-size:22px;color:var(--c)}
+    [data-change="202-insights-delivery-money-tiles"] .big{font-size:52px;font-weight:800;color:var(--violet)}
+    [data-change="202-insights-delivery-money-tiles"] .split{display:flex;gap:8px;margin-top:10px}
+    [data-change="202-insights-delivery-money-tiles"] .split div{flex:1;padding:14px 18px;border-radius:18px;font-weight:800}
+  </style>
+  <p class="muted" style="margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase">Next 90 days &middot; from Oct 16</p>
+  <h1 style="margin:2px 0">Insights</h1>
+  <p class="lede"><b>1 of 3 projects on track.</b> 2 people are over 100%. 6 certifications expire soon. Fictional data.</p>
+  <div class="g2">
+    <article class="card"><h2 style="margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Delivery health</h2>
+      <div style="display:flex;gap:18px;align-items:center"><div class="ring"><b>1/3</b></div><div style="flex:1">
+        <div class="grp" style="--c:#14B8A6"><b>1</b><span>On track &middot; under 25% risk</span></div>
+        <div class="grp" style="--c:#F59E0B"><b>1</b><span>Tight &middot; HR Insights</span></div>
+        <div class="grp" style="--c:#E11D48"><b>1</b><span>Behind &middot; Fleet Tracker</span></div></div></div></article>
+    <article class="card"><h2 style="margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Money</h2>
+      <div class="big">54% <small style="font-size:14px;font-weight:600">of the contract value is invoiced</small></div>
+      <div class="split"><div style="background:linear-gradient(135deg,#8B73FF,#4F38C9);color:#fff">54% invoiced</div><div style="background:var(--violet-soft)">46% still to invoice</div></div>
+      <p class="muted" style="margin:10px 0 0">Invoices are ready to send</p></article>
+  </div>
+</section>
 
-<!-- ================= 077 Time requests history ================= -->
+<section data-change="203-insights-four-figures" id="203-insights-four-figures" data-roles="admin leadership pm" data-title="Insights: four figures" data-nav="no" data-parent="001-amax-foundation-insights">
+  <style>
+    [data-change="203-insights-four-figures"] .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+    [data-change="203-insights-four-figures"] .st{padding:16px;border-radius:18px;background:var(--card)}
+    [data-change="203-insights-four-figures"] .st b{display:block;font-size:34px}
+    [data-change="203-insights-four-figures"] .st span{color:var(--muted);font-size:13px}
+  </style>
+  <p class="muted" style="margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase">Next 90 days &middot; from Oct 16</p>
+  <div class="g4">
+    <div class="st"><span>Utilisation</span><b>84%</b><span>billable &divide; available, this month so far &middot; target 80%</span></div>
+    <div class="st"><span>Over-allocated</span><b>2</b><span>Nov &middot; none in Oct, Dec</span></div>
+    <div class="st"><span>Timesheets in draft</span><b>3</b><span>1 waiting for approval &middot; next 90 days</span></div>
+    <div class="st"><span>Certifications expiring</span><b>6</b><span>next 90 days</span></div>
+  </div>
+</section>
+
+<section data-change="204-insights-spare-capacity-months" id="204-insights-spare-capacity-months" data-roles="admin leadership pm" data-title="Insights: spare capacity by month" data-nav="no" data-parent="001-amax-foundation-insights">
+  <style>
+    [data-change="204-insights-spare-capacity-months"] .sp{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;padding:18px;border-radius:20px;background:var(--card);margin-top:14px}
+    [data-change="204-insights-spare-capacity-months"] .tabs{display:flex;gap:6px;margin-bottom:12px}
+    [data-change="204-insights-spare-capacity-months"] .tabs span{padding:6px 12px;border-radius:12px;background:var(--sunken);font-weight:700}
+    [data-change="204-insights-spare-capacity-months"] .tabs .on{background:var(--violet);color:#fff}
+    [data-change="204-insights-spare-capacity-months"] .big{font-size:52px;font-weight:800;color:var(--violet)}
+    [data-change="204-insights-spare-capacity-months"] .deal{padding:10px 14px;margin-bottom:8px;border-radius:14px;background:var(--sunken);border-left:5px solid #14B8A6}
+    [data-change="204-insights-spare-capacity-months"] .tip{padding:10px 14px;border-radius:14px;background:var(--violet-soft)}
+  </style>
+  <h2 style="margin:0">Spare capacity</h2>
+  <div class="tabs"><span class="on">Nov 5.8</span><span>Dec 6.1</span><span>Jan no plan yet</span></div>
+  <div class="sp">
+    <div><span class="muted">November &middot; people free</span><div class="big">5.8</div><p>About 6 people's time is not booked on any project in November.</p></div>
+    <div><span class="muted">Deals that could land in November</span>
+      <div class="deal"><b>Port logistics portal</b><br><span class="muted">Northwind Ports &middot; closes Nov 20 &middot; against Contoso</span> <b style="float:right">70%</b></div>
+      <p class="tip">Port logistics portal is likely to be won. Pick who would start it now. It needs about 2 people for a month, so you have enough to start.</p></div>
+  </div>
+  <p class="muted">The month changes by itself every few seconds and stops while the cursor is on the card.</p>
+</section>
+
+<section data-change="201-insights-risks-real-facts" id="201-insights-risks-real-facts" data-roles="admin leadership pm" data-title="Insights: Projects at risk" data-nav="no" data-parent="001-amax-foundation-insights">
+  <style>
+    [data-change="201-insights-risks-real-facts"] .tabs{display:inline-flex;gap:2px;padding:3px;border-radius:14px;background:var(--sunken)}
+    [data-change="201-insights-risks-real-facts"] .tabs span{padding:6px 16px;border-radius:11px;font-size:13px;font-weight:600;color:var(--ink-2)}
+    [data-change="201-insights-risks-real-facts"] .tabs .on{background:var(--card);color:var(--violet);box-shadow:0 4px 10px -5px rgba(91,68,214,.45)}
+    [data-change="201-insights-risks-real-facts"] .row{display:grid;grid-template-columns:150px minmax(0,1fr) 112px auto;gap:16px;align-items:center;padding:12px 14px 12px 20px;margin-top:8px;border-radius:16px;border:1px solid var(--line-2);background:linear-gradient(90deg,color-mix(in srgb,var(--t) 9%,var(--card)),var(--card) 38%);box-shadow:inset 5px 0 0 var(--t)}
+    [data-change="201-insights-risks-real-facts"] .row b.n{display:block}[data-change="201-insights-risks-real-facts"] .row small{color:var(--ink-3);font-size:12.5px}
+    [data-change="201-insights-risks-real-facts"] .say{display:block;font-weight:700;font-size:14px;color:var(--t);margin-bottom:6px}
+    [data-change="201-insights-risks-real-facts"] .lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3)}
+    [data-change="201-insights-risks-real-facts"] .trk{position:relative;height:12px;margin:5px 0 6px;border-radius:12px;background:var(--sunken)}
+    [data-change="201-insights-risks-real-facts"] .ok{position:absolute;inset:0 auto 0 0;border-radius:12px;background:var(--t)}
+    [data-change="201-insights-risks-real-facts"] .ms{position:absolute;top:0;bottom:0;border-radius:0 12px 12px 0;background:repeating-linear-gradient(45deg,var(--coral) 0 4px,transparent 4px 8px);outline:1px solid var(--coral);outline-offset:-1px}
+    [data-change="201-insights-risks-real-facts"] .fl{position:absolute;right:-2px;top:-6px;width:3px;height:24px;border-radius:2px;background:var(--ink)}
+    [data-change="201-insights-risks-real-facts"] .dt{position:absolute;top:-2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--t);border:3px solid var(--card);box-shadow:0 0 0 2px var(--t)}
+    [data-change="201-insights-risks-real-facts"] .pc{text-align:right}[data-change="201-insights-risks-real-facts"] .pc b{display:block;font-size:30px;line-height:1;color:var(--t)}
+    [data-change="201-insights-risks-real-facts"] .who{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    [data-change="201-insights-risks-real-facts"] .who span{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;border-radius:999px;background:var(--sunken);font-size:12px}
+    [data-change="201-insights-risks-real-facts"] .who i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--t);color:#fff;font-style:normal;font-size:11px;font-weight:800}
+    [data-change="201-insights-risks-real-facts"] .btn{padding:6px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--card);font-size:13px}
+    [data-change="201-insights-risks-real-facts"] .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:22px 0 2px}
+  </style>
+  <h1 style="margin:0 0 10px">Projects at risk</h1>
+  <div class="tabs"><span class="on">Delivery</span><span>Commercial</span><span>People</span></div>
+  <p class="lede" style="margin-top:12px">One slim line per project, worst first. Every figure comes from the tab that owns it, calculated by the daily risk scan. Fictional data.</p>
+
+  <p class="k">Delivery · how late against the go-live date</p>
+  <div class="row" style="--t:var(--coral)"><div><b class="n">Fleet Tracker</b><small>Live Oct 23 · <span style="color:var(--coral);font-weight:600">↓ worse</span></small></div>
+    <div><span class="say">18 days late. Done about Nov 10.</span><div class="lab"><span>Today · Oct 16</span><b>Goal · Oct 23</b></div><div class="trk"><i class="ok" style="width:28%"></i><i class="ms" style="left:28%;right:0"></i><i class="dt" style="left:28%"></i><i class="fl"></i></div><div class="lab"><span style="margin-left:18%;font-weight:600;color:var(--ink)">You will be here on Oct 23</span></div></div>
+    <div class="pc"><b>72%</b><small>of the time is missing</small></div><span class="btn">Ask amax</span></div>
+  <div class="row" style="--t:var(--amber)"><div><b class="n">Contoso Portal</b><small>Live Oct 18 · <span style="color:var(--amber);font-weight:600">steady</span></small></div>
+    <div><span class="say">2 days late. Done about Oct 20.</span><div class="lab"><span>Today · Oct 16</span><b>Goal · Oct 18</b></div><div class="trk"><i class="ok" style="width:50%"></i><i class="ms" style="left:50%;right:0"></i><i class="dt" style="left:50%"></i><i class="fl"></i></div><div class="lab"><span style="margin-left:34%;font-weight:600;color:var(--ink)">You will be here on Oct 18</span></div></div>
+    <div class="pc"><b>50%</b><small>of the time is missing</small></div><span class="btn">Ask amax</span></div>
+  <div class="row" style="--t:var(--mint)"><div><b class="n">HR Insights</b><small>Live Oct 23 · <span style="color:var(--mint);font-weight:600">↑ better</span></small></div>
+    <div><span class="say">1 day late. Done about Oct 24.</span><div class="lab"><span>Today · Oct 16</span><b>Goal · Oct 23</b></div><div class="trk"><i class="ok" style="width:88%"></i><i class="ms" style="left:88%;right:0"></i><i class="dt" style="left:88%"></i><i class="fl"></i></div><div class="lab"><span style="margin-left:60%;font-weight:600;color:var(--ink)">You will be here on Oct 23</span></div></div>
+    <div class="pc"><b>13%</b><small>of the time is missing</small></div><span class="btn">Ask amax</span></div>
+
+  <p class="k">Commercial · how much is invoiced (shares only, no amounts)</p>
+  <div class="row" style="--t:var(--violet)"><div><b class="n">Fleet Tracker</b><small>Time and materials</small></div>
+    <div><span class="say">72% invoiced. 28% still to invoice.</span><div class="trk"><i class="ok" style="width:72%"></i><i class="fl"></i></div></div>
+    <div class="pc"><b>72%</b><small>invoiced</small></div><span class="btn">Ask amax</span></div>
+  <div class="row" style="--t:var(--violet)"><div><b class="n">Contoso Portal</b><small>Fixed price</small></div>
+    <div><span class="say">55% invoiced. 45% still to invoice.</span><div class="trk"><i class="ok" style="width:55%"></i><i class="fl"></i></div></div>
+    <div class="pc"><b>55%</b><small>invoiced</small></div><span class="btn">Ask amax</span></div>
+
+  <p class="k">People · who is away before the go-live date</p>
+  <div class="row" style="--t:var(--mint)"><div><b class="n">Fleet Tracker</b><small>Wide World Importers</small></div>
+    <div><span class="lab" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Away · until go-live Oct 23</span><div class="who"><span style="background:color-mix(in srgb,var(--t) 18%,transparent)"><i>AR</i><span style="padding:0"><b>Ayesha Rahman</b> 3 days · biggest effect</span></span><span><i>NS</i><span style="padding:0"><b>Nimal Silva</b> 2 days</span></span><span style="background:none;font-weight:700;color:var(--ink-3)">+1 more</span></div><div class="trk"><i class="ok" style="width:50%"></i><i class="ms" style="left:50%;right:0"></i></div></div>
+    <div class="pc"><b>50%</b><small>of the plan at risk</small></div><span class="btn">See more</span></div>
+</section>
+
 <section data-change="086-rail-logo-aligned" id="086-rail-logo-aligned" data-roles="all" data-title="Rail logo" data-nav="no" data-parent="001-amax-foundation">
   <div class="row head"><div><h1>The rail's logo, aligned</h1><p class="lede">The logo is 44 px and centred on the icons' line (the dashed line, 48 px across the 96 px rail). The icons' 22 px rule no longer shrinks or outlines it.</p></div></div>
   <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
@@ -1365,6 +1506,360 @@ set AUDIT_HASH_KEY (the deployment's audit key)        # exit 1, nothing written
 <section data-change="082-dev-fresh-cache" id="082-dev-fresh-cache" data-roles="all" data-title="Dev starts fresh" data-nav="no" data-parent="001-amax-foundation">
   <h1>Dev starts fresh</h1>
   <p class="lede">No screen changes. <code>pnpm --filter @amax/web dev</code> no longer keeps Turbopack's compile cache between starts, so a leftover <code>apps/web/.next</code> from another branch can't put the browser into a refresh loop. Nobody deletes <code>.next</code> by hand any more.</p>
+</section>
+<section data-change="116-allocations-usability" id="116-allocations-usability" data-roles="admin leadership pm hr" data-title="Allocations: chat drives the screen" data-nav="no" data-parent="001-amax-foundation-allocations">
+  <div class="row head">
+    <div><h1>Allocations and forecast</h1><p class="lede">Showing people starting with Amal in Everyone. Ask amax to change what is shown.</p></div>
+    <div class="actions"><button class="btn">Allocate</button></div>
+  </div>
+  <div class="card" style="margin-bottom:28px">
+    <div class="card-head"><h2>You asked amax</h2></div>
+    <p style="margin:0 0 8px"><b>You:</b> show me Amal</p>
+    <p class="muted" style="margin:0">amax: Amal Perera is in Everyone, not My projects. He is at 100% in October and 60% in November. The screen below shows him.</p>
+  </div>
+  <div class="card" style="margin-bottom:28px">
+    <div class="card-head"><h2>Several changes in chat</h2></div>
+    <p style="margin:0 0 8px"><b>amax:</b> Kasun goes to 50% on Contoso Portal in November, and Nimal takes 40% on HR Insights. That puts Nimal at 140%.</p>
+    <p style="margin:0 0 6px"><b>2 changes ready</b></p>
+    <ul style="margin:0 0 10px;padding-left:18px"><li>Kasun Dias on CON, Nov 2026: 50% <button class="btn sm">Go to card</button></li><li>Nimal Silva on HRI, Nov 2026: 40% <button class="btn sm">Go to card</button></li></ul>
+    <div class="acts"><button class="btn sm primary">Add all</button> <button class="btn sm">Cancel all</button></div>
+    <p class="muted note" style="margin:10px 0 0">On a card, Change something opens a percent box with Update and Back; the card still needs Add it.</p>
+  </div>
+  <div class="card flush" style="margin-bottom:28px">
+    <div class="card-head"><h2>Bench by skill, January</h2><span class="muted" style="font-size:13px">6 people</span></div>
+    <table class="tbl">
+      <caption class="sr">People on the bench in January</caption>
+      <thead><tr><th>Person</th><th>Skill</th></tr></thead>
+      <tbody>
+        <tr><td>Kasun Dias</td><td>.NET</td></tr>
+        <tr><td>Dinesh Wickrama</td><td>.NET</td></tr>
+        <tr><td>Mohamed Rifkhan</td><td>.NET</td></tr>
+        <tr><td>Tharushi Wijesinghe</td><td>React</td></tr>
+        <tr><td>Ishara Perera</td><td>QA</td></tr>
+      </tbody>
+    </table>
+    <p class="muted note" style="padding:0 20px 16px">1 more, ask amax for the full list.</p>
+  </div>
+  <div class="card flush">
+    <div class="card-head"><h2>People by month</h2>
+      <div class="actions"><span class="chip">Delivery team</span><a class="btn" href="#116-allocations-usability">My projects</a><button class="btn">Copy to next month</button></div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Person</th><th>Project</th><th>Oct, now</th><th>Nov</th><th>Dec</th></tr></thead>
+      <tbody>
+        <tr><td>Amal Perera</td><td>Fleet Tracker</td><td>100%</td><td>60%</td><td>Not planned</td></tr>
+        <tr class="total"><td>Amal, total</td><td></td><td><b>100%</b></td><td><b>60%</b></td><td>0% free</td></tr>
+      </tbody>
+    </table>
+    <p class="muted note" style="padding:0 20px 16px">No search box, no filter buttons, no dropdowns. Say it to amax.</p>
+  </div>
+</section>
+
+<!-- ================= People (HR records) =================
+<section data-change="117-allocations-take-action-record" id="117-allocations-take-action-record" data-roles="pm" data-title="Allocations: chat shows the record" data-nav="no" data-parent="001-amax-foundation-allocations">
+  <h1>Take action shows the record</h1>
+  <p class="lede">Nothing on the Allocations page moves. Only the chat wording changes. Fictional data.</p>
+  <div class="cols even">
+    <div class="card">
+      <div class="card-head"><h2>Take action, on your project</h2></div>
+      <div class="bubble" style="max-width:92%;padding:12px 14px;border-radius:16px;background:var(--sunken,#F4F2FB)"><p style="margin:0"><b>Ayesha Rahman</b> is at 120% in February 2027. Contoso Portal 60%, HR Insights 60%, above 100% capacity. What would you like to do?</p></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Fix someone in Everyone</h2></div>
+      <div class="bubble me" style="align-self:flex-end;max-width:80%;padding:10px 14px;border-radius:16px;background:var(--violet-soft,#ECE8FF);margin-bottom:10px">Fix Dinesh in January</div>
+      <div class="bubble" style="max-width:92%;padding:12px 14px;border-radius:16px;background:var(--sunken,#F4F2FB)"><p style="margin:0 0 8px">You can't change <b>Dinesh Wickrama</b>: Payments API is managed by Rukshan.</p><p style="margin:0">Here is the record. January: Payments API 100%, Internal tools 20%, total 120%.</p></div>
+    </div>
+  </div>
+</section>
+<section data-change="118-allocations-bot-facts" id="118-allocations-bot-facts" data-roles="pm" data-title="Allocations: right date, group and numbers" data-nav="no" data-parent="001-amax-foundation-allocations">
+  <h1>The bot gets the facts right</h1>
+  <p class="lede">Nothing on the Allocations page moves. Only chat answers change. Fictional data, today is 6 November 2026.</p>
+  <div class="cols even">
+    <div class="card"><div class="card-head"><h2>Precisely, same group</h2></div>
+      <div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;align-self:flex-end;background:var(--violet-soft,#ECE8FF)">What is the average allocation this month</div><div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;background:var(--sunken,#F4F2FB)"><b>Your three people average 93%</b> in November 2026.<br>Ayesha Rahman 100%, Kasun Dias 80%, Nimal Silva 100%.</div>
+      <div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;align-self:flex-end;background:var(--violet-soft,#ECE8FF)">No, precisely</div><div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;background:var(--sunken,#F4F2FB)"><b>Your three people average 93.33%</b> in November 2026.</div>
+    </div>
+    <div class="card"><div class="card-head"><h2>Who has room</h2></div>
+      <div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;align-self:flex-end;background:var(--violet-soft,#ECE8FF)">Who has the most capacity</div><div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;background:var(--sunken,#F4F2FB)"><b>Kasun Dias has the most room: 20% free</b> in November 2026.<br>Ayesha Rahman and Nimal Silva are fully allocated.</div>
+      <div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;align-self:flex-end;background:var(--violet-soft,#ECE8FF)">Which project has the most demand</div><div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;background:var(--sunken,#F4F2FB)"><b>Fleet Tracker: 1.1 people</b> in November 2026.<br>HR Insights 0.9, Contoso Portal 0.8.</div>
+    </div>
+  </div>
+</section>
+<section data-change="119-allocations-bot-capacity-answers" id="119-allocations-bot-capacity-answers" data-roles="pm" data-title="Allocations: capacity answers in colour" data-nav="no" data-parent="001-amax-foundation-allocations">
+  <h1>Capacity answers, in colour</h1>
+  <p class="lede">Nothing on the page moves. The bot reads capacity, planned and spare from worked-out numbers. Red is a problem, green is room, amber is nothing planned, violet is FTE. Fictional data, today is 7 November 2026.</p>
+  <div class="cols even">
+    <div class="card"><div class="card-head"><h2>How loaded are we</h2></div>
+      <div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;align-self:flex-end;background:var(--violet-soft,#ECE8FF)">what is the capacity and demand this month</div><div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;background:var(--sunken,#F4F2FB)"><b>November 2026, your 3 people:</b> <b style="color:#5B44D6">2.8 FTE</b> planned of <b style="color:#5B44D6">3.0 FTE</b> capacity, <b style="color:#0F6E4A">0.2 FTE spare</b>.<br><b style="color:#0F6E4A">Kasun Dias: 20% free</b>.</div>
+      <div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;align-self:flex-end;background:var(--violet-soft,#ECE8FF)">if Kasun is at 80% is his capacity 0.8</div><div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;background:var(--sunken,#F4F2FB)">No. His capacity stays <b style="color:#5B44D6">1.0 FTE</b> from HR. Planned <b style="color:#5B44D6">0.8</b>, so <b style="color:#0F6E4A">0.2 FTE spare</b>.</div>
+    </div>
+    <div class="card"><div class="card-head"><h2>Problems and gaps</h2></div>
+      <div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;align-self:flex-end;background:var(--violet-soft,#ECE8FF)">who is over in february</div><div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;background:var(--sunken,#F4F2FB)"><b>Ayesha Rahman</b> is <b style="color:#A8321F">over</b> at <b style="color:#A8321F">120%</b>. <b>Kasun Dias</b> is <b style="color:#A8321F">over</b> at <b style="color:#A8321F">110%</b>. <b>Nimal Silva</b> is <b style="color:#8A5200">not planned</b>.</div>
+      <div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;align-self:flex-end;background:var(--violet-soft,#ECE8FF)">the gap is 4.4 FTE, is that 440%</div><div style="max-width:92%;padding:10px 14px;border-radius:16px;margin:0 0 8px;background:var(--sunken,#F4F2FB)">No. A gap across people is <b style="color:#0F6E4A">4.4 FTE spare</b>, not a percent.</div>
+    </div>
+  </div>
+</section>
+<section data-change="120-allocations-demo-look" id="120-allocations-demo-look" data-roles="admin leadership pm" data-title="Allocations: the demo's look" data-nav="no" data-parent="001-amax-foundation-allocations">
+  <h1>Allocations and forecast</h1>
+  <p class="lede">Changes to <a href="#116-allocations-usability">Allocations</a>: the page follows the product owner's demo. Fictional data.</p>
+  <div style="display:grid;grid-template-columns:1fr 280px;gap:16px">
+    <div>
+      <div class="card pinnable"><h2>Capacity and demand, six months</h2><span class="muted">hover a month for FTE, spare or short, and who is over 100%</span>
+        <svg viewBox="0 0 600 110" width="100%" height="110" role="img" aria-label="Capacity and demand lines"><polyline points="10,40 110,40 210,38 310,38 410,36 510,36" fill="none" stroke="#2FCB8C" stroke-width="3"/><polyline points="10,52 110,48 210,30 310,24 410,18 510,16" fill="none" stroke="#7B61FF" stroke-width="3"/></svg></div>
+      <div class="card pinnable" style="margin-top:16px"><h2>People by month</h2><span class="muted">Your people · Everyone</span>
+        <div style="position:relative;height:34px;margin-top:10px;background:#F5F3FC;border-radius:12px"><div style="position:absolute;left:2%;width:30%;top:6px;height:22px;border-radius:11px;background:#7B61FF;color:#fff;font-size:12px;font-weight:600;padding:0 8px;line-height:22px">Fleet Tracker 100%</div><div style="position:absolute;left:36%;width:28%;top:6px;height:22px;border-radius:11px;background:#2FB5A0;color:#fff;font-size:12px;font-weight:600;padding:0 8px;line-height:22px">HR Insights 60%</div><div style="position:absolute;left:68%;width:30%;top:4px;height:26px;border-radius:12px;background:repeating-linear-gradient(135deg,#FDEFC7 0 7px,#FFF7E3 7px 14px);font-size:12px;padding:5px 8px">Bench</div></div>
+        <p class="muted" style="margin:8px 0 0">A month over 100% gets a red frame and a Fix chip that opens chat.</p></div>
+    </div>
+    <div>
+      <div class="card pinnable"><h2>Conflicts</h2><p><b>Ayesha Rahman</b> 120% in December</p><button class="btn" type="button">Take action</button></div>
+      <div class="card pinnable" style="margin-top:16px"><h2>Bench by month</h2><p><b>3</b> free in March</p></div>
+      <div class="card pinnable" style="margin-top:16px"><h2>Rolling off</h2><p>Amal has no work planned from February</p></div>
+    </div>
+  </div>
+</section>
+<section data-change="121-allocations-switch-speed" id="121-allocations-switch-speed" data-roles="admin leadership pm" data-title="Allocations: a fast switch, whole chip and box" data-nav="no" data-parent="001-amax-foundation-allocations">
+  <h1>Allocations and forecast</h1>
+  <p class="lede">Changes to <a href="#120-allocations-demo-look">Allocations</a>: switching groups no longer lags, and nothing is cut off. Fictional data.</p>
+  <div class="card pinnable"><h2>Who is on what, month by month</h2>
+    <div style="position:relative;height:70px;margin:14px 0 26px;background:#F5F3FC;border-radius:12px">
+      <div style="position:absolute;left:34%;width:16%;top:-6px;bottom:-10px;border:2px solid #C2412D;border-radius:12px;background:rgba(253,231,228,.4)"><b style="position:absolute;top:-11px;right:6px;background:#C2412D;color:#fff;border-radius:6px;padding:1px 7px;font-size:10.5px">120%</b><span style="position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);background:#fff;color:#C2412D;border-radius:999px;padding:3px 9px;box-shadow:0 2px 6px rgba(0,0,0,.2);font-size:12px">Fix</span></div>
+    </div>
+    <p class="muted">The Fix chip shows whole under the frame, and can be clicked anywhere on it.</p></div>
+  <div class="card pinnable" style="margin-top:16px"><h2>Capacity runway</h2>
+    <div style="margin:10px 0 0 40%;width:220px;padding:12px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(123,97,255,.14),0 14px 24px -14px rgba(60,40,160,.45)"><b>April</b> forecast<br>Capacity 144 FTE · Demand 0 FTE<br><span class="muted">the whole box shows, also for the last month</span></div></div>
+</section>
+<section data-change="123-allocations-rows-on-demand" id="123-allocations-rows-on-demand" data-roles="admin leadership pm" data-title="Allocations: rows as you scroll" data-nav="no" data-parent="001-amax-foundation-allocations">
+  <h1>Allocations and forecast</h1>
+  <p class="lede">Changes to <a href="#120-allocations-demo-look">Allocations</a>: with Everyone chosen the board builds the first people and the rest as you scroll. Fictional data.</p>
+  <div class="card pinnable"><h2>Who is on what, month by month</h2>
+    <p class="muted">Amal Dissanayake, Amal Gunawardena, Amal Liyanage … (20 people built)</p>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:10px"><button class="btn" type="button">Show 24 more</button><span class="muted">124 more people load as you scroll</span></div></div>
+</section>
+<section data-change="125-reports-delivery-pulse" id="125-reports-delivery-pulse" data-roles="admin leadership pm" data-title="Reports: delivery pulse" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>Utilisation in October</h1>
+  <p class="lede">Billable hours from submitted and approved time ÷ available hours, October to date (Oct 1–16, 12 working days, 96 h per full-time person). Team: 222 ÷ 264 = 84%, against an 80% target.</p>
+  <div class="card pinnable" style="margin-bottom:20px">
+    <h2>This month in a line</h2>
+    <p style="font-size:17px;line-height:1.55;margin:8px 0 0">October is on track: utilisation is <b>84%</b> against an 80% target. December is the one to watch, with demand <b style="color:#B33A28">1 FTE over</b> capacity and <b>Ayesha Rahman</b> and <b>Kasun Dias</b> both at <b style="color:#B33A28">120%</b>. <b>Fleet Tracker</b> has logged <b style="color:#B33A28">30% behind</b> its plan.</p>
+  </div>
+  <div class="card pinnable" style="margin-bottom:20px">
+    <div class="card-head"><h2>Utilisation, last 12 months</h2><span class="muted" style="font-size:13px">Target 80%</span><button class="btn sm">Change target</button></div>
+    <div class="big">84% <span class="muted" style="font-size:15px;font-weight:500">222 h of 264 h</span></div>
+    <svg class="chart viz" data-kind="line" data-labels="Nov,Dec,Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct" data-series="Target|#F2A93B|dash|80,80,80,80,80,80,80,80,80,80,80,80;Billable|#7B61FF|area|72,68,74,77,79,81,78,83,82,80,84,84" data-max="100" data-step="25" viewBox="0 0 1000 220" role="img" aria-label="Utilisation per month against an 80% target"></svg>
+    <div class="legend"><span><i style="background:var(--violet)"></i>Billable utilisation</span><span><i style="background:repeating-linear-gradient(90deg,#F2A93B 0 5px,transparent 5px 9px)"></i>Target</span></div>
+  </div>
+  <div class="cols even" style="margin-bottom:28px">
+    <div class="card pinnable">
+      <div class="card-head"><h2>Capacity vs demand</h2><span class="chip bad">Dec over by 1 FTE</span></div>
+      <svg class="chart viz" data-kind="line" data-labels="Oct,Nov,Dec,Jan,Feb" data-series="Capacity|#2FCB8C|dash|140,141,142,142,143;Demand|#7B61FF|area|138,140,143,136,138" data-min="130" data-max="150" data-step="5" viewBox="0 0 560 210" role="img" aria-label="Capacity and demand in FTE, October to February; December demand is 143 against capacity 142"></svg>
+      <div class="legend"><span><i style="background:var(--violet)"></i>Demand</span><span><i style="background:#2FCB8C"></i>Capacity</span></div>
+    </div>
+    <div class="card pinnable">
+      <div class="card-head"><h2>Over-allocated and bench</h2></div>
+      <div class="row line pinnable"><span><b>December</b></span><span><span class="chip bad">2 over</span> Ayesha Rahman 120%, Kasun Dias 120%</span></div>
+      <div class="row line pinnable"><span><b>January</b></span><span><span class="chip">5 on the bench</span> .NET 2, Data 1, QA 1, React 1</span></div>
+      <div class="row line pinnable"><span><b>February</b></span><span class="muted">Nobody over. 3 on the bench.</span></div>
+    </div>
+    <div class="card pinnable">
+      <div class="card-head"><h2>Hours vs plan, by project</h2><span class="muted" style="font-size:13px">October to date</span></div>
+      <table class="tbl"><thead><tr><th>Project</th><th class="num">Planned</th><th class="num">Logged</th><th>Drift</th></tr></thead>
+        <tbody>
+        <tr class="pinnable"><td>Contoso Portal</td><td class="num">142 h</td><td class="num">150 h</td><td><span class="chip">+6%</span></td></tr>
+        <tr class="pinnable"><td>Fleet Tracker</td><td class="num">120 h</td><td class="num">84 h</td><td><span class="chip bad">−30% behind plan</span></td></tr>
+        <tr class="pinnable"><td>HR Insights</td><td class="num">60 h</td><td class="num">63 h</td><td><span class="chip">+5%</span></td></tr>
+        </tbody></table>
+    </div>
+    <div class="card pinnable">
+      <div class="card-head"><h2>Away soon</h2><span class="muted" style="font-size:13px">next 14 days</span></div>
+      <div class="row line pinnable"><span class="who"><span class="av sm a2">KD</span>Kasun Dias</span><span>Mon 19 – Tue 20 Oct · casual</span></div>
+      <div class="row line pinnable"><span class="who"><span class="av sm a3">NS</span>Nimal Silva</span><span>Mon 26 Oct · annual, half day</span></div>
+    </div>
+  </div>
+  <div class="card flush pinnable">
+    <div class="card-head"><div class="seg" role="group" aria-label="Report"><button aria-pressed="true">Utilisation</button><button aria-pressed="false">Availability</button><button aria-pressed="false">Estimate vs actual</button></div><button class="btn"><svg viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg>Export</button></div>
+    <div class="scroll-x"><table class="tbl">
+      <thead><tr><th>Person</th><th class="num">Available</th><th class="num">Logged</th><th class="num">Billable</th><th style="min-width:280px">Utilisation</th></tr></thead>
+      <tbody>
+      <tr class="pinnable"><td><div class="who"><span class="av sm a3">NS</span>Nimal Silva</div></td><td class="num">96 h</td><td class="num">98.5 h</td><td class="num">88.0 h</td><td><div class="row"><div class="meter" style="flex:1"><i style="width:92%;background:var(--mint)"></i></div><b>92%</b></div></td></tr>
+      <tr class="pinnable"><td><div class="who"><span class="av sm a2">KD</span>Kasun Dias</div></td><td class="num">80 h<small>2 days medical</small></td><td class="num">78.0 h</td><td class="num">70.0 h</td><td><div class="row"><div class="meter" style="flex:1"><i style="width:88%;background:var(--mint)"></i></div><b>88%</b></div></td></tr>
+      <tr class="pinnable"><td><div class="who"><span class="av sm a4">AR</span>Ayesha Rahman</div></td><td class="num">88 h<small>1 day casual</small></td><td class="num">84.0 h</td><td class="num">64.0 h</td><td><div class="row"><div class="meter" style="flex:1"><i style="width:73%;background:var(--amber)"></i></div><b>73%</b></div></td></tr>
+      <tr class="total pinnable"><td>Team</td><td class="num">264 h</td><td class="num">260.5 h</td><td class="num">222.0 h</td><td><div class="row"><div class="meter" style="flex:1"><i style="width:84%;background:var(--violet)"></i></div><b>84%</b></div></td></tr>
+      </tbody></table></div>
+  </div>
+
+  <h2 style="margin:34px 0 4px">States the cards can be in</h2>
+  <p class="muted" style="margin:0 0 14px">Every card, and every row above, has a + (shown on hover) to ask amax about it.</p>
+  <div class="cols even">
+    <div class="card pinnable">
+      <h2>When nothing is wrong</h2>
+      <p style="font-size:17px;line-height:1.55;margin:8px 0 12px">October is on track: utilisation is <b>84%</b> against an 80% target. Nobody is over-allocated, every month has the people it needs, and every project is close to plan.</p>
+      <div class="row line"><span><b>Capacity vs demand</b></span><span><span class="chip">All five months covered</span></span></div>
+      <div class="row line"><span><b>Over-allocated</b></span><span class="muted">Nobody over in the next three months.</span></div>
+      <div class="row line"><span><b>Away soon</b></span><span class="muted">Nobody is away in the next 14 days.</span></div>
+    </div>
+    <div class="card pinnable">
+      <h2>A project over its plan</h2>
+      <table class="tbl"><thead><tr><th>Project</th><th class="num">Planned</th><th class="num">Logged</th><th>Drift</th></tr></thead>
+        <tbody>
+        <tr><td>Contoso Portal</td><td class="num">142 h</td><td class="num">190 h</td><td><span class="chip bad">+34% over plan</span></td></tr>
+        <tr><td>Fleet Tracker</td><td class="num">120 h</td><td class="num">84 h</td><td><span class="chip bad">−30% behind plan</span></td></tr>
+        <tr><td>HR Insights</td><td class="num">60 h</td><td class="num">63 h</td><td><span class="chip">+5%</span></td></tr>
+        </tbody></table>
+      <p class="muted" style="margin:12px 0 0;font-size:13px">Red when logged hours are more than 20% above or below plan.</p>
+    </div>
+    <div class="card pinnable">
+      <h2>A module is not installed</h2>
+      <div class="row line"><span><b>Capacity vs demand</b></span><span class="muted">Allocations is not installed.</span></div>
+      <div class="row line"><span><b>Hours vs plan</b></span><span class="muted">Allocations is not installed.</span></div>
+      <div class="row line"><span><b>Away soon</b></span><span class="muted">Leave is not installed.</span></div>
+      <p class="muted" style="margin:12px 0 0;font-size:13px">The card says so and the page still works.</p>
+    </div>
+  </div>
+</section>
+<section data-change="126-reports-export" id="126-reports-export" data-roles="admin leadership pm" data-title="Reports: export from chat" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>A report from chat</h1>
+  <p class="lede">Changes to <a href="#125-reports-delivery-pulse">Reports</a>: nothing on the page moves. Ask amax for a report and download it as PDF or Word. Fictional data.</p>
+  <div class="cols even">
+    <div class="card">
+      <div class="card-head"><h2>Chat</h2><span class="muted" style="font-size:13px">on the Reports page</span></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="bubble me" style="align-self:flex-end;max-width:80%;padding:10px 14px;border-radius:16px;background:var(--violet-soft,#ECE8FF)">Give me a PDF report for October</div>
+        <div class="bubble" style="max-width:90%;padding:12px 14px;border-radius:16px;background:var(--sunken,#F4F2FB)">
+          <span class="chip agent" style="margin-bottom:8px">export_report</span>
+          <p style="margin:8px 0 12px">Here's October to date for your three people: utilisation 84% against 80%, two people over-allocated, three projects behind plan.</p>
+          <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line,#E6E3F2)">
+            <div style="width:40px;height:48px;border-radius:8px;background:#FDE7E4;color:#A8321F;display:grid;place-items:center;font-weight:700;font-size:12px">PDF</div>
+            <div style="flex:1;min-width:0"><b>Utilisation report, October 2026</b><div class="muted" style="font-size:13px">Oct 1–16 · PDF · 3 pages · made for Demo Project Manager</div></div>
+            <button class="btn primary sm"><svg viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg>Download</button>
+          </div>
+        </div>
+        <div class="bubble me" style="align-self:flex-end;max-width:80%;padding:10px 14px;border-radius:16px;background:var(--violet-soft,#ECE8FF)">Same for Fleet Tracker, as Word</div>
+        <div class="bubble" style="max-width:90%;padding:12px 14px;border-radius:16px;background:var(--sunken,#F4F2FB)">
+          <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line,#E6E3F2)">
+            <div style="width:40px;height:48px;border-radius:8px;background:#E3EEFF;color:#1F5BC4;display:grid;place-items:center;font-weight:700;font-size:12px">DOC</div>
+            <div style="flex:1;min-width:0"><b>Fleet Tracker report, October 2026</b><div class="muted" style="font-size:13px">Oct 1–16 · Word · 2 pages · 3 people</div></div>
+            <button class="btn primary sm"><svg viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg>Download</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">How is delivery this month?</span><span class="chip">Download this month as a PDF report</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Page 1 of the PDF</h2><span class="muted" style="font-size:13px">A4</span></div>
+      <div style="background:#fff;color:#1F1B3A;border:1px solid #E6E3F2;border-radius:6px;padding:28px 30px;box-shadow:0 10px 30px -18px rgba(40,30,110,.35);font-size:12px;line-height:1.5">
+        <div style="font-size:20px;font-weight:700">Utilisation report, October 2026</div>
+        <div style="color:#5D5A73;margin-bottom:12px">Oct 1–16 · made for Demo Project Manager on 16 Oct 2026 · amax</div>
+        <p style="margin:0 0 12px">October is on track: utilisation is <b>84%</b> against an 80% target. Ayesha Rahman and Nimal Silva are over-allocated in October; Fleet Tracker has logged 42% behind its plan.</p>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px">
+          <div style="border:1px solid #E6E3F2;border-radius:6px;padding:6px"><div style="color:#5D5A73;font-size:10px">Utilisation</div><b style="font-size:16px">84%</b></div>
+          <div style="border:1px solid #E6E3F2;border-radius:6px;padding:6px"><div style="color:#5D5A73;font-size:10px">Capacity</div><b style="font-size:16px">Covered</b></div>
+          <div style="border:1px solid #E6E3F2;border-radius:6px;padding:6px"><div style="color:#5D5A73;font-size:10px">Over-allocated</div><b style="font-size:16px;color:#A8321F">2</b></div>
+          <div style="border:1px solid #E6E3F2;border-radius:6px;padding:6px"><div style="color:#5D5A73;font-size:10px">Off plan</div><b style="font-size:16px;color:#A8321F">3</b></div>
+          <div style="border:1px solid #E6E3F2;border-radius:6px;padding:6px"><div style="color:#5D5A73;font-size:10px">Away soon</div><b style="font-size:16px">2</b></div>
+        </div>
+        <svg class="chart viz" data-kind="line" data-labels="Nov,Dec,Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct" data-series="Target|#F2A93B|dash|80,80,80,80,80,80,80,80,80,80,80,80;Billable|#7B61FF|area|72,68,74,77,79,81,78,83,82,80,84,84" data-max="100" data-step="25" viewBox="0 0 560 170" role="img" aria-label="Utilisation per month against an 80% target"></svg>
+        <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:11px">
+          <thead><tr style="background:#F1EEFF"><th style="text-align:left;padding:4px">Person</th><th style="text-align:right;padding:4px">Available</th><th style="text-align:right;padding:4px">Logged</th><th style="text-align:right;padding:4px">Billable</th><th style="text-align:right;padding:4px">Utilisation</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:4px">Nimal Silva</td><td style="text-align:right;padding:4px">96 h</td><td style="text-align:right;padding:4px">98.5 h</td><td style="text-align:right;padding:4px">88.0 h</td><td style="text-align:right;padding:4px">92%</td></tr>
+            <tr><td style="padding:4px">Kasun Dias</td><td style="text-align:right;padding:4px">80 h</td><td style="text-align:right;padding:4px">78.0 h</td><td style="text-align:right;padding:4px">70.0 h</td><td style="text-align:right;padding:4px">88%</td></tr>
+            <tr><td style="padding:4px">Ayesha Rahman</td><td style="text-align:right;padding:4px">88 h</td><td style="text-align:right;padding:4px">84.0 h</td><td style="text-align:right;padding:4px">64.0 h</td><td style="text-align:right;padding:4px">73%</td></tr>
+            <tr style="font-weight:700;background:#F1EEFF"><td style="padding:4px">Team</td><td style="text-align:right;padding:4px">264 h</td><td style="text-align:right;padding:4px">260.5 h</td><td style="text-align:right;padding:4px">222.0 h</td><td style="text-align:right;padding:4px">84%</td></tr>
+          </tbody>
+        </table>
+        <div style="color:#5D5A73;font-size:10px;margin-top:14px;border-top:1px solid #E6E3F2;padding-top:6px">From submitted and approved time. People you may not see are left out. Page 1 of 3.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section data-change="127-reports-group-switch" id="127-reports-group-switch" data-roles="admin leadership pm" data-title="Reports: Your people and Everyone" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>Utilisation in October</h1>
+  <p class="lede">Changes to <a href="#125-reports-delivery-pulse">Reports</a>: a Your people / Everyone switch beside the title. The table, the cards and the graph follow it. Fictional data.</p>
+  <div class="card">
+    <div class="card-head"><h2>Utilisation, last 12 months</h2><span class="muted">Your people 78% · Everyone 74% · Target 80%</span></div>
+    <div style="display:flex;gap:10px;align-items:center;margin:6px 0 10px"><span class="chip">Your people</span><span class="chip agent">Everyone</span><span class="muted" style="font-size:13px">the chosen group is the solid violet line, the other group the green line</span></div>
+    <svg viewBox="0 0 600 120" width="100%" height="120" role="img" aria-label="Two utilisation lines"><polyline points="10,70 60,64 110,58 160,62 210,50 260,48 310,54 360,46 410,42 460,44 510,36 560,34" fill="none" stroke="#7B61FF" stroke-width="3"/><polyline points="10,84 60,80 110,74 160,76 210,66 260,64 310,66 360,60 410,58 460,60 510,52 560,50" fill="none" stroke="#2FCB8C" stroke-width="2.5"/><line x1="10" x2="590" y1="40" y2="40" stroke="#F2A93B" stroke-dasharray="5 5"/></svg>
+  </div>
+</section>
+<section data-change="128-reports-demo-look" id="128-reports-demo-look" data-roles="admin leadership pm" data-title="Reports: the demo's look" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>Utilisation in October</h1>
+  <p class="lede">Changes to <a href="#125-reports-delivery-pulse">Reports</a>: the page follows the product owner's demo, and the Your people / Everyone switch changes every card at once. Fictional data.</p>
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:16px">
+    <div class="card pinnable"><h2>Billable against available</h2><span class="muted">against the 80% target</span>
+      <div style="width:130px;height:130px;margin:10px auto;border-radius:50%;border:14px solid #8F7BFF;display:grid;place-items:center;font-size:30px;font-weight:800">84%</div>
+      <div style="display:flex;gap:8px"><div style="flex:1;text-align:center;padding:8px;border-radius:14px;background:#F5F3FC"><b>222 h</b><br><span class="muted" style="font-size:12px">billable</span></div><div style="flex:1;text-align:center;padding:8px;border-radius:14px;background:#F5F3FC"><b>264 h</b><br><span class="muted" style="font-size:12px">available</span></div><div style="flex:1;text-align:center;padding:8px;border-radius:14px;background:#F5F3FC"><b>261 h</b><br><span class="muted" style="font-size:12px">logged</span></div></div></div>
+    <div class="card pinnable"><h2>Utilisation, last 12 months</h2><span class="muted">Your people 84% · Everyone 81% · target 80%</span>
+      <svg viewBox="0 0 600 120" width="100%" height="120" role="img" aria-label="Two utilisation lines"><polyline points="10,80 60,86 110,70 160,64 210,56 260,60 310,50 360,52 410,56 460,46 510,40 560,40" fill="none" stroke="#7B61FF" stroke-width="4"/><polyline points="10,86 60,90 110,78 160,72 210,66 260,68 310,60 360,62 410,64 460,56 510,50 560,50" fill="none" stroke="#3FB8E0" stroke-width="2.5"/><line x1="10" x2="590" y1="58" y2="58" stroke="#F2A93B" stroke-dasharray="6 6"/></svg></div>
+  </div>
+  <div class="card pinnable" style="margin-top:16px"><h2>Needs attention</h2><p><b>Fleet Tracker</b> −22% behind plan <button class="btn" type="button">Take action</button></p></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+    <div class="card pinnable"><h2>How the percentage is made</h2><p class="muted">Contracted 288 h, leave −24 h, available 264 h, logged 261 h, billable 222 h</p></div>
+    <div class="card pinnable"><h2>Hours against the plan</h2><p class="muted">Contoso Portal +6%, Fleet Tracker −22%, HR Insights −13%</p></div>
+  </div>
+  <div class="card pinnable" style="margin-top:16px"><h2>People</h2><p class="muted">Nimal Silva 92%, Kasun Dias 88%, Ayesha Rahman 73%, ranked by utilisation; the top 15 show, everyone is in the table below</p></div>
+  <div class="card pinnable" style="margin-top:16px"><h2>Coming up</h2><p class="muted">Oct 19 – 20 Ayesha away · Jan Ayesha planned at 110% · Mar 3 on the bench</p></div>
+  <div class="card" style="margin-top:16px"><h2>Utilisation · Availability</h2><p class="muted">The tables, Export and Change target stay as they were.</p></div>
+</section>
+<section data-change="129-reports-export-month" id="129-reports-export-month" data-roles="admin leadership pm" data-title="Reports: export month explained" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>Utilisation in October</h1>
+  <p class="lede">Changes to <a href="#126-reports-export">Reports export</a>: a month Reports hasn't reached is explained in chat. Fictional data.</p>
+  <div class="card pinnable"><h2>Chat</h2>
+    <p><b>You:</b> Create the utilisation report for November</p>
+    <p><b>amax:</b> November 2026 hasn't started yet. Reports' latest month is October 2026. Want that one?</p>
+    <p><b>You:</b> Yes</p>
+    <p><b>amax:</b> Utilisation report, October 2026 · Oct 1–16 · PDF · 2 pages</p></div>
+</section>
+<section data-change="130-reports-person-plan" id="130-reports-person-plan" data-roles="admin leadership pm" data-title="Reports: a person's project percentages" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>Utilisation report: Ayesha Rahman, October 2026</h1>
+  <p class="lede">Changes to <a href="#126-reports-export">Reports export</a>: a person's report can list their planned percent on each project. Fictional data.</p>
+  <div class="card pinnable"><h2>5. Planned allocation by project</h2>
+    <table class="tbl"><thead><tr><th>Person</th><th>Project</th><th class="num">Planned</th></tr></thead><tbody>
+      <tr><td>Ayesha Rahman</td><td>Fleet Tracker</td><td class="num">50%</td></tr>
+      <tr><td></td><td>Contoso Portal</td><td class="num">30%</td></tr>
+      <tr><td></td><td>HR Insights</td><td class="num">30%</td></tr>
+      <tr><td></td><td><b>Total</b></td><td class="num"><b>110%</b></td></tr></tbody></table>
+    <p class="muted">Planned allocation is the percent of the person's time planned on each project, not hours worked.</p></div>
+</section>
+<section data-change="131-reports-extra-hours" id="131-reports-extra-hours" data-roles="admin leadership pm" data-title="Reports: extra hours said" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>Utilisation in October</h1>
+  <p class="lede">Changes to <a href="#125-reports-delivery-pulse">Reports</a>: a person who logged more than their available hours is told apart from their percentage. Fictional data.</p>
+  <div class="card pinnable"><h2>Findings</h2><p>Nimal Silva logged 98.5 h, 2.5 h more than the 96 h available.</p>
+    <table class="tbl"><thead><tr><th>Person</th><th class="num">Available</th><th class="num">Logged</th><th class="num">Billable</th><th class="num">Utilisation</th><th>Note</th></tr></thead><tbody>
+      <tr><td>Nimal Silva</td><td class="num">96 h</td><td class="num">98.5 h</td><td class="num">88 h</td><td class="num">92%</td><td>2.5 h more than available</td></tr></tbody></table></div>
+</section>
+<section data-change="132-reports-several-people" id="132-reports-several-people" data-roles="admin leadership pm" data-title="Reports: one report for several people" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>Utilisation report: Nimal Silva, Kasun Dias and Ayesha Rahman, October 2026</h1>
+  <p class="lede">Changes to <a href="#126-reports-export">Reports export</a>: one request for several named people gives one report. Fictional data.</p>
+  <div class="card pinnable"><h2>Utilisation by person</h2>
+    <table class="tbl"><thead><tr><th>Person</th><th class="num">Available</th><th class="num">Logged</th><th class="num">Billable</th><th class="num">Utilisation</th></tr></thead><tbody>
+      <tr><td>Nimal Silva</td><td class="num">96 h</td><td class="num">98.5 h</td><td class="num">88 h</td><td class="num">92%</td></tr>
+      <tr><td>Kasun Dias</td><td class="num">80 h</td><td class="num">78 h</td><td class="num">70 h</td><td class="num">88%</td></tr>
+      <tr><td>Ayesha Rahman</td><td class="num">88 h</td><td class="num">84 h</td><td class="num">64 h</td><td class="num">73%</td></tr>
+      <tr><td><b>Team</b></td><td class="num">264 h</td><td class="num">260.5 h</td><td class="num">222 h</td><td class="num">84%</td></tr></tbody></table>
+    <p class="muted">A name that can't be found refuses the whole report and says which name.</p></div>
+</section>
+<section data-change="133-reports-load-only-what-is-asked" id="133-reports-load-only-what-is-asked" data-roles="admin leadership pm" data-title="Reports: only what is asked is read" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>Utilisation report: Nimal Silva, October 2026</h1>
+  <p class="lede">Changes to <a href="#126-reports-export">Reports export</a>: a report about named people reads only them, and their trend is their own. Fictional data.</p>
+  <div class="card pinnable"><h2>Trend</h2><p>Over the last twelve months utilisation of Nimal Silva moved from 72% in Nov to 92% in Oct.</p>
+    <p class="muted">Not "team utilisation": the line is his. A report that does not ask for the trend does not read twelve months.</p></div>
+</section>
+<section data-change="134-reports-same-months-as-allocations" id="134-reports-same-months-as-allocations" data-roles="admin leadership pm" data-title="Reports: Coming up matches Allocations" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>Utilisation in October</h1>
+  <p class="lede">Changes to <a href="#125-reports-delivery-pulse">Reports</a>: Coming up lists the same months as the Allocations tab. Fictional data.</p>
+  <div class="card pinnable"><h2>Coming up</h2><p class="muted">the next two weeks and the next six months</p>
+    <p><b>NOVEMBER</b> · over-allocated: Ayesha Rahman is planned at 110%</p>
+    <p><b>FEBRUARY</b> · over-allocated: Kasun Dias is planned at 110%</p>
+    <p class="muted">The same two people the Allocations tab's Conflicts card lists.</p></div>
+</section>
+<section data-change="135-reports-no-unasked-reports" id="135-reports-no-unasked-reports" data-roles="admin leadership pm" data-title="Reports chat: no unasked files" data-nav="no" data-parent="001-amax-foundation-reports">
+  <h1>Utilisation in October</h1>
+  <p class="lede">Changes to <a href="#126-reports-export">Reports export</a>: a question is answered in chat; a file is made only when asked for. Fictional data.</p>
+  <div class="card pinnable"><h2>Chat</h2>
+    <p><b>You:</b> Tell me about Nimal</p>
+    <p><b>amax:</b> <b>Nimal Silva is at 92% in October</b>: 88 h billable of 96 h available; logged 98.5 h, 2.5 h more than available. Want a PDF of this?</p>
+    <p><b>You:</b> Yes, as a PDF</p>
+    <p><b>amax:</b> Utilisation report: Nimal Silva, October 2026 · PDF · 2 pages</p></div>
 </section>
 <!-- ================= 068 Overview deltas ================= -->
 <section data-change="073-time-workflow-enhancements" id="073-time-workflow-enhancements" data-roles="all" data-title="Time: weekend and reminders" data-nav="no" data-parent="001-amax-foundation-time">
@@ -3391,6 +3886,9 @@ set AUDIT_HASH_KEY (the deployment's audit key)        # exit 1, nothing written
     <label>New value <input type="password" value="••••••••••••" aria-label="New secret value"></label>
     <p class="muted" style="font-size:13px">Typed here only. It goes straight to the vault, never to the AI or the chat history.</p>
     <div class="actions"><button class="btn primary">Confirm</button> <button class="btn">Cancel</button></div>
+  </div>
+</section>
+
 <!-- ================= 049 Chat history ================= -->
 <section data-change="049-chat-history" id="049-chat-history" data-roles="all" data-title="Chat history" data-nav="no" data-icon="spark">
   <h1>Chat history</h1>
@@ -3411,6 +3909,8 @@ set AUDIT_HASH_KEY (the deployment's audit key)        # exit 1, nothing written
     <div class="row line"><span>Submit timesheet, week 41</span><span class="chip">Expired</span></div>
     <p class="muted" style="font-size:13px">Ask again to make a fresh request.</p>
   </div>
+</section>
+
 <!-- ================= 048 Chat cost ================= -->
 <section data-change="048-chat-cost" id="048-chat-cost" data-roles="admin" data-title="AI usage" data-nav="no" data-parent="038-settings" data-icon="chart">
   <nav class="crumb" aria-label="Breadcrumb"><a href="#038-settings">Settings</a><span>/</span><a href="#033-ai-gateway-and-residency">AI and data</a><span>/</span>AI usage</nav>
@@ -3441,6 +3941,8 @@ set AUDIT_HASH_KEY (the deployment's audit key)        # exit 1, nothing written
       </tbody></table></div></div>
   </div>
   <div class="card" style="margin-top:28px;max-width:420px"><div class="card-head"><h2>Chat panel footer</h2></div><p class="muted">This month: $4.12 · 212 calls</p></div>
+</section>
+
 <!-- ================= 050 Immutable trace ================= -->
 <section data-change="050-immutable-trace" id="050-immutable-trace" data-roles="admin" data-title="Audit and trace" data-nav="no" data-parent="038-settings" data-icon="doc">
   <nav class="crumb" aria-label="Breadcrumb"><a href="#038-settings">Settings</a><span>/</span>Audit and trace</nav>
@@ -3800,6 +4302,44 @@ specclaw/074-audit-filters 9d02b11 → CON: applied
   <p class="muted" style="display:inline-block">amax can't say how that GitHub connect went. To try again, ask amax to connect GitHub.</p>
 </section>
 
+<!-- ================= 138 GitHub setup without the struggle ================= -->
+<section data-change="138-github-setup-without-struggle" id="138-github-setup-without-struggle" data-roles="all" data-title="GitHub setup" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
+  <h1>GitHub setup</h1>
+  <p class="lede">138: an Admin sets up the GitHub app with one card; everyone else is nudged to connect. Fictional data.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start">
+    <div style="display:grid;gap:16px">
+      <div class="card"><div class="card-head"><h2>Overview · needs attention</h2><span class="chip">+</span></div>
+        <p style="font-size:13px;margin:0 0 6px"><b>Connect GitHub</b> so your commits and proposals are credited to you.</p>
+        <p class="muted" style="font-size:12.5px;margin:0 0 8px">Shown to Kasun Dias: not connected, and this workspace has the GitHub app.</p>
+        <p style="margin:0"><button class="btn sm primary" type="button">✦ Ask amax · Connect GitHub</button> &nbsp; <button class="btn sm" type="button">Not now (30 days)</button></p></div>
+      <div class="card"><div class="card-head"><h2>Settings › Integrations</h2></div>
+        <ul class="list">
+          <li><div class="l"><div>GitHub accounts<small>Configured · rotated Nov 16</small></div></div><span class="chip">+</span></li>
+        </ul>
+        <p class="muted" style="font-size:12px;margin:8px 0 4px">Chat suggests (Admins only):</p>
+        <p style="margin:0"><span class="chip">Rotate the GitHub app secret</span> <span class="chip">Remove the GitHub app</span></p>
+        <p class="muted" style="font-size:12px;margin:6px 0 0">When not set up: <span class="chip">Set up the GitHub app</span></p></div>
+    </div>
+    <div style="display:grid;gap:16px">
+      <div class="card"><div class="card-head"><h2>In chat · Set up the GitHub app</h2></div>
+        <p class="muted" style="margin:0 0 6px">You: Set up the GitHub app with client id Ov23liFAKE0000demo01</p>
+        <div class="card" style="padding:12px 14px;display:grid;gap:8px">
+          <p style="font-size:13px;margin:0"><b>Adds</b> the GitHub app people connect their GitHub accounts through.</p>
+          <p style="font-size:12.5px;margin:0">Client ID: <b>Ov23liFAKE0000demo01</b> <span class="muted">(from your message; Edit to change it)</span></p>
+          <label style="font-size:12.5px">Client secret<br><input type="password" value="fictional-secret-value-000000" style="width:100%"></label>
+          <p style="font-size:12.5px;margin:0">Callback URL to paste into GitHub: <code>http://localhost:3000/api/git/github/callback</code> <span class="btn sm">Copy</span></p>
+          <p style="margin:0"><span class="btn sm primary">Set up the GitHub app</span> &nbsp; Cancel</p></div>
+        <p class="muted" style="font-size:12px">After: ✓ GitHub app set up · rotated Nov 16</p></div>
+      <div class="card"><div class="card-head"><h2>Clear refusals</h2></div>
+        <ul class="list" style="font-size:12.5px">
+          <li>The GitHub app's credential is incomplete; an Admin sets it up again with Set up the GitHub app.</li>
+          <li>amax can't store credentials yet: no key service is set (AMAX_KMS); an operator sets it.</li>
+          <li>GitHub refused amax's callback URL; an Admin pastes http://localhost:3000/api/git/github/callback into the GitHub app's Redirect URIs.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= 113 PR #119 CI green ================= -->
 <section data-change="113-pr-119-ci-green" id="113-pr-119-ci-green" data-roles="admin" data-title="PR #119 CI" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
   <h1>No screen change</h1>
@@ -3816,6 +4356,388 @@ specclaw/074-audit-filters 9d02b11 → CON: applied
 <section data-change="115-log-keeps-spaces" id="115-log-keeps-spaces" data-roles="admin" data-title="Log lines" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
   <h1>No screen change</h1>
   <p class="lede">115: server log lines keep their spaces; only control characters are replaced, so each stays one line.</p>
+</section>
+
+<!-- ================= 139 GitHub app follow-ups ================= -->
+<section data-change="139-github-app-follow-ups" id="139-github-app-follow-ups" data-roles="all" data-title="GitHub app follow-ups" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
+  <h1>GitHub app follow-ups</h1>
+  <p class="lede">139: no new screen. Fictional data.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start">
+    <div class="card"><div class="card-head"><h2>Git accounts · after GitHub</h2></div>
+      <p class="muted" style="font-size:13px;margin:0">GitHub wasn't connected: GitHub refused the app's Client ID or secret. An Admin replaces the GitHub app (Settings › Integrations).</p></div>
+    <div class="card"><div class="card-head"><h2>Settings › Integrations</h2></div>
+      <ul class="list"><li><div class="l"><div>GitHub accounts<small>Incomplete · set it up again</small></div></div><span class="chip">+</span></li></ul>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Chat suggests (Admins only): <span class="chip">Set up the GitHub app</span></p></div>
+  </div>
+</section>
+
+<!-- ================= 140 Unassigned means open ================= -->
+<section data-change="140-unassigned-means-open" id="140-unassigned-means-open" data-roles="admin leadership pm engineer" data-title="Owner labels" data-nav="no" data-icon="plug" data-parent="062-specclaw-sync-plugin">
+  <h1>Proposals · Owner</h1>
+  <p class="lede">140: "Unassigned" only where an open proposal needs an owner; a shipped one with none is "Not recorded". The count is unchanged. Fictional data.</p>
+  <div class="card"><div class="card-head"><h2>Needs attention</h2></div><p style="margin:0"><b>8</b> Unassigned</p></div>
+  <div class="card" style="margin-top:16px"><table class="tbl"><thead><tr><th>Proposal</th><th>Phase</th><th>Owner</th></tr></thead><tbody>
+    <tr><td>FLT-210 Fleet alerts digest</td><td>Proposed</td><td><span class="muted">Unassigned</span></td></tr>
+    <tr><td>FLT-204 Driver hours export</td><td>Verified</td><td><span class="muted">Unassigned</span></td></tr>
+    <tr><td>FLT-188 Route replay</td><td>Released</td><td><span class="muted">Not recorded</span></td></tr>
+    <tr><td>FLT-181 Depot map</td><td>Released</td><td>Kasun Dias</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ================= 141 GitHub app state for everyone ================= -->
+<section data-change="141-github-app-state-for-everyone" id="141-github-app-state-for-everyone" data-roles="all" data-title="GitHub app state" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
+  <h1>GitHub app state</h1>
+  <p class="lede">141: everyone sees the app's real state; connecting is offered only when it is ready. Fictional data.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start">
+    <div class="card"><div class="card-head"><h2>Integrations · as Kasun Dias (Engineer)</h2></div>
+      <ul class="list"><li><div class="l"><div>GitHub accounts<small>Configured</small></div></div><span class="chip good">Configured</span></li></ul>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">No "Not checked" warning for a working app.</p></div>
+    <div class="card"><div class="card-head"><h2>Overview · app incomplete</h2></div>
+      <p class="muted" style="font-size:13px;margin:0">No "Connect GitHub" nudge while the GitHub app is incomplete; Admins see "Incomplete · set it up again" on Integrations.</p></div>
+  </div>
+</section>
+
+<!-- ================= 142 Next.js security upgrade ================= -->
+<section data-change="142-next-security-upgrade" id="142-next-security-upgrade" data-roles="admin" data-title="Next.js upgrade" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
+  <h1>No screen change</h1>
+  <p class="lede">142: Next.js moves off 16.4.2 (a known vulnerability); the app looks the same.</p>
+</section>
+
+<!-- ================= 144 Project tabs layout ================= -->
+<section data-change="144-project-tabs-layout" id="144-project-tabs-layout" data-roles="admin leadership pm engineer" data-title="Project tabs" data-nav="no" data-icon="grid" data-parent="001-amax-foundation-project">
+  <p class="lede">144: every project tab shares one header, so the tab bar never moves. Fictional data (Orbit Notes, an agent-first project).</p>
+
+  <h2 style="margin-top:20px">1. Team tab</h2>
+  <nav class="crumb" aria-label="Breadcrumb"><a href="#">Projects</a><span>/</span><a href="#">Orbit Notes</a><span>/</span>Team</nav>
+  <div class="row head"><div><h1 style="display:flex;align-items:center;gap:8px;margin:0">Orbit Notes <button type="button" aria-label="How Orbit Notes' proposals get here" style="width:18px;height:18px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;font-size:11px;line-height:1;padding:0;opacity:.6">i</button></h1>
+    <p class="lede">Continuous. Released means it reached Prod.</p></div>
+    <div class="actions"><button class="btn sm primary" type="button">✦ Ask amax · Add someone to ORB</button></div></div>
+  <div class="tabs" role="group" aria-label="Sections" style="margin:0 0 20px"><a class="btn sm" href="#">Board</a><a class="btn sm" href="#">Proposals</a><a class="btn sm" href="#">Releases</a><a class="btn sm" href="#">Risks and decisions</a><a class="btn sm" href="#" aria-current="page" aria-pressed="true">Team</a><a class="btn sm" href="#">Contract</a></div>
+  <div class="card flush pinnable">
+    <div class="card-head" style="justify-content:flex-start"><h2>Team</h2><span class="muted" style="font-size:13px;margin-left:auto">From allocations</span></div>
+    <div style="display:flex;align-items:center;gap:12px;margin:0 28px 12px;padding:12px 16px;border-radius:14px;background:var(--sunken,#F4F2FB)">
+      <span class="av" style="width:34px;height:34px;font-size:12px">PN</span>
+      <div style="display:grid;line-height:1.3"><b>Priya Nadarajah</b><small class="muted">Project manager</small></div>
+      <button class="pin" type="button" aria-label="Pin Orbit Notes PM" style="margin-left:auto">📌</button></div>
+    <table class="tbl"><thead><tr><th>Person</th><th>Role</th><th class="num">Nov</th><th class="num">Dec</th><th class="num">Jan</th></tr></thead>
+      <tbody><tr><td>Priya Nadarajah <span class="chip" style="color:var(--chip-agent,#6B4EF0);font-weight:600">PM</span></td><td>Delivery manager</td><td class="num">20%</td><td class="num">20%</td><td class="num">20%</td></tr>
+        <tr><td>Kasun Dias <span class="chip info">until further notice</span></td><td>Software engineer</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
+        <tr><td>Nethmi Perera</td><td>QA engineer</td><td class="num">50%</td><td class="num">50%</td><td class="num muted">–</td></tr></tbody></table>
+  </div>
+
+  <h2 style="margin-top:32px">2. Proposals tab: the (i) beside the title, no Project column</h2>
+  <nav class="crumb" aria-label="Breadcrumb"><a href="#">Projects</a><span>/</span><a href="#">Orbit Notes</a><span>/</span>Proposals</nav>
+  <div class="row head"><div><h1 style="display:flex;align-items:center;gap:8px;margin:0">Orbit Notes <button type="button" aria-label="How Orbit Notes' proposals get here" style="width:18px;height:18px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;font-size:11px;line-height:1;padding:0;opacity:.6">i</button></h1>
+    <p class="lede">Continuous. Released means it reached Prod.</p></div></div>
+  <div class="tabs" role="group" aria-label="Sections" style="margin:0 0 20px"><a class="btn sm" href="#">Board</a><a class="btn sm" href="#" aria-current="page" aria-pressed="true">Proposals</a><a class="btn sm" href="#">Releases</a><a class="btn sm" href="#">Risks and decisions</a><a class="btn sm" href="#">Team</a><a class="btn sm" href="#">Contract</a></div>
+  <div class="card" style="padding:14px 20px"><b style="font-size:20px">3</b> <span class="muted">Unassigned</span></div>
+  <div class="card flush" style="margin-top:16px"><div class="card-head"><h2>Proposals</h2></div>
+    <table class="tbl"><thead><tr><th>Proposal</th><th>Phase</th><th>Tasks</th><th class="num">Time</th><th>Release</th><th>Owner</th></tr></thead>
+      <tbody><tr><td><b>ORB-044</b> Offline drafts <span class="chip warn">Unassigned</span></td><td><span class="chip good">Verified</span></td><td>4 of 4</td><td class="num">0 h</td><td class="muted">None</td><td class="muted">Unassigned</td></tr>
+        <tr><td><b>ORB-031</b> Shared notebooks</td><td><span class="chip">Released</span></td><td>6 of 6</td><td class="num">5.5 h</td><td>v0.13.0</td><td class="muted">Not recorded</td></tr></tbody></table></div>
+
+  <h2 style="margin-top:32px">3. Releases tab with nothing released yet</h2>
+  <div class="card"><div class="card-head"><h2>Release map</h2><span class="chip" style="margin-left:auto">Active · All</span></div>
+    <p class="muted" style="margin:0;font-size:13.5px">No active releases on Orbit Notes. Switch to All to see past ones.</p></div>
+  <div class="card" style="margin-top:16px"><div class="card-head"><h2>All releases</h2><button class="btn sm primary" type="button" style="margin-left:auto">✦ New release</button></div>
+    <p style="text-align:center;margin:8px 0 4px"><b>No releases yet</b></p><p class="muted" style="text-align:center;margin:0;font-size:13px">Ask amax to cut one when proposals are verified.</p></div>
+</section>
+
+<!-- ================= 143 Agent-first portfolio columns ================= -->
+<section data-change="143-agent-first-portfolio-columns" id="143-agent-first-portfolio-columns" data-roles="admin leadership pm engineer finance" data-title="Agent-first portfolio row" data-nav="no" data-icon="grid" data-parent="001-amax-foundation-projects">
+  <h1>Agent-first portfolio row</h1>
+  <p class="lede">143: an agent-first project's row is worked out from its synced proposals and releases. Fictional data.</p>
+  <div class="card flush">
+    <div class="card-head"><h2>Portfolio</h2></div>
+    <div class="scroll-x">
+      <table class="tbl">
+        <thead><tr><th>Project</th><th>Manager</th><th>Sprint</th><th style="min-width:170px">Progress</th><th>Health</th><th class="num">Margin</th><th>Next release</th></tr></thead>
+        <tbody>
+          <tr><td><b>Contoso Portal</b><small>Contoso, fixed price</small></td><td>Maya F.</td><td>Sprint 18</td><td>9 of 16</td><td><span class="chip good">On track</span></td><td class="num">38.2%</td><td>v2.5.0, Nov 28</td></tr>
+          <tr><td><b>Orbit Notes</b><small>Internal, internal · agent-first</small></td><td class="muted">No manager</td><td>Continuous<small>4 open</small></td>
+            <td><div class="row"><div class="meter" style="flex:1"><i style="width:74%;background:var(--violet)"></i></div>23 of 31</div></td>
+            <td><span class="chip bad" title="Off track: ORB-042 failed verify">Off track</span><small>ORB-042 failed verify</small></td>
+            <td class="num muted">Internal</td><td>v0.14.0<small>in Staging</small></td></tr>
+          <tr><td><b>Lumen Docs</b><small>Internal, internal · agent-first</small></td><td>Priya N.</td><td>Continuous<small>0 open</small></td>
+            <td class="muted">Nothing open</td><td><span class="chip good">On track</span></td><td class="num muted">Internal</td><td>3 verified<small>not released</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="muted" style="font-size:12px">Contoso Portal is a manual project and keeps its stored values. Manager is never computed: chat suggests setting one from the row's pin.</p>
+</section>
+
+<!-- ================= 145 Release tracking, phase 1 ================= -->
+<section data-change="145-releases-and-proposal-entries" id="145-releases-and-proposal-entries" data-roles="admin pm" data-title="Release tracking (data)" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Release tracking, phase 1</h1>
+  <p class="lede">145: a release gets a name, a category, dates and a status. No page changes yet; chat asks for the new fields. Fictional data (Orbit Notes).</p>
+
+  <h2 style="margin-top:20px">1. Chat: New release asks for the new fields, then confirms</h2>
+  <div class="card" style="max-width:520px">
+    <p class="muted" style="margin:0 0 8px;font-size:13px">amax · What's the release called, which environment is it for (Dev, UAT or Prod), and when does it start and need to be done?</p>
+    <div class="card-head"><h2>New release</h2></div>
+    <table class="tbl"><tbody>
+      <tr><th scope="row">Project</th><td>ORB · Orbit Notes</td></tr>
+      <tr><th scope="row">Version</th><td>v0.14.0</td></tr>
+      <tr><th scope="row">Name</th><td>Offline drafts</td></tr>
+      <tr><th scope="row">Category</th><td>UAT</td></tr>
+      <tr><th scope="row">Start</th><td>1 Dec 2026</td></tr>
+      <tr><th scope="row">Target</th><td>12 Dec 2026</td></tr>
+      <tr><th scope="row">Proposals</th><td>ORB-044, ORB-047</td></tr>
+    </tbody></table>
+    <div class="actions" style="margin-top:12px"><button class="btn sm primary" type="button">Create</button><button class="btn sm" type="button">Cancel</button></div>
+  </div>
+  <p class="muted" style="font-size:12.5px">Done: created ORB v0.14.0 · <a href="#">open the release</a> (status Planned until 1 Dec).</p>
+
+  <h2 style="margin-top:28px">2. Refusals, as chat shows them</h2>
+  <div class="card" style="max-width:640px">
+    <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.7">
+      <li>The target date (28 Nov) is before the start date (1 Dec).</li>
+      <li>ORB has no UAT environment. Add one, or pick Dev or Prod.</li>
+      <li>ORB-050 is Building; only Verified or Released proposals can go in a release.</li>
+      <li>ORB-044 is already in ORB v0.13.1 (UAT, In progress); take it out there first.</li>
+      <li>ORB v0.13.0 is completed; it can't change.</li>
+    </ul>
+  </div>
+
+  <h2 style="margin-top:28px">3. Completion</h2>
+  <div class="card" style="max-width:640px">
+    <p style="margin:0;font-size:13.5px">Recording a <b>deployed</b> UAT deployment of ORB v0.14.0 on 11 Dec completes it: status <span class="chip good">Completed</span> <span class="chip">On time</span>. Testing or rolled-back records, or a Dev deployment, don't. Voiding that deployment reopens it (<span class="chip info">In progress</span>, or <span class="chip bad">Overdue</span> after 12 Dec).</p>
+  </div>
+
+  <h2 style="margin-top:28px">4. get_release_history (sample output)</h2>
+  <pre class="card" style="font-size:12px;overflow:auto;max-width:640px">{
+  "projectKey": "ORB", "version": "v0.14.0", "name": "Offline drafts",
+  "category": "uat", "startDate": "2026-12-01", "targetDate": "2026-12-12",
+  "status": "completed", "completedAt": "2026-12-11T09:40:00Z", "completion": "on_time",
+  "statusHistory": [
+    { "from": null, "to": "planned", "at": "2026-11-26T05:10:00Z", "source": "create", "by": "Priya Nadarajah" },
+    { "from": "planned", "to": "completed", "at": "2026-12-11T09:40:00Z", "source": "deployment", "by": "CI for Priya Nadarajah" }
+  ],
+  "proposals": [ … ], "history": [ … deployments, unchanged … ]
+}</pre>
+  <p class="muted" style="font-size:12px">Releases made before this change are untracked: their name is their version, and category, dates and status are empty until someone edits them.</p>
+</section>
+
+<!-- ================= 146 Release chat card ================= -->
+<section data-change="146-release-chat-card" id="146-release-chat-card" data-roles="admin pm" data-title="New release card" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Release tracking, phase 2: one New release card</h1>
+  <p class="lede">146: "Create a new release" opens one card; proposals are picked from the project's Verified and Released ones. Fictional data (Orbit Notes).</p>
+
+  <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+  <div class="card" style="max-width:420px;flex:1 1 380px">
+    <p style="margin:0 0 10px;font-size:13.5px;text-align:right"><span style="background:var(--sunken,#F4F2FB);padding:6px 10px;border-radius:12px">Create a new release</span></p>
+    <p class="muted" style="margin:0 0 12px;font-size:13.5px">Here's the release. Fill in what's missing and check it.</p>
+    <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase" class="muted">Confirm · New release</p>
+    <h2 style="margin:4px 0 14px;font-size:16px">New release for ORB · Orbit Notes</h2>
+    <label style="display:block;font-size:12.5px" class="muted">Name</label>
+    <input class="cf-text" value="November Release" style="width:100%;margin:2px 0 10px" aria-label="Name">
+    <label style="display:block;font-size:12.5px" class="muted">Version</label>
+    <input class="cf-text" value="v0.14.0" style="width:100%;margin:2px 0 10px" aria-label="Version">
+    <span style="display:block;font-size:12.5px" class="muted">Category</span>
+    <div style="display:flex;gap:6px;margin:4px 0 10px"><span class="chip">Dev</span><span class="chip good" aria-pressed="true">UAT</span><span class="chip">Prod</span></div>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1"><label style="display:block;font-size:12.5px" class="muted">Start</label><input class="cf-text" value="2026-12-01" style="width:100%;margin:2px 0 10px" aria-label="Start"></div>
+      <div style="flex:1"><label style="display:block;font-size:12.5px" class="muted">Target</label><input class="cf-text" value="2026-11-28" style="width:100%;margin:2px 0 2px" aria-label="Target" aria-invalid="true">
+        <p class="err" style="margin:0 0 10px;font-size:12px">The target date (2026-11-28) is before the start date (2026-12-01)</p></div>
+    </div>
+    <fieldset style="border:0;padding:0;margin:0 0 10px"><legend style="font-size:12.5px" class="muted">Proposals (Verified or Released)</legend>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" checked> <span><b>ORB-044</b> Offline drafts</span></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" checked> <span><b>ORB-047</b> Shared tags<br><small class="muted">in v0.13.1 · UAT · In progress</small></span></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox"> <span><b>ORB-031</b> Shared notebooks<br><small class="muted">Released</small></span></label>
+    </fieldset>
+    <fieldset style="border:0;padding:10px 12px;margin:0 0 10px;border-radius:12px;background:var(--warn-bg,#FFF6E0)"><legend style="font-size:12.5px;padding:0">Move from their release</legend>
+      <label style="display:flex;gap:8px;margin:4px 0"><input type="checkbox"> <span><b>ORB-047</b> from v0.13.1 (UAT, In progress)</span></label>
+    </fieldset>
+    <p style="font-size:12.5px;margin:0 0 12px" class="muted">ORB-047 is in ORB v0.13.1 (UAT, In progress): it moves only if you tick it above.</p>
+    <div class="actions"><button class="btn sm primary" type="button">Create November Release</button><button class="btn sm" type="button">Edit</button><button class="btn sm" type="button">Cancel</button></div>
+  </div>
+
+  <div style="max-width:420px;flex:1 1 320px">
+    <h2 style="margin-top:0;font-size:15px">After Create</h2>
+    <div class="card">
+      <p style="margin:0;font-size:13.5px">✓ Created November Release (v0.14.0) · 2 proposals</p>
+      <p style="margin:8px 0 0"><a class="btn sm primary" href="#146-release-chat-card">Open the release</a></p>
+    </div>
+    <p class="muted" style="font-size:13.5px">amax · Your November Release has been created. You can view it here: <a href="#146-release-chat-card">/delivery/releases/ORB/v0.14.0</a></p>
+    <h2 style="font-size:15px">Refusals the card can show</h2>
+    <ul style="font-size:13px;line-height:1.7;padding-left:18px;margin:0">
+      <li>You can't create releases in FLT (no card)</li>
+      <li>ORB-047 is already in ORB v0.13.1 (UAT, In progress); confirm moving it, or take it out there first</li>
+      <li>ORB-050 is Building; only Verified or Released proposals can go in a release</li>
+      <li>ORB has no Prod environment; add one, or pick another category</li>
+      <li>That didn't go through. Try again. (nothing was created)</li>
+    </ul>
+  </div>
+  </div>
+</section>
+
+<!-- ================= 147 Release pages ================= -->
+<section data-change="147-release-pages" id="147-release-pages" data-roles="admin leadership pm engineer" data-title="Release pages" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Release tracking, phase 3: the release pages</h1>
+  <p class="lede">147: the list shows name, category, status and dates, filters and sorts; the release page shows its information, proposals, deployments by environment and status history. Fictional data (Orbit Notes).</p>
+
+  <h2 style="margin-top:20px">1. All releases, filtered</h2>
+  <div class="card flush">
+    <div class="card-head"><h2>All releases</h2><button class="btn sm primary" type="button" style="margin-left:auto">✦ New release</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;padding:0 28px 12px;font-size:13px">
+      <nav class="seg" aria-label="Status"><a href="#">All</a><a href="#">Planned</a><a href="#" aria-current="true">In progress</a><a href="#">Off track</a><a href="#">Completed</a><a href="#">Untracked</a></nav>
+      <nav class="seg" aria-label="Category"><a href="#" aria-current="true">All</a><a href="#">Dev</a><a href="#">UAT</a><a href="#">Prod</a></nav>
+      <nav class="seg" aria-label="Sort"><a href="#">Newest</a><a href="#">Start date</a><a href="#" aria-current="true">Target date</a></nav>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Release</th><th>Project</th><th>Category</th><th>Status</th><th>Start</th><th>Target</th><th class="num">Proposals</th><th>Progress</th><th class="num">Action</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#"><b>November Release</b></a><br><small class="muted">v0.14.0</small></td><td>Orbit Notes</td><td>UAT</td><td><span class="chip info">In progress</span></td><td>1 Dec 2026</td><td>12 Dec 2026</td><td class="num">2</td>
+          <td><span title="Dev deployed · QA deployed · UAT testing · Prod not yet">●●◐○</span> <small class="muted">UAT testing</small></td><td class="num muted">Deploy to UAT 📌</td></tr>
+        <tr><td><a href="#"><b>Hotfix 13.2</b></a><br><small class="muted">v0.13.2</small></td><td>Orbit Notes</td><td>Prod</td><td><span class="chip bad">Off track</span></td><td>20 Nov 2026</td><td>24 Nov 2026</td><td class="num">1</td>
+          <td><span title="Dev deployed · QA deployed · UAT deployed · Prod not yet">●●●○</span> <small class="muted">UAT</small></td><td class="num muted">Deploy to Prod 📌</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="padding:12px 28px;margin:0;font-size:12.5px">With no match: "No releases match these filters · <a href="#">Clear filters</a>". Loading: a skeleton (aria-busy). A failed read: "Couldn't load releases · <a href="#">Try again</a>".</p>
+  </div>
+
+  <h2 style="margin-top:32px">2. Release page</h2>
+  <div class="row head"><div><h1 style="margin:0">November Release</h1><p class="lede">Orbit Notes v0.14.0 · UAT release. Changes happen in chat.</p></div>
+    <div class="actions"><button class="btn sm primary" type="button">✦ Edit release</button></div></div>
+  <div class="cols even" style="margin-bottom:20px">
+    <div class="card"><div class="card-head"><h2>Release</h2><span style="margin-left:auto">📌</span></div>
+      <table class="tbl"><tbody>
+        <tr><th scope="row">Category</th><td>UAT</td></tr><tr><th scope="row">Status</th><td><span class="chip info">In progress</span></td></tr>
+        <tr><th scope="row">Start</th><td>1 Dec 2026</td></tr><tr><th scope="row">Target</th><td>12 Dec 2026</td></tr><tr><th scope="row">Completed</th><td class="muted">Not yet</td></tr>
+      </tbody></table></div>
+    <div class="card"><div class="card-head"><h2>Proposals</h2><span style="margin-left:auto">📌</span></div>
+      <ul style="list-style:none;padding:0;margin:0;font-size:13.5px;line-height:2">
+        <li><a href="#"><b>ORB-044</b> Offline drafts</a> <span class="chip good">Verified</span> 📌</li>
+        <li><a href="#"><b>ORB-047</b> Shared tags</a> <span class="chip good">Verified</span> 📌</li></ul></div>
+  </div>
+  <div class="cols even">
+    <div class="card"><div class="card-head"><h2>Deployments</h2></div>
+      <h3 style="font-size:13px;margin:4px 0">Dev</h3><p style="margin:0 0 8px;font-size:13px"><span class="chip good">deployed</span> 2 Dec 2026, 10:14 · CI for Priya · run 4812</p>
+      <h3 style="font-size:13px;margin:4px 0">QA</h3><p style="margin:0 0 8px;font-size:13px"><span class="chip good">deployed</span> 3 Dec 2026, 09:02 · Priya Nadarajah</p>
+      <h3 style="font-size:13px;margin:4px 0">UAT</h3><p style="margin:0 0 8px;font-size:13px"><span class="chip info">testing</span> 5 Dec 2026, 16:40 · CI for Priya · run 4830</p>
+      <h3 style="font-size:13px;margin:4px 0">Prod</h3><p class="muted" style="margin:0;font-size:13px">Not deployed yet</p></div>
+    <div class="card"><div class="card-head"><h2>Status history</h2></div>
+      <table class="tbl"><thead><tr><th>From</th><th>To</th><th>When</th><th>Why</th><th>Who</th></tr></thead><tbody>
+        <tr><td class="muted">—</td><td><span class="chip">Planned</span></td><td>26 Nov 2026</td><td>Created</td><td>Priya Nadarajah</td></tr>
+        <tr><td><span class="chip">Planned</span></td><td><span class="chip info">In progress</span></td><td>1 Dec 2026</td><td>Edited</td><td>Priya Nadarajah</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="card" style="margin-top:20px;max-width:640px"><p style="margin:0;font-size:13.5px"><b>Completed release:</b> "Completed on 11 Dec 2026 · On time. A completed release can't change." No Edit, re-tag or change-proposals buttons; the UAT deployment that completed it reads "Completed the release". <b>Without the right to edit:</b> "Only the project's PM or an Admin can change a release."</p></div>
+
+  <h2 style="margin-top:32px">3. Edit release, in chat</h2>
+  <div class="card" style="max-width:420px">
+    <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase" class="muted">Confirm · Edit a release</p>
+    <h2 style="margin:4px 0 12px;font-size:16px">Edit ORB v0.14.0 · November Release</h2>
+    <label class="muted" style="font-size:12.5px">Name</label><input class="cf-text" value="November Release" style="width:100%;margin:2px 0 10px" aria-label="Name">
+    <span class="muted" style="font-size:12.5px">Category</span><div style="display:flex;gap:6px;margin:4px 0 10px"><span class="chip">Dev</span><span class="chip good">UAT</span><span class="chip">Prod</span></div>
+    <div style="display:flex;gap:10px"><div style="flex:1"><label class="muted" style="font-size:12.5px">Start</label><input class="cf-text" value="2026-12-01" style="width:100%" aria-label="Start"></div>
+      <div style="flex:1"><label class="muted" style="font-size:12.5px">Target</label><input class="cf-text" value="2026-12-15" style="width:100%" aria-label="Target"></div></div>
+    <div class="actions" style="margin-top:12px"><button class="btn sm primary" type="button">Save</button><button class="btn sm" type="button">Cancel</button></div>
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">After Save: ✓ Updated November Release (v0.14.0); the page shows the new target without a reload.</p>
+  </div>
+</section>
+
+<!-- ================= 148 Release status engine ================= -->
+<section data-change="148-release-status-engine" id="148-release-status-engine" data-roles="admin pm" data-title="Release status engine" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Release tracking, phase 4: status keeps itself up to date</h1>
+  <p class="lede">148: an hourly check moves releases as their dates pass; a failed deployment never completes one; Completed is final. Fictional data (Orbit Notes).</p>
+
+  <h2 style="margin-top:20px">1. Status history with the check's rows</h2>
+  <div class="card flush" style="max-width:760px">
+    <div class="card-head"><h2>Status history</h2></div>
+    <table class="tbl"><thead><tr><th>From</th><th>To</th><th>When</th><th>Why</th><th>Who</th></tr></thead><tbody>
+      <tr><td class="muted">—</td><td><span class="chip">Planned</span></td><td>26 Nov 2026, 10:12</td><td>Created</td><td>Priya Nadarajah</td></tr>
+      <tr><td><span class="chip">Planned</span></td><td><span class="chip info">In progress</span></td><td>1 Dec 2026, 00:04</td><td>Start date reached</td><td>amax</td></tr>
+      <tr><td><span class="chip info">In progress</span></td><td><span class="chip bad">Off track</span></td><td>13 Dec 2026, 00:03</td><td>Target date passed</td><td>amax</td></tr>
+      <tr><td><span class="chip bad">Off track</span></td><td><span class="chip good">Completed</span> <span class="chip warn">late</span></td><td>15 Dec 2026, 16:40</td><td>Deployed to UAT</td><td>CI for Priya</td></tr>
+    </tbody></table>
+  </div>
+
+  <h2 style="margin-top:28px">2. Deployments: a failed run, and a voided completing record</h2>
+  <div class="card" style="max-width:760px">
+    <h3 style="font-size:13.5px;margin:0 0 6px">UAT</h3>
+    <p style="margin:0 0 6px;font-size:13px"><span class="chip bad">failed</span> 14 Dec 2026, 18:20 · CI for Priya · Run 4851</p>
+    <p style="margin:0 0 6px;font-size:13px"><span class="chip">Voided: wrong build</span> 15 Dec 2026, 16:40 · CI for Priya · <span class="chip good">Completed the release</span></p>
+    <p class="muted" style="margin:8px 0 0;font-size:13px">The deployment that completed this release was voided on 16 Dec 2026: wrong build. The release stays completed.</p>
+  </div>
+
+  <h2 style="margin-top:28px">3. Settings → Workflows</h2>
+  <div class="card flush" style="max-width:760px">
+    <table class="tbl"><thead><tr><th>Schedule</th><th>When</th><th>Last run</th><th>Next run</th><th>On</th></tr></thead><tbody>
+      <tr><td><b>Release status check</b><br><small class="muted">Moves releases as their start and target dates pass</small></td><td>Hourly (UTC)</td><td>Today 10:00 · 2 releases moved</td><td>Today 11:00</td><td>✓</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ================= 149 Release Off track notice ================= -->
+<section data-change="149-release-off-track-notice" id="149-release-off-track-notice" data-roles="admin pm" data-title="Off track notice" data-nav="no" data-icon="rocket" data-parent="030-notifications">
+  <h1>Release tracking, phase 5: the Off track notice</h1>
+  <p class="lede">149: when the hourly check turns a release Off track, the project's PM hears once. Fictional data (Orbit Notes).</p>
+  <div class="card pinnable" style="max-width:640px">
+    <div class="card-head"><h2>The bell <span class="chip">1 unread</span></h2><button class="btn sm">✦ Mark all read</button></div>
+    <h3 class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:4px 0">Delivery</h3>
+    <ul class="list">
+      <li><span><a href="#147-release-pages"><b>November Release is now Off track</b></a><small><span class="chip bad">Urgent</span> UAT release · target 12 Dec 2026 · no successful UAT deployment yet · 13 Dec, 00:03 · Unread</small></span><button class="btn sm">📌</button></li>
+    </ul>
+    <p class="muted" style="font-size:12.5px;margin:12px 0 0">Once per transition: the next hourly runs send nothing while it stays Off track. Email and Teams follow the person's Releases channels and quiet hours.</p>
+  </div>
+</section>
+
+<section data-change="150-release-completed-day" id="150-release-completed-day" data-roles="admin leadership pm engineer" data-title="Completed day kept" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>A completed release keeps the day it completed on</h1>
+  <p class="lede">150: the completion day is stored when the release completes, so a later change of the project's zone can't move it away from its On time or Late. Fictional data (Orbit Notes).</p>
+  <div class="cols even" style="max-width:900px">
+    <div class="card pinnable">
+      <div class="card-head"><h2>Release</h2><button class="btn sm">📌</button></div>
+      <p class="muted" style="margin:0 0 8px;font-size:12.5px">Completed at 23:00 on 13 Dec while the project's entity was in Pacific/Pago_Pago</p>
+      <dl class="rel-info"><div><dt>Target</dt><dd>13 Dec 2026</dd></div><div><dt>Completed</dt><dd>13 Dec 2026 · On time</dd></div></dl>
+    </div>
+    <div class="card pinnable">
+      <div class="card-head"><h2>Release</h2><button class="btn sm">📌</button></div>
+      <p class="muted" style="margin:0 0 8px;font-size:12.5px">After the entity moved to Pacific/Kiritimati</p>
+      <dl class="rel-info"><div><dt>Target</dt><dd>13 Dec 2026</dd></div><div><dt>Completed</dt><dd>13 Dec 2026 · On time</dd></div></dl>
+      <p class="muted" style="margin:8px 0 0;font-size:12.5px">Unchanged. Before 150 this read "15 Dec 2026 · On time": two days past the target, beside On time.</p>
+    </div>
+  </div>
+</section>
+
+<section data-change="151-completed-release-moves" id="151-completed-release-moves" data-roles="admin pm" data-title="Moves from completed releases" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>A proposal in a completed release moves only when asked</h1>
+  <p class="lede">151: the New release card treats a proposal in a completed release like one in an open release. Fictional data (Orbit Notes).</p>
+  <div class="card" style="max-width:560px">
+    <div class="card-head"><h2>New release · ORB</h2></div>
+    <fieldset style="border:0;padding:0;margin:0 0 10px"><legend style="font-size:12.5px;padding:0">Proposals (Verified or Released)</legend>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" checked> <span><b>ORB-052</b> Offline drafts<br><small class="muted">in v0.12.0 · UAT · Completed</small></span></label>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" checked> <span><b>ORB-055</b> Faster search</span></label>
+    </fieldset>
+    <fieldset style="border:0;padding:10px 12px;margin:0 0 10px;border-radius:12px;background:var(--warn-bg,#FFF6E0)"><legend style="font-size:12.5px;padding:0">Move from their release</legend>
+      <label style="display:flex;gap:8px;margin:4px 0"><input type="checkbox"> <span><b>ORB-052</b> from v0.12.0 (UAT, Completed)</span></label>
+    </fieldset>
+    <p style="font-size:12.5px;margin:0" class="muted">ORB-052 is in ORB v0.12.0 (UAT, Completed): it moves only if you tick it above. Before 151 it moved silently.</p>
+  </div>
+</section>
+
+<!-- ================= 156 New release opens chat's suggestions ================= -->
+<section data-change="156-new-release-suggestions" id="156-new-release-suggestions" data-roles="admin pm" data-title="New release suggestions" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>New release opens chat with suggestions</h1>
+  <p class="lede">156: the button stays. Clicking it opens chat with the Releases page's suggestions, not the "tell me the details" line. Fictional data (Orbit Notes).</p>
+  <h2 style="margin-top:20px">1. Releases tab (ORB · Orbit Notes): the button is unchanged</h2>
+  <div class="card"><div class="card-head"><h2>All releases</h2><button class="btn sm primary" type="button" style="margin-left:auto">✦ New release</button></div>
+    <p class="muted" style="margin:0;font-size:13px">ORB v0.13.0 · Notebooks beta · UAT · <span class="chip warn">Off track</span></p></div>
+  <h2 style="margin-top:20px">2. Chat after the click</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+    <div class="card"><div class="card-head"><h2>amax chat · before 156</h2></div>
+      <p style="margin:0"><b>amax:</b> New release: tell me the details and I'll fill it in.</p></div>
+    <div class="card"><div class="card-head"><h2>amax chat · after 156</h2><span class="chip">Orbit Notes · Releases</span></div>
+      <p class="muted" style="margin:0 0 8px">Try one of these, or just say what you need:</p>
+      <p style="margin:0"><button class="btn sm" type="button">Create a release</button> <button class="btn sm" type="button">Which releases are off track?</button></p>
+      <p class="muted" style="margin:10px 0 0;font-size:12.5px">Create a release fills "Create a release for this project"; Send shows the New release card (146). Only someone who may create releases in ORB sees it.</p></div>
+  </div>
+  <h2 style="margin-top:20px">3. All releases (every project)</h2>
+  <div class="card"><div class="card-head"><h2>amax chat</h2><span class="chip">Releases</span></div>
+    <p style="margin:0"><button class="btn sm" type="button">Create a release</button> <button class="btn sm" type="button">Which releases are off track?</button></p>
+    <p class="muted" style="margin:10px 0 0;font-size:12.5px">Create a release fills "Create a release for "; you name the project, or chat offers the projects you may create releases in.</p></div>
 </section>
 
 <!-- ================= 097 e2e released row ================= -->

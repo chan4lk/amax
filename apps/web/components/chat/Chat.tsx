@@ -7,6 +7,7 @@ import type { Answers, Conversation, ConversationSummary, Edits, FileRef, Highli
 import { FileCard } from "./FileCard";
 import { cancelChat, changeChat, checkCardField, confirmChat, pageContext, takeAction, refreshPins, sendChat, type CardOutcome } from "../../app/actions/chat";
 import type { PageInfo } from "../../lib/page-context";
+import { inApp } from "../../lib/in-app";
 import { pinKey, withFresh, type Pin } from "@amax/chat/pins";
 import { ChoiceCard } from "./ChoiceCard";
 import { ConfirmCard } from "./ConfirmCard";
@@ -441,7 +442,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
                   {e.edited && !e.editing && e.state === "open" && <p className="muted">{e.edited}</p>}
                   {e.inGroup && e.action.id === shown && !e.editing && <button className="btn sm" type="button" style={{ marginTop: 10 }} onClick={() => backToBar(e.action.id)}>Back to the list</button>}
                   {e.reveal && <RevealOnce reveal={e.reveal} onDone={() => setLog((l) => l.map((x) => (x.kind === "confirm" && x.action.id === e.action.id ? { ...x, reveal: undefined } : x)))} />}
-                  {!e.reveal && e.open && <p style={{ margin: "8px 0 0" }}><a className="btn sm primary" href={e.open.url}>{e.open.label} ↗</a></p>}
+                  {!e.reveal && e.open && <p style={{ margin: "8px 0 0" }}><a className="btn sm primary" href={e.open.url}>{e.open.label}{inApp(e.open.url) ? "" : " ↗"}</a></p>}
                 </>} />
             </div>
           );

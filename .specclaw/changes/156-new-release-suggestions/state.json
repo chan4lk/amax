@@ -1,0 +1,10 @@
+{
+  "change": "156-new-release-suggestions",
+  "phase": "verify",
+  "branch": "",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-11-30T13:11:09Z"},
+    "tasks": {"status":"done","at":"2026-11-30T13:13:24Z"},
+    "verify": {"status":"done","at":"2026-11-30T14:02:44Z"}
+  }
+}

@@ -1,0 +1,69 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "apps/web/tests/e2e/delivery.spec.ts",
+  "modules/delivery/chat-suggestions.ts",
+  "modules/delivery/tests/release-suggestions-156.test.ts",
+  "modules/delivery/ui/ReleaseTable.tsx"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/chat-suggestions.ts",
+   "fp": "0239b6ee7bfd",
+   "in_delta": true,
+   "line": 41,
+   "message": "The new 'Create a release' page suggestion decides on its own when a project can take a new release, and it disagrees with the rule that already exists. `viewOffers(v, a, \"releases\")` (server/pin-offers.ts:203) and `projectOffers` (pin-offers.ts:55) offer nothing for a project whose status isn't 'active' ('A closed project offers nothing'). The new suggestion checks only `can(v, 'delivery:release:create', { projectId })`. So on the same Releases tab, the 'All releases' pin and the page chips give different answers. The global-page variant (line 43) has the same gap: it uses `canEver` and doesn't check that any active project exists, while the proposals equivalent (line 34) checks `manualProjects(v)`. Fix: gate the project-page suggestion on the same `status === 'active'` check, ideally by reusing `viewOffers(v, { projectKey: p.key }, 'releases')` or a shared predicate. Gate the global one on whether the viewer can create a release in at least one active project.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "Maya (PM) opens /delivery/p/<closed project>/releases and clicks New release. Chat shows the 'Create a release' chip, which leads to the release card for a closed project. Pinning that page's 'All releases' list offers no New release, because viewOffers returns [] for a non-active project.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "head": "c5065ee2c868d2950af1057cec996f6ce3495f49",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/components/chat/Chat.tsx",
+  "apps/web/tests/e2e/releases.spec.ts",
+  "modules/allocations/mcp.ts",
+  "modules/allocations/tests/no-hr-107.test.ts",
+  "modules/delivery/chat.ts",
+  "modules/delivery/mcp.ts",
+  "modules/delivery/pin-suggestions.ts",
+  "modules/delivery/server/in-prod.ts",
+  "modules/delivery/server/pin-offers.ts",
+  "modules/delivery/server/release-card.ts",
+  "modules/delivery/tests/agent-first-093.test.ts",
+  "modules/delivery/tests/attention-a11.test.ts",
+  "modules/delivery/tests/chat-081.test.ts",
+  "modules/delivery/tests/chat-106.test.ts",
+  "modules/delivery/tests/manager-107.test.ts",
+  "modules/delivery/tests/mine-a9.test.ts",
+  "modules/delivery/tests/owner-chat-a6.test.ts",
+  "modules/delivery/tests/owner-render-118.test.ts",
+  "modules/delivery/tests/pin-offers.test.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 58368,
+ "round": 1,
+ "since": null,
+ "status": "open",
+ "system_chars": 44295,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796046864,
+ "ts_start": 1796046765
+}

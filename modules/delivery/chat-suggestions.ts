@@ -1,7 +1,7 @@
 import type { ChatSuggestion } from "@amax/core";
 import { can, canEver, type Viewer } from "@amax/auth";
 import { PHASES, proposalKeyFrom } from "./contracts";
-import { getProject, getProposal, manualProjects } from "./server/queries";
+import { getProject, getProposal, manualProjects, releaseProjects } from "./server/queries";
 
 // 081 AC-13: what chat offers on Delivery's pages, each only when the viewer can do it there. A suggestion fills the
 // message box; chat still confirms the write.
@@ -37,6 +37,11 @@ export const chatSuggestions: ChatSuggestion[] = [
   { routes: LIST, label: "Add a task", prompt: "Add a task to this proposal: ", tool: "add_proposal_task", when: when((v, p) => openHandMade(v, p, "delivery:task:done")) },
   { routes: LIST, label: "Edit this proposal", prompt: "Change this proposal: ", tool: "update_proposal", when: when((v, p) => openHandMade(v, p, "delivery:proposal:create")) },
   { routes: LIST, label: "Withdraw it", prompt: "Withdraw this proposal. Reason: ", tool: "withdraw_proposal", when: when((v, p) => openHandMade(v, p, "delivery:proposal:move")) },
+  // 156: the Releases pages' New release button opens chat quiet, so these lead.
+  { routes: ["p/:key/releases"], label: "Create a release", prompt: "Create a release for this project", tool: "create_release",
+    when: when(async (v, p) => (await releaseProjects(v)).some((x) => x.key === p.key)) },
+  { routes: ["releases"], label: "Create a release", prompt: "Create a release for ", tool: "create_release", when: when(async (v) => (await releaseProjects(v)).length > 0) },
+  { routes: ["releases", "p/:key/releases"], label: "Which releases are off track?", prompt: "Which releases are off track?", tool: "list_releases" },
 ];
 
 /** The page's record in chat's header: the proposal on its page, the project on its pages. */

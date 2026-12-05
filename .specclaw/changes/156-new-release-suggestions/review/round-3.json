@@ -1,0 +1,70 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 1
+ },
+ "escalated": [],
+ "files": [
+  "apps/web/tests/e2e/delivery.spec.ts",
+  "modules/delivery/chat-suggestions.ts",
+  "modules/delivery/server/queries.ts",
+  "modules/delivery/tests/release-suggestions-156.test.ts",
+  "modules/delivery/ui/ReleaseTable.tsx"
+ ],
+ "final": true,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/server/queries.ts",
+   "fp": "fb5a04e8dc64",
+   "in_delta": true,
+   "line": 55,
+   "message": "The rule for 'this viewer may create a release in this project' (the project is active and `can(v, \"delivery:release:create\", { projectId })`) is now written twice. One copy is the new `releaseProjects`. The other is in pin-offers.ts: `projectOffers` (line 55) and `viewOffers` (line 203) check `status !== \"active\"` and then call `allowed(...)` on `newRelease`. The two agree today, but nothing ties them together, even though the doc comment says they match. There is also an unshared gap on the same page: on /delivery/releases the page chip offers 'Create a release', but the pin with no project key (`viewOffers(v, a, \"releases\")`, line 200) offers nothing. Fix: have `viewOffers` and `projectOffers` build their New release gate from `releaseProjects` (or one shared predicate). Also make the no-key `releases` branch offer the generic 'Create a release' when `releaseProjects(v)` is non-empty, as the `proposals` branch already does with `manualProjects`.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "No input gives a wrong result yet. Pins and chips disagree only after one copy changes, for example if the pin gate gains a 'has a Prod environment' check.",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "head": "60002ff18d5f33d1543efdeb769e0b3766fce21f",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/components/chat/Chat.tsx",
+  "apps/web/tests/e2e/releases.spec.ts",
+  "modules/allocations/mcp.ts",
+  "modules/allocations/tests/no-hr-107.test.ts",
+  "modules/delivery/chat.ts",
+  "modules/delivery/mcp.ts",
+  "modules/delivery/pin-suggestions.ts",
+  "modules/delivery/server/in-prod.ts",
+  "modules/delivery/server/pin-offers.ts",
+  "modules/delivery/server/release-card.ts",
+  "modules/delivery/tests/agent-first-093.test.ts",
+  "modules/delivery/tests/attention-a11.test.ts",
+  "modules/delivery/tests/chat-081.test.ts",
+  "modules/delivery/tests/chat-106.test.ts",
+  "modules/delivery/tests/manager-107.test.ts",
+  "modules/delivery/tests/mine-a9.test.ts",
+  "modules/delivery/tests/owner-chat-a6.test.ts",
+  "modules/delivery/tests/owner-render-118.test.ts",
+  "modules/delivery/tests/pin-offers.test.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 61868,
+ "round": 3,
+ "since": null,
+ "status": "clean",
+ "system_chars": 44170,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796047341,
+ "ts_start": 1796047277
+}
