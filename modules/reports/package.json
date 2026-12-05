@@ -12,18 +12,18 @@
     "e2e": "playwright test --config tests/e2e/playwright.config.ts"
   },
   "dependencies": {
-    "docx": "9.5.1",
+    "docx": "9.16.1",
     "drizzle-orm": "0.45.4",
-    "pdfkit": "0.17.2",
+    "pdfkit": "0.21.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
-    "@playwright/test": "1.64.0",
-    "@types/pdfkit": "0.17.3",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@types/pdfkit": "0.17.7",
     "@types/react": "19",
     "next": "16.4.6",
-    "react": "19.2.0",
+    "react": "19.3.1",
     "tsx": "4.23.15"
   }
 }
