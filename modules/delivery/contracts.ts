@@ -135,6 +135,7 @@ export async function getProjectRef(tx: Tx, keyOrId: string): Promise<ProjectRef
  */
 export { createProject, PROJECT_CREATE_PERMISSION, type CreateProjectInput, type CreateProjectResult } from "./server/project-contract";
 export { ProjectConflictError, type CreatedProject } from "./server/project-create";
+export { currentDay } from "./server/clock";
 
 /** Projects a user manages: feeds the viewer's @managed scope. */
 export async function managedProjectIds(tx: Tx, userId: string): Promise<string[]> {

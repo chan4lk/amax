@@ -46,6 +46,9 @@ export function scriptedProvider() {
     if (/\brun a restore drill now\b/i.test(text)) return { toolCalls: [{ type: "tool_use", id: `t${Date.now()}`, name: "request_restore_drill", input: {} }] };
     const requestId = text.match(/"id":\s*"([0-9a-f-]{36})"/)?.[1];
     if (/\bapprove the (erasure|access) request\b/i.test(text) && requestId) return { toolCalls: [{ type: "tool_use", id: `t${Date.now()}`, name: "complete_privacy_request", input: { id: requestId } }] };
+    // 159: "release note for CON v9.8.1, PROD" reads the note, so the e2e can check its download and pins.
+    const note = text.match(/release note for ([A-Z][A-Z0-9]{1,9}) (v[\w.-]+),? (prod|uat)\b/i);
+    if (note) return { toolCalls: [{ type: "tool_use", id: `t${Date.now()}`, name: "get_release_note", input: { projectKey: note[1], version: note[2], env: note[3].toLowerCase() } }] };
     const add = text.match(/add (.+) to ([A-Z][A-Z0-9]{1,9})\s*$/);
     if (add) return { toolCalls: [{ type: "tool_use", id: `t${Date.now()}`, name: "create_proposal", input: { projectKey: add[2], title: add[1] } }] };
     return { toolCalls: [{ type: "tool_use", id: `t${Date.now()}`, name: "list_projects", input: {} }] };

@@ -3,7 +3,7 @@ import type { McpToolDef, SearchHit } from "@amax/core";
 import type { Viewer } from "@amax/auth";
 import { ToolError } from "@amax/mcp";
 import { PHASES, proposalHref } from "./contracts";
-import { pinOf } from "./pins";
+import { noteOffers, pinOf } from "./pins";
 import { ctxFor } from "./server/context";
 import { getActivity, listActivity } from "./server/activity";
 import { markTaskDone, reopenTask, TaskInput } from "./server/tasks";
@@ -23,10 +23,13 @@ import { proposeRelease, releaseCard, ReleaseDraft } from "./server/release-card
 import { Keys } from "./server/release-status";
 import { DEPLOYMENT_STATUSES } from "./server/deployment-status";
 import { filterReleases, ReleaseFilter } from "./server/release-list";
+import { NoteEnv, releaseNoteOf } from "./server/release-note";
+import { recentlyCompleted } from "./server/completed";
 import { proposeReleaseEdit, releaseEditCard, ReleaseEditDraft } from "./server/release-edit-card";
 import { checkReleaseRef, getDeployment, getProposalTask, getEnvironment, getProject, getRelease, proposalMetrics, isRelease, listEnvironments, likelyProposals, listProjects, listProposals, listReleases } from "./server/queries";
 import { createProject, createProposal, ProposalCreateInput, createRelease, updateRelease, moveProposal, recordDeployment, removeEnvironment, setReleaseProposals, tagRelease, upsertEnvironment, voidDeployment } from "./server/services";
 import { commitTime, repoTime } from "./server/repo-time";
+import { shippedLeaders } from "./server/leaders";
 import { proposeSetUp, SetUpDraft, SetUpInput, setUpProject } from "./server/set-up-project";
 import { setUpProjectCard } from "./server/set-up-project-card";
 import { MANAGE, ManagerInput, managerCard, proposeManager, setProjectManager } from "./server/manager";
@@ -48,8 +51,8 @@ export const mcpTools: McpToolDef[] = [
     input: z.object({ mine: z.boolean().optional() }),
     run: async (v, a) => { const all = await listProjects(v); return a.mine ? all.filter((p) => v.managedProjects.includes(p.id) || v.assignedProjects.includes(p.id)) : all; } }),
   // 008 AC-4: the Overview's Agent activity feed, and one line of it for its pin.
-  tool({ ...read, pin: view, name: "list_activity", description: "What agents, pipelines and people did lately through ingestion, newest first, with who acted for whom.",
-    input: z.object({ limit: z.number().int().min(1).max(50).optional() }), run: (v, a) => listActivity(v, a.limit) }),
+  tool({ ...read, pin: view, name: "list_activity", description: "What agents, pipelines and people did lately through ingestion, newest first, with who acted for whom. agentOnly leaves out what people did themselves (the Overview's Agent activity card).",
+    input: z.object({ limit: z.number().int().min(1).max(50).optional(), agentOnly: z.boolean().optional() }), run: (v, a) => listActivity(v, a.limit, { agentOnly: a.agentOnly }) }),
   tool({ ...read, pin: { id: "id", of: (r: { id: string; pin: { label: string } } | null) => (r ? { id: r.id, label: r.pin.label } : null) }, name: "get_activity", description: "One line of the agent activity feed by id.",
     input: z.object({ id: z.string().uuid() }), run: (v, a) => getActivity(v, a.id) }),
   tool({ ...read, pin: { id: "projectId", of: pinOf.project }, name: "get_project", description: "One project and its proposals, by projectId or by project key such as CON or AMX.",
@@ -65,6 +68,9 @@ export const mcpTools: McpToolDef[] = [
       // 081 amendment 11 (AC-96): an attention tile's pin: only the proposals with that reason.
       return isNeed(a.need) ? withNeed(v, rows, a.need) : rows;
     } }),
+  // 160 AC-7: the Overview's Shipped tab, and its pin.
+  tool({ ...read, pin: view, name: "get_shipped_leaders", description: "Who shipped the most this calendar month (UTC): the people owning the most proposals shipped to Prod this month, by the same rule as the Overview's count, top 5, ties by name.",
+    input: z.object({}), run: (v) => shippedLeaders(v) }),
   // 081 AC-17: the Proposals page's metric cards: counts by phase, released this month, and shipped to Prod per week.
   tool({ ...read, pin: view, name: "get_proposal_metrics", description: "Proposal counts by phase (in flight, and releasedThisMonth: released since the 1st of this calendar month, UTC, named in month) and proposals shipped to Prod per ISO week for the last 8 weeks, across active projects or for one project key.",
     input: z.object({ projectKey: z.string().optional() }), run: (v, a) => proposalMetrics(v, a) }),
@@ -78,9 +84,15 @@ export const mcpTools: McpToolDef[] = [
     input: z.object({ proposalId: z.string().uuid(), line: z.string().regex(/^(?:(audit|time|event|task):[0-9a-f-]+|repo:(proposal|tasks|verify|pr|archived))$/, "a history line id such as audit:12") }), run: (v, a) => proposalEvent(v, a) }),
   tool({ ...read, pin: view, name: "list_releases", description: "Every release with its project, name, category, status, dates, proposal count and the stage it reached in each environment, optionally for one project key. status (planned, in_progress, overdue = Off track, completed, untracked) and category (dev, uat, prod) filter; sort start or target orders by that date, earliest first, untracked last.",
     input: z.object({ projectKey: z.string().optional() }).extend(ReleaseFilter.shape), run: async (v, a) => filterReleases(await listReleases(v, { projectKey: a.projectKey }), a) }),
+  tool({ ...read, pin: view, name: "list_recent_releases", description: "The Overview's recently completed releases: the five most recently completed on active projects, newest first, each with its completed day, who recorded the completing deployment and its PROD release note download when offered.",
+    input: z.object({}), run: (v) => recentlyCompleted(v) }),
   tool({ ...read, pin: { id: "releaseId", of: pinOf.release }, name: "get_release", description: "A release and where it is in Dev, QA, UAT and Prod: by releaseId, or by project key and version.",
     // The ref is checked before the read, so a malformed call is refused whatever the viewer can see.
     input: releaseRef, run: async (v, a) => { checkReleaseRef(a); return (await listReleases(v)).find((r) => isRelease(r, a)) ?? null; } }),
+  // 158 AC-5: the note's fields and download, read as the route reads them. 161: pinned by releaseId, keeping env.
+  tool({ ...read, pin: { id: "releaseId", of: pinOf.note, keep: ["env"] }, name: "get_release_note",
+    description: "The PROD or UAT release note of a release (env prod or uat), by releaseId or by project key and version: the fields amax fills into the Word template, and download, the path of the .docx. offered false gives the reason (PROD needs a completed Prod release, UAT a deployment to UAT). URLs, issue types and known issues aren't held by amax: the author fills them in.",
+    input: releaseRef.extend({ env: NoteEnv }), offers: noteOffers, run: async (v, a) => { checkReleaseRef(a); return releaseNoteOf(v, a, a.env); } }),
   tool({ name: "create_project", description: "Create a project. Key: 2-10 capitals, e.g. CON.", scope: "write", permission: "delivery:project:create",
     input: z.object({ key: z.string(), name: z.string(), client: z.string(), billing: z.enum(["fixed", "t&m", "retainer", "internal"]) }),
     service: createProject, run: (v, a, s = "mcp") => createProject(ctxFor(v, s), a) }),

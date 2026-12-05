@@ -3,7 +3,7 @@ import type { OverviewWaiting } from "@amax/core";
 import { byAttention } from "../lib/overview";
 
 const item = (id: string, since: string, snoozeDays?: number): OverviewWaiting =>
-  ({ id, title: id, detail: null, context: "", raisedBy: "amax", agent: true, since, action: "", prompt: "", pin: { label: id, tool: "t", args: {} }, ...(snoozeDays ? { snoozeDays } : {}) });
+  ({ id, group: snoozeDays ? "alert" : "decision", title: id, detail: null, context: "", raisedBy: "amax", agent: true, since, action: "", prompt: "", pin: { label: id, tool: "t", args: {} }, ...(snoozeDays ? { snoozeDays } : {}) });
 
 // 116 final pass (AC-5): a nudge leads "Waiting on you", so six older decisions never push it out of view.
 describe("116 AC-5 the order of Waiting on you", () => {

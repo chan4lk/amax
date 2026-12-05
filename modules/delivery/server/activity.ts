@@ -37,10 +37,15 @@ export function byLine(r: { actor_kind: string; actor_id: string; actor_name: un
   return first(r.actor_name) ?? "Someone";
 }
 
+// 157 review: one definition of an agent's line, for the mapper and the agentOnly filter alike.
+const AGENT_KINDS = ["agent", "service", "system"] as const;
+const isAgent = (kind: string) => (AGENT_KINDS as readonly string[]).includes(kind);
+const agentOnlySql = sql`a.actor_kind in (${sql.join(AGENT_KINDS.map((k) => sql`${k}`), sql`, `)})`;
+
 const item = (r: Record<string, unknown>): ActivityItem => {
   const by = byLine(r as never);
   return {
-    id: r.id as string, at: new Date(r.at as string).toISOString(), by, agent: r.actor_kind !== "user", text: r.text as string, detail: (r.detail as string | null) ?? null,
+    id: r.id as string, at: new Date(r.at as string).toISOString(), by, agent: isAgent(r.actor_kind as string), text: r.text as string, detail: (r.detail as string | null) ?? null,
     pin: { label: `${by} ${r.text as string}`.slice(0, 80), tool: "get_activity", args: { id: r.id as string } },
   };
 };
@@ -59,8 +64,9 @@ const read = <T>(viewer: Viewer, fn: (tx: Tx) => Promise<T>) => {
   return withTenant(getRuntime().db, viewer.tenantId, fn);
 };
 
-/** The newest feed lines (the Overview card). */
-export const listActivity = (viewer: Viewer, limit = 8) => read(viewer, async (tx) => (await tx.execute(select(sql`true`, Math.min(Math.max(limit, 1), 50)))).map(item));
+/** The newest feed lines; `agentOnly` keeps the lines agents, services and the system wrote (the Overview card, 157). */
+export const listActivity = (viewer: Viewer, limit = 8, opts: { agentOnly?: boolean } = {}) =>
+  read(viewer, async (tx) => (await tx.execute(select(opts.agentOnly ? agentOnlySql : sql`true`, Math.min(Math.max(limit, 1), 50)))).map(item));
 
 /** One feed line, for its pin. */
 export const getActivity = (viewer: Viewer, id: string) => read(viewer, async (tx) => (await tx.execute(select(sql`a.id = ${id}`, 1))).map(item)[0] ?? null);

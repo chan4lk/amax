@@ -92,6 +92,10 @@ export async function isVerifiedEmailOf(tx: Tx, userId: string, provider: GitPro
 export const gitIdentitiesOf = async (tx: Tx, userId: string) =>
   (await tx.execute(sql`select * from auth.git_identity where user_id = ${userId} order by provider, login, email`)).map(identity);
 
+/** 164: everyone who holds a GitHub login in this workspace, by user id. */
+export const githubUserIds = async (tx: Tx) =>
+  new Set((await tx.execute(sql`select distinct user_id from auth.git_identity where provider = 'github'`)).map((r) => r.user_id as string));
+
 /** One identity gone; what it was, or null when there was none. */
 export const unlinkGitIdentity = async (tx: Tx, id: string) => {
   const [r] = await tx.execute(sql`delete from auth.git_identity where id = ${id} returning *`);

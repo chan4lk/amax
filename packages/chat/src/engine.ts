@@ -6,6 +6,7 @@ import type { Pin } from "./pins";
 import { resolvePins } from "./resolve";
 import { CHOICE_INSTRUCTIONS, CHOICE_TOOL, choiceTool } from "./choices";
 import { ANSWER_INSTRUCTIONS, ANSWER_TOOL, answerTool, type Answers } from "./answers";
+import { turnOffers, type TurnOffers, type TurnRead } from "./offers";
 import { checkInput, withEdits, type Edits, type FieldCheck } from "./edits";
 import { entityZone } from "@amax/workflows";
 import { CancelledByKeyError, claimKey, currentTrace, KEY_DAYS, keyedOutcome, logError, lookupKey, ReplayedError, retryable, traceStep, traceStepOrFail, UndeclaredWriteError, withIdempotency, withTrace, type KeyedRun } from "@amax/core/server";
@@ -33,7 +34,8 @@ export type PendingAction = { id: string; tool: string; title: string; input: Re
 export type Highlight = { text: string; field: string; index: number };
 /** `pins`: the turn's pins as read (059), in the order sent: labels refreshed, old ones moved onto ids. */
 /** `answers` (084): quick replies for the question the reply asks, shown as buttons until the next message. */
-export type ChatTurn = { conversationId: string; reply: string; toolsRun: string[]; pending: PendingAction[]; highlights: Highlight[]; pins: Pin[]; answers?: Answers; show?: string; files?: FileRef[]; changed?: PendingAction[]; dropped?: string[] };
+/** `downloads`, `pinOffers` (159): what the turn's reads offer, from their results, never from the model's text. */
+export type ChatTurn = { conversationId: string; reply: string; toolsRun: string[]; pending: PendingAction[]; highlights: Highlight[]; pins: Pin[]; answers?: Answers; show?: string; files?: FileRef[]; changed?: PendingAction[]; dropped?: string[] } & TurnOffers;
 
 const INSTRUCTIONS = `You are amax, the assistant inside an ERP for software and professional-services companies.
 You help busy people who know their work. Read the whole conversation and work out what they mean, including short follow-ups
@@ -204,6 +206,7 @@ async function runTurn(db: Db, registry: Registry, viewer: Viewer, opts: { conve
   const convo = await load(db, viewer, opts.conversationId);
   await traceStep({ kind: "turn", recordId: convo.id, detail: { pins: opts.pins?.length ?? 0, intent: opts.intent?.id ?? null } });
   const pending: PendingAction[] = [];
+  const reads: TurnRead[] = [];
   let show: string | undefined;
   const files: FileRef[] = [];
   const tools: Tool[] = registry.toolsFor(viewer).map((t) => ({
@@ -214,6 +217,7 @@ async function runTurn(db: Db, registry: Registry, viewer: Viewer, opts: { conve
     run: async (input: Record<string, unknown>) => {
       if (t.scope !== "write") {
         const out = await registry.call(viewer, t.name, input, { source: "chat" });
+        reads.push({ tool: t, input, result: out });
         show = showOf(out) ?? show;
         const file = fileOf(out);
         if (file) files.push(file);
@@ -257,7 +261,7 @@ async function runTurn(db: Db, registry: Registry, viewer: Viewer, opts: { conve
   await append(db, viewer, convo.id, { messages: result.messages.slice(convo.messages.length), pending, title: titleFrom(opts.text), pins });
   const kept = changed.filter((c) => !dropped.includes(c.id));
   return { conversationId: convo.id, reply: result.text.trim() || echoOf(kept, dropped.length), toolsRun: result.toolsRun.filter((n) => n !== CHOICE_TOOL && n !== ANSWER_TOOL && !pending.some((p) => p.tool === n)), pending, highlights: highlightsFor(opts.text, pending), pins, show, files, changed: kept, dropped,
-    ...(answers && !pending.length ? { answers } : {}) };
+    ...turnOffers(reads, pins), ...(answers && !pending.length ? { answers } : {}) };
 }
 
 /** What happened to a card: confirmed (the write ran), cancelled, failed for good, or unknown. */

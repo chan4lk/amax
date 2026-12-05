@@ -1,0 +1,10 @@
+{
+  "change": "158-release-note-export",
+  "phase": "verify",
+  "branch": "",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-03T11:37:45Z"},
+    "tasks": {"status":"done","at":"2026-12-03T11:40:49Z"},
+    "verify": {"status":"done","at":"2026-12-03T15:15:59Z"}
+  }
+}

@@ -2,50 +2,63 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { OverviewWaiting } from "@amax/core";
+import { foldWaiting, OVERVIEW_RELEASES, waitingCount, type OverviewGroupHead, type OverviewWaiting } from "@amax/core";
 import { openChat, PinButton } from "@amax/ui";
 import { useSnoozed } from "./useSnoozed";
-
-const waited = (since: string, now: number) => {
-  const h = Math.max(0, Math.round((now - new Date(since).getTime()) / 3_600_000));
-  return h < 24 ? `${h} h` : `${Math.round(h / 24)} d`;
-};
+import { DecisionRow, selectable, SummarySection } from "./WaitingGroup";
+import { AlertCard, ReleaseRow } from "./SummaryRows";
 
 const SHOWN = 6;
 
-// 068 AC-3: decisions waiting on the viewer, oldest first. Every action opens chat with the record
-// pinned and a prompt filled in; chat runs any write after the pending-action confirm (rule 1).
-export function WaitingTable({ items: given, now, viewerId }: { items: OverviewWaiting[]; now: number; viewerId: string }) {
+// 068 AC-3: what waits on the viewer, oldest first. Every action opens chat with the record pinned and a prompt filled
+// in; chat runs any write after the pending-action confirm (rule 1).
+// 163: three sections in one card (Pending decisions, Active alerts, Recently completed releases), a list rather than a
+// table, so it never scrolls sideways. Alerts lead in the six (116); releases are apart, at most what Delivery sends.
+export function WaitingTable({ items: given, groups = [], now, viewerId }: { items: OverviewWaiting[]; groups?: OverviewGroupHead[]; now: number; viewerId: string }) {
   const { hidden, snooze } = useSnoozed(viewerId);
-  const all = given.filter((i) => !hidden(i.id));
-  const items = all.slice(0, SHOWN);
+  // 164 review round 2: folds count after the person's snoozes, so snoozing a named alert brings the next one forward.
+  const all = foldWaiting(given.filter((i) => i.group !== "release"), hidden);
+  const shown = all.slice(0, SHOWN);
+  const pending = shown.filter(selectable);
+  const alerts = shown.filter((i) => !selectable(i));
+  // Review: both headers count everything waiting in their section, not only what fits in the six.
+  const waitingDecisions = all.filter(selectable).length;
+  // 164 final pass: a folded "N more" alert counts as the N it stands for.
+  const total = all.reduce((n, i) => n + waitingCount(i), 0);
+  const activeAlerts = total - waitingDecisions;
+  const releases = given.filter((i) => i.group === "release").slice(0, OVERVIEW_RELEASES);
+  const head = groups.find((g) => g.group === "release");
   const [picked, setPicked] = useState<string[]>([]);
-  // 116 final pass: a nudge isn't a decision, so it is never selected or approved in bulk.
-  const decisions = items.filter((i) => !i.snoozeDays);
-  const chosen = decisions.filter((i) => picked.includes(i.id));
+  const chosen = pending.filter((i) => picked.includes(i.id));
   const toggle = (id: string, on: boolean) => setPicked((p) => (on ? [...p, id] : p.filter((x) => x !== id)));
   const ask = (rows: OverviewWaiting[], prompt: string) => { for (const r of rows) openChat({ pin: r.pin }); openChat({ prompt }); };
   return (
     <div className="card flush waiting">
-      <div className="card-head"><h2>Waiting on you</h2><div className="actions">
-        <button type="button" className="btn primary" disabled={!chosen.length} onClick={() => ask(chosen, `Approve these ${chosen.length} decisions`)}>Approve selected</button>
-      </div></div>
-      {items.length ? (
-        <div className="scroll-x"><table className="tbl">
-          <thead><tr><th className="sel"><input type="checkbox" aria-label="Select all decisions" checked={decisions.length > 0 && chosen.length === decisions.length} onChange={(e) => setPicked(e.target.checked ? decisions.map((i) => i.id) : [])} /></th><th>Decision</th><th>Project</th><th>Raised by</th><th>Waiting</th><th className="num">Action</th></tr></thead>
-          <tbody>{items.map((i) => (
-            <tr key={i.id} className="pinnable">
-              <td className="sel">{!i.snoozeDays && <input type="checkbox" aria-label={`Select: ${i.title}`} checked={picked.includes(i.id)} onChange={(e) => toggle(i.id, e.target.checked)} />}</td>
-              <td><b>{i.title}</b>{i.detail && <small>{i.detail}</small>}</td>
-              <td>{i.context}</td>
-              <td><span className={i.agent ? "chip agent" : "chip"}>{i.raisedBy}</span></td>
-              <td>{i.snoozeDays ? "New" : <time dateTime={i.since}>{waited(i.since, now)}</time>}</td>
-              <td className="num"><span className="when"><button type="button" className="btn sm" title="Ask amax" onClick={() => ask([i], i.prompt)}>{i.action}</button>{i.snoozeDays && <button type="button" className="btn sm" onClick={() => snooze(i.id, i.snoozeDays!)}>Not now<span className="sr"> ({i.snoozeDays} days): {i.title}</span></button>}<PinButton pin={i.pin} /></span></td>
-            </tr>
-          ))}</tbody>
-        </table></div>
-      ) : <p className="muted empty-line">Nothing is waiting on you.</p>}
-      {all.length > SHOWN && <p className="muted empty-line">Oldest {SHOWN} of {all.length} shown. Ask amax for the rest, or open <Link href="/suggestions">Suggestions</Link>.</p>}
+      <div className="card-head"><h2>Overall summary</h2></div>
+      {!shown.length && !releases.length && <p className="muted empty-line">Nothing is waiting on you.</p>}
+      {pending.length > 0 && (
+        <SummarySection id="os-decisions" title="Pending decisions" count={waitingDecisions} end={<>
+          <label className="os-all"><input type="checkbox" aria-label="Select all decisions and approvals" checked={chosen.length === pending.length} onChange={(e) => setPicked(e.target.checked ? pending.map((i) => i.id) : [])} />Select all</label>
+          <button type="button" className="btn primary sm" disabled={!chosen.length} onClick={() => ask(chosen, `Approve these ${chosen.length} items`)}>Approve selected</button>
+        </>}>
+          <ul className="os-list">{pending.map((i) => <DecisionRow key={i.id} i={i} now={now} picked={picked.includes(i.id)} toggle={(on) => toggle(i.id, on)} ask={() => ask([i], i.prompt)} />)}</ul>
+        </SummarySection>
+      )}
+      {alerts.length > 0 && (
+        <SummarySection id="os-alerts" title="Active alerts" count={activeAlerts}>
+          <div className="os-alerts">{alerts.map((i) => <AlertCard key={i.id} i={i} ask={() => ask([i], i.prompt)} snooze={() => snooze(i.id, i.snoozeDays ?? 0)} />)}</div>
+        </SummarySection>
+      )}
+      {/* Review round 1: the six are decisions and alerts together, so the note about the rest sits under both. */}
+      {all.length > SHOWN && <p className="os-foot os-more">Oldest {SHOWN} of {total} shown. Ask amax for the rest, or open <Link href="/suggestions">Suggestions</Link>.</p>}
+      {releases.length > 0 && (
+        <SummarySection id="os-releases" title="Recently completed releases" count={releases.length} end={<>
+          {head?.href && <Link className="os-viewall" href={head.href}>View all<span className="sr"> completed releases</span></Link>}
+          {head && <PinButton pin={head.pin} inline />}
+        </>}>
+          <ul className="os-list">{releases.map((i) => <ReleaseRow key={i.id} i={i} />)}</ul>
+        </SummarySection>
+      )}
     </div>
   );
 }

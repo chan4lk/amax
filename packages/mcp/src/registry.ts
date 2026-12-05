@@ -67,6 +67,13 @@ export function checkPinSpec(t: Pick<RegisteredTool, "name" | "scope" | "input" 
   if (t.scope !== "read") throw new Error(`MCP tool "${t.name}" resolves pins but isn't a read tool`);
   if (t.pin === "view") return;
   if (!uuidField(t.input, t.pin.id)) throw new Error(`MCP tool "${t.name}" resolves pins but has no id path: its input "${t.pin.id}" must be a UUID`);
+  const shape = (t.input as { shape?: Record<string, unknown> }).shape ?? {};
+  for (const k of t.pin.keep ?? []) if (!(k in shape) || k === t.pin.id) throw new Error(`MCP tool "${t.name}" keeps "${k}" on its pins, which isn't another input of it`);
+}
+
+/** 161 review: a record pin's arguments once it names its record by id: the id, plus what its spec keeps from `from`. */
+export function pinArgs(spec: { id: string; keep?: string[] }, id: string, from: Record<string, unknown>): Record<string, unknown> {
+  return { [spec.id]: id, ...Object.fromEntries((spec.keep ?? []).filter((k) => from[k] !== undefined).map((k) => [k, from[k]])) };
 }
 
 export function createRegistry(modules: Registrable[]) {

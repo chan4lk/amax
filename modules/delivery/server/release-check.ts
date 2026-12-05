@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ScopeError } from "@amax/auth";
 import { contextFor, defineService, isSystemContext, type Emitted } from "@amax/core/server";
 import { cron, defineWorkflow, step } from "@amax/workflows";
-import { clockOf } from "./queries";
+import { clockOf } from "./clock";
 import { statusAt, writeStatus, zoneOf } from "./release-tracking";
 
 type Moved = { project: string; version: string; from: string; to: string };

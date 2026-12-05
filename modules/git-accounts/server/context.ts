@@ -5,6 +5,10 @@ import { withTenant, type Tx } from "@amax/db";
 export const READ = "git-accounts:read";
 export const CONNECT = "git-accounts:connect";
 export const UNLINK = "git-accounts:unlink";
+/** 164 AC-4: everyone's GitHub state; granted to no role, so only an Admin holds it. */
+export const EVERYONE = "git-accounts:everyone";
+/** 164 AC-6: remind someone to connect GitHub, limited to the people whose alert the sender sees. */
+export const REMIND = "git-accounts:remind";
 
 export const ctxFor = (viewer: Viewer, source: Source = "ui"): ServiceContext => contextForViewer(viewer, source);
 

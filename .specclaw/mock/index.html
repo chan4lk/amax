@@ -4718,6 +4718,363 @@ specclaw/074-audit-filters 9d02b11 → CON: applied
   </div>
 </section>
 
+<!-- ================= 157 Overview live insight ================= -->
+<section data-change="157-overview-live-insight" id="157-overview-live-insight" data-roles="all" data-title="Overview: live, submitted hours, agent activity" data-nav="no" data-parent="001-amax-foundation">
+  <h1>Overview: live cards, submitted hours, agent activity</h1>
+  <p class="lede">157 (SCRUM-7, 8, 9, 17): the Overview refreshes itself, drops Ready to invoice, counts only submitted hours and shows only what agents did. Fictional data.</p>
+  <h2 style="margin-top:20px">1. Tickets: two cards, refreshed on focus and every minute</h2>
+  <div class="tickets" style="margin-bottom:0">
+    <div class="ticket t-violet"><div class="k">Hours this week</div><div class="v">141.5</div><div class="p">64% of 141.5 h logged by agents<div class="bar" aria-hidden="true"><i style="width:64%"></i></div></div></div>
+    <div class="ticket t-violet"><div class="k">Proposals in flight</div><div class="v">37</div><div class="p">18 building, 9 verified</div></div>
+  </div>
+  <p class="muted" style="font-size:12.5px">Ready to invoice is hidden (SCRUM-8): finance's overview hook isn't registered; switching it back is one line.</p>
+  <h2 style="margin-top:20px">2. Hours logged: submitted and approved weeks only, with a tooltip</h2>
+  <div class="card">
+    <div class="card-head"><h2>Hours logged</h2><span class="chip">Submitted and approved</span></div>
+    <svg viewBox="0 0 700 180" role="img" aria-label="Hours logged per week, weeks 39 to 42, submitted and approved only" style="width:100%;max-width:700px">
+      <polyline fill="none" stroke="var(--agent)" stroke-width="3" points="60,120 240,100 420,80 600,95"/>
+      <polyline fill="none" stroke="var(--person)" stroke-width="3" stroke-dasharray="6 4" points="60,140 240,135 420,130 600,138"/>
+      <circle cx="420" cy="80" r="7" fill="var(--agent)" stroke="currentColor" stroke-width="2"><title>W41: 96 h (Logged by agents 61 h, Logged by people 35 h)</title></circle>
+      <rect x="150" y="26" width="410" height="30" rx="6" fill="#1D1B2E"/><text x="162" y="46" fill="#fff" font-size="13">W41: 96 h (Logged by agents 61 h, Logged by people 35 h)</text>
+    </svg>
+    <div class="legend"><span><i style="background:var(--agent)"></i>Logged by agents</span><span><i style="background:repeating-linear-gradient(90deg,var(--person) 0 5px,transparent 5px 9px)"></i>Logged by people</span></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12.5px">The focused point (Tab key) shows the same tooltip. Draft weeks don't count, so this week's point fills in as people submit.</p>
+  </div>
+  <h2 style="margin-top:20px">3. Agent activity: agents only, last 10</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+    <div class="card">
+      <div class="card-head"><h2>Agent activity</h2><span class="chip agent">3 running</span></div>
+      <ul class="feed">
+        <li><span class="av ai">AI</span><div><p><span class="by">Claude for Nimal</span> finished task 3 of CON-014 Invoice export</p><small>1.5 h logged from commit a91f3c2</small></div><time>4 min</time></li>
+        <li><span class="av ai">AI</span><div><p><span class="by">specclaw</span> verified CON-012 SSO token refresh</p><small>4 of 4 criteria pass, tagged v2.4.0</small></div><time>Tue</time></li>
+        <li><span class="av ai">AI</span><div><p><span class="by">Claude for Kasun</span> proposed FLT-015 Bulk upload</p><small>5 acceptance criteria, estimated 11 h</small></div><time>Mon</time></li>
+      </ul>
+      <p class="muted" style="margin:8px 0 0;font-size:12.5px">"Ayesha promoted Contoso v2.4.0 to QA" no longer shows here: a person did it. "3 running" = agent jobs switched on.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Agent activity</h2></div>
+      <p class="muted" style="margin:0">No agent activity yet</p>
+      <p class="muted" style="margin:8px 0 0;font-size:12.5px">Empty state; no badge when no agent job is on.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 158 Release note export ================= -->
+<section data-change="158-release-note-export" id="158-release-note-export" data-roles="admin leadership pm engineer" data-title="Export release note" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Export a release note (PROD and UAT)</h1>
+  <p class="lede">158 (SCRUM-13): a release's page downloads its release note as a Word file, filled from the company template. Fictional data (Orbit Notes).</p>
+  <h2 style="margin-top:20px">1. Release page · ORB v0.12.0 (Completed)</h2>
+  <div class="card">
+    <div class="card-head"><h2>Deployments</h2><div class="actions" style="margin-left:auto"><span class="muted" style="font-size:12.5px">Export release note</span> <button class="btn sm" type="button">PROD .docx</button> <button class="btn sm" type="button">UAT .docx</button></div></div>
+    <p class="muted" style="margin:0;font-size:13px">Prod · Nov 20 · deployed by Ravi Perera (fictional) · UAT · Nov 17 · deployed by Ayesha Rahman (fictional)</p>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>ORB v0.13.0 (In progress)</h2><div class="actions" style="margin-left:auto"><button class="btn sm" type="button" disabled aria-describedby="orb13why">PROD .docx</button> <button class="btn sm" type="button">UAT .docx</button></div></div>
+    <p class="muted" id="orb13why" style="margin:0;font-size:12.5px">A PROD release note is offered once the release is completed.</p>
+  </div>
+  <h2 style="margin-top:20px">2. The downloaded file: Orbit Notes_PROD Release Note_v0.12.0.docx</h2>
+  <table class="tbl" style="max-width:720px"><thead><tr><th>Template part</th><th>Filled with</th></tr></thead><tbody>
+    <tr><td>Cover</td><td>Orbit Notes · v0.12.0 · Nov 20, 2026</td></tr>
+    <tr><td>Document control</td><td>Prepared by Maya Fernando (fictional) · Dec 3, 2026</td></tr>
+    <tr><td>Scope</td><td>ORB-048 Shared notebooks · ORB-051 Offline drafts · ORB-052 Tag search</td></tr>
+    <tr><td>Deployment</td><td>Prod · Nov 20, 2026 · Ravi Perera</td></tr>
+    <tr><td>Environment URL, issue type, priority, known issues</td><td class="muted">Left blank for the author</td></tr>
+  </tbody></table>
+  <h2 style="margin-top:20px">3. In chat</h2>
+  <div class="card"><div class="card-head"><h2>amax chat</h2><span class="chip">Orbit Notes · v0.12.0</span></div>
+    <p style="margin:0"><b>You:</b> Give me the PROD release note for ORB v0.12.0</p>
+    <p style="margin:6px 0 0"><b>amax:</b> Here it is: 3 proposals, deployed to Prod on Nov 20 by Ravi Perera. <a href="#158-release-note-export">Download .docx</a></p></div>
+</section>
+
+<!-- ================= 159 Chat gives the note's download and offers pins ================= -->
+<section data-change="159-note-download-pins-running-agents" id="159-note-download-pins-running-agents" data-roles="admin leadership pm engineer" data-title="Chat note download and pins" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Chat gives the release note's download, and offers pins</h1>
+  <p class="lede">159: a release note answer ends with a download button from the tool's result, then pin chips for what chat just read. Fictional data (Orbit Notes).</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <div class="card"><div class="card-head"><h2>amax chat · before 159</h2></div>
+      <p style="margin:0"><b>You:</b> Give me the PROD release note for ORB v0.12.0</p>
+      <p style="margin:6px 0 0"><b>amax:</b> The PROD release note for Orbit Notes v0.12.0 is ready: 3 proposals, deployed to Prod on Nov 20 by Ravi Perera. [Download](/api/delivery/releases/…/note?env=prod)</p>
+      <p class="muted" style="margin:10px 0 0;font-size:12.5px">The link shows as plain text, or isn't there at all.</p></div>
+    <div class="card"><div class="card-head"><h2>amax chat · after 159</h2><span class="chip">Orbit Notes · v0.12.0</span></div>
+      <p style="margin:0"><b>You:</b> Give me the PROD release note for ORB v0.12.0</p>
+      <div style="margin:6px 0 0"><span class="chip" style="font-size:11px">get_release_note</span></div>
+      <p style="margin:6px 0 0"><b>amax:</b> The PROD release note for <a href="#159-note-download-pins-running-agents">Orbit Notes v0.12.0</a> is ready: 3 proposals, deployed to Prod on Nov 20 by Ravi Perera. URLs and known issues are left for you to fill in.</p>
+      <p style="margin:8px 0 0"><a class="btn sm primary" href="#159-note-download-pins-running-agents" aria-label="Download PROD .docx release note for v0.12.0">Download PROD .docx</a></p>
+      <div role="group" aria-label="Suggested pins" style="margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="chip" type="button" aria-label="Pin Orbit Notes v0.12.0 to chat"><span aria-hidden="true">+</span> Pin Orbit Notes v0.12.0</button>
+        <button class="chip" type="button" aria-label="Pin PROD release note · Orbit Notes v0.12.0 to chat"><span aria-hidden="true">+</span> Pin PROD release note · Orbit Notes v0.12.0</button>
+      </div></div>
+  </div>
+  <div class="card"><div class="card-head"><h2>When the note isn't offered</h2><span class="chip">Orbit Notes · v0.13.0</span></div>
+    <p style="margin:0"><b>You:</b> Release note for ORB v0.13.0, PROD</p>
+    <p style="margin:6px 0 0"><b>amax:</b> A PROD release note is offered once the release is completed. v0.13.0 is in progress; its UAT note is ready if you want that.</p>
+    <div role="group" aria-label="Suggested pins" style="margin:8px 0 0"><button class="chip" type="button" aria-label="Pin Orbit Notes v0.13.0 to chat"><span aria-hidden="true">+</span> Pin Orbit Notes v0.13.0</button></div>
+    <p class="muted" style="margin:10px 0 0;font-size:12.5px">No download button. The release still offers its pin.</p></div>
+  <h2 style="margin-top:20px">Overview · "N running" shows which agents</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <div class="card"><div class="card-head"><h2>Agent activity</h2><a class="chip agent" href="#159-note-download-pins-running-agents" aria-describedby="m159jobs">4 running<span class="sr"> agent jobs: see which</span></a><span class="muted" style="font-size:12px">+ pin</span></div>
+      <div id="m159jobs" role="tooltip" style="border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;font-size:12.5px;max-width:320px">
+        <b>Agent jobs on</b>
+        <ul style="margin:6px 0 0;padding-left:18px">
+          <li>Timesheet nudges · next 10:00</li>
+          <li>Proposal hours check · next 10:00</li>
+          <li>Inbox scan · next 11:00</li>
+          <li>Payroll changes · next Mon 06:00</li>
+        </ul>
+      </div>
+      <p class="muted" style="margin:10px 0 0;font-size:12.5px">Shown on hover or keyboard focus. The badge links to the Agent jobs card on Suggestions; its pin stays beside it.</p></div>
+    <div class="card"><div class="card-head"><h2>Suggestions · Agent jobs</h2><span class="muted" style="font-size:12.5px">4 of 6 on</span></div>
+      <table class="tbl"><thead><tr><th>Job</th><th>Runs</th><th>Status</th></tr></thead><tbody>
+        <tr><td><b>Timesheet nudges</b><small>Last ran 09:00 · Next 10:00</small></td><td>Hourly</td><td><span class="chip good">On</span></td></tr>
+        <tr><td><b>Proposal hours check</b><small>Last ran 09:00 · Next 10:00</small></td><td>Hourly</td><td><span class="chip good">On</span></td></tr>
+        <tr><td><b>Inbox scan</b><small>Last ran 10:00 · Next 11:00</small></td><td>Hourly</td><td><span class="chip good">On</span></td></tr>
+        <tr><td><b>Payroll changes</b><small>Last ran Mon 06:00 · Next Mon 06:00</small></td><td>Mondays 06:00</td><td><span class="chip good">On</span></td></tr>
+        <tr><td><b>Experience fixes</b><small>Not run yet</small></td><td>Daily 07:00</td><td><span class="chip warn">Paused</span></td></tr>
+        <tr><td><b>Release readiness</b><small>Last ran Nov 28</small></td><td>Daily 08:00</td><td><span class="chip warn">Paused</span></td></tr>
+      </tbody></table>
+      <p class="muted" style="margin:10px 0 0;font-size:12.5px">The link lands here (<code>#agent-jobs</code>). Jobs that are on come first.</p></div>
+  </div>
+</section>
+
+<!-- ================= 160 Top contributor: Shipped and Time tabs ================= -->
+<section data-change="160-top-contributor-tabs" id="160-top-contributor-tabs" data-roles="all" data-title="Top contributor tabs" data-nav="no" data-parent="001-amax-foundation">
+  <style>[id="160-top-contributor-tabs"] .seg [aria-selected="true"]{background:var(--card);color:#5B44D6;font-weight:600;box-shadow:0 1px 2px rgba(40,30,110,.08),0 4px 12px -6px rgba(40,30,110,.25)}</style>
+  <h1>Delivery performance: top contributor by Shipped and by Time</h1>
+  <p class="lede">160 (SCRUM-10, 11): the top contributor is ranked two ways, by proposals shipped to Prod and by hours logged, this month. Fictional data.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <div class="card">
+      <div class="card-head"><h2>Delivery performance</h2><button class="btn sm" type="button" aria-label="Add Delivery performance to chat">Pin</button></div>
+      <div class="seg" role="tablist" aria-label="Top contributor by" style="margin-top:14px"><button role="tab" aria-selected="true" tabindex="0">Shipped</button><button role="tab" aria-selected="false" tabindex="-1">Time</button></div>
+      <div role="tabpanel" class="person"><span class="av lg a3">NS</span><div><small>Top contributor this month</small><b>Nimal Silva</b><small>4 proposals shipped to Prod</small></div><button class="btn sm" type="button" aria-label="Add Shipped leaders this month to chat" style="margin-left:auto">Pin</button></div>
+      <div class="row" style="margin-top:18px"><span class="muted" style="font-size:13.5px">Proposals shipped to Prod this month</span><span class="up">↑ 12.6%</span></div>
+      <div class="big" style="margin:4px 0 0">23</div>
+      <p class="muted" style="margin:8px 0 0;font-size:12.5px">Shipped (default): proposals the person owns that reached Prod this month, by the same In Prod rule as the 23.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Delivery performance</h2><button class="btn sm" type="button" aria-label="Add Delivery performance to chat">Pin</button></div>
+      <div class="seg" role="tablist" aria-label="Top contributor by" style="margin-top:14px"><button role="tab" aria-selected="false" tabindex="-1">Shipped</button><button role="tab" aria-selected="true" tabindex="0">Time</button></div>
+      <div role="tabpanel" class="person"><span class="av lg a4">AR</span><div><small>Top contributor this month</small><b>Ayesha Rahman</b><small>142.5 h logged this month, 61 h by agents for them</small></div><button class="btn sm" type="button" aria-label="Add Hours leaders this month to chat" style="margin-left:auto">Pin</button></div>
+      <div class="row" style="margin-top:18px"><span class="muted" style="font-size:13.5px">Proposals shipped to Prod this month</span><span class="up">↑ 12.6%</span></div>
+      <div class="big" style="margin:4px 0 0">23</div>
+      <p class="muted" style="margin:8px 0 0;font-size:12.5px">Time: hours logged this month, agents' hours for the person included, among the people whose hours you can see.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Delivery performance</h2></div>
+      <div class="seg" role="tablist" aria-label="Top contributor by" style="margin-top:14px"><button role="tab" aria-selected="true" tabindex="0">Shipped</button><button role="tab" aria-selected="false" tabindex="-1">Time</button></div>
+      <div role="tabpanel" class="person"><div><small>Top contributor this month</small><b style="font-size:15px;font-weight:500" class="muted">No completed proposals this month</b></div></div>
+      <p class="muted" style="margin:8px 0 0;font-size:12.5px">Empty states: "No completed proposals this month" and "No hours logged this month". Without access to Time, only Shipped shows and there's no tab list. If Time fails to load, its tab says "Couldn't load".</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 162 Overall summary: grouped, with recently completed releases ================= -->
+<section data-change="162-overall-summary" id="162-overall-summary" data-roles="all" data-title="Overall summary" data-nav="no" data-parent="001-amax-foundation">
+  <style>[id="162-overall-summary"] tr.grp th{background:var(--sunken);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);text-align:left;padding:8px 16px}</style>
+  <h1>Overall summary: what waits on you, grouped, then recently completed releases</h1>
+  <p class="lede">162 (SCRUM-12): "Waiting on you" becomes "Overall summary". Rows sit under Decisions, Approvals and Alerts, then the five latest completed releases, each with an Export. Fictional data.</p>
+  <div class="card flush">
+    <div class="card-head"><h2>Overall summary</h2><div class="actions"><button class="btn primary" type="button" disabled>Approve selected</button></div></div>
+    <div class="scroll-x"><table class="tbl">
+      <thead><tr><th class="sel"><input type="checkbox" aria-label="Select all decisions and approvals"></th><th>Item</th><th>Project</th><th>Raised by</th><th>Waiting</th><th class="num">Action</th></tr></thead>
+      <tbody>
+        <tr class="grp"><th colspan="6" scope="rowgroup">Decisions</th></tr>
+        <tr><td class="sel"><input type="checkbox" aria-label="Select: v1.8.0 failed in UAT"></td><td><b>v1.8.0 failed in UAT</b><small>Smoke test "upload over 20 MB" failed, run 1190</small></td><td>Fleet Tracker</td><td><span class="chip">Pipeline</span></td><td>2 d</td><td class="num"><button class="btn sm" type="button">Retry UAT</button></td></tr>
+        <tr><td class="sel"><input type="checkbox" aria-label="Select: Approve proposal FLT-015 Bulk upload"></td><td><b>Approve proposal FLT-015 Bulk upload</b><small>5 tasks, estimated 11 h</small></td><td>Fleet Tracker</td><td><span class="chip agent">Claude for Kasun</span></td><td>1 d</td><td class="num"><button class="btn sm" type="button">Review</button></td></tr>
+      </tbody>
+      <tbody>
+        <tr class="grp"><th colspan="6" scope="rowgroup">Approvals</th></tr>
+        <tr><td class="sel"><input type="checkbox" aria-label="Select: W42 timesheets"></td><td><b>W42 timesheets</b><small>3 submitted, 87.5 h, 64% from agents</small></td><td>3 people</td><td><span class="chip">Time</span></td><td>3 d</td><td class="num"><button class="btn sm" type="button">Review</button></td></tr>
+      </tbody>
+      <tbody>
+        <tr class="grp"><th colspan="6" scope="rowgroup">Alerts</th></tr>
+        <tr><td class="sel"></td><td><b>Connect your GitHub account</b><small>Commits you push can then log your hours</small></td><td>You</td><td><span class="chip">Git accounts</span></td><td>New</td><td class="num"><button class="btn sm" type="button">Connect</button> <button class="btn sm" type="button">Not now</button></td></tr>
+      </tbody>
+      <tbody>
+        <tr class="grp"><th colspan="6" scope="rowgroup">Recently completed releases</th></tr>
+        <tr><td class="sel"></td><td><b>Orbit Notes v0.12.0</b><small>Completed Nov 20 · released by Ravi Perera</small></td><td>Orbit Notes</td><td><span class="chip">Ravi Perera</span></td><td><time>Nov 20</time></td><td class="num"><a class="btn sm" href="#162-overall-summary" aria-label="Export PROD release note for Orbit Notes v0.12.0">Export</a></td></tr>
+        <tr><td class="sel"></td><td><b>Contoso Portal v2.4.0</b><small>Completed Nov 14 · released by Claude for Ayesha</small></td><td>Contoso Portal</td><td><span class="chip agent">Claude for Ayesha</span></td><td><time>Nov 14</time></td><td class="num"><a class="btn sm" href="#162-overall-summary" aria-label="Export PROD release note for Contoso Portal v2.4.0">Export</a></td></tr>
+        <tr><td class="sel"></td><td><b>Fleet Tracker v1.7.2</b><small>Completed Nov 3 · released by Kasun Dias</small></td><td>Fleet Tracker</td><td><span class="chip">Kasun Dias</span></td><td><time>Nov 3</time></td><td class="num"><a class="btn sm" href="#162-overall-summary" aria-label="Export PROD release note for Fleet Tracker v1.7.2">Export</a></td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted" style="margin:10px 16px 14px;font-size:12.5px">Export downloads the PROD .docx release note (158). Only decisions and approvals can be selected. A group with nothing in it isn't shown. With nothing at all: "Nothing is waiting on you".</p>
+  </div>
+</section>
+
+<!-- ================= 163 Overall summary in three sections ================= -->
+<section data-change="163-overall-summary-sections" id="163-overall-summary-sections" data-roles="all" data-title="Overall summary, sectioned" data-nav="no" data-parent="001-amax-foundation">
+  <style>
+    [id="163-overall-summary-sections"] .os{padding:0}
+    [id="163-overall-summary-sections"] .os-head{display:flex;align-items:center;gap:8px;padding:20px 20px 8px}
+    [id="163-overall-summary-sections"] .os-head h2{margin:0;font-size:18px}
+    [id="163-overall-summary-sections"] .os-sec{border-top:1px solid var(--line);padding:14px 20px 16px}
+    [id="163-overall-summary-sections"] .os-sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+    [id="163-overall-summary-sections"] .os-sec-head h3{margin:0;font-size:15px;font-weight:700}
+    [id="163-overall-summary-sections"] .os-count{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--sunken);border-radius:999px;padding:1px 8px}
+    [id="163-overall-summary-sections"] .os-sec-head .end{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    [id="163-overall-summary-sections"] .os-list{list-style:none;margin:0;padding:0}
+    [id="163-overall-summary-sections"] .os-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:10px 8px;border-radius:12px}
+    [id="163-overall-summary-sections"] .os-row + .os-row{border-top:1px solid var(--line)}
+    [id="163-overall-summary-sections"] .os-row:hover{background:var(--sunken)}
+    [id="163-overall-summary-sections"] .os-title{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+    [id="163-overall-summary-sections"] .os-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--ink-2);margin-top:2px;align-items:center}
+    [id="163-overall-summary-sections"] .os-meta .who.agent{color:var(--violet);font-weight:600}
+    [id="163-overall-summary-sections"] .os-tag{font-size:11.5px;font-weight:600;border:1px solid var(--line-2);border-radius:6px;padding:0 6px;color:var(--ink-2)}
+    [id="163-overall-summary-sections"] .os-actions{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+    [id="163-overall-summary-sections"] .pin{width:30px;height:30px;border-radius:8px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);display:inline-grid;place-items:center;font-size:13px}
+    [id="163-overall-summary-sections"] .os-alert{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:#FFF1D6;border:1px solid #F2D9A6;color:#3B2A06}
+    [id="163-overall-summary-sections"] .os-alert + .os-alert{margin-top:8px}
+    [id="163-overall-summary-sections"] .os-alert .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#F2A93B;color:#3B2A06;font-weight:800}
+    [id="163-overall-summary-sections"] .os-alert small{display:block;color:#6B4A08;font-size:12.5px}
+    [id="163-overall-summary-sections"] .os-rel{grid-template-columns:24px minmax(0,1fr) auto}
+    [id="163-overall-summary-sections"] .ok{width:20px;height:20px;border-radius:50%;background:var(--mint-soft);color:#0F6E4A;display:grid;place-items:center;font-size:12px;font-weight:800}
+    [id="163-overall-summary-sections"] .os-foot{font-size:12.5px;color:var(--ink-2);margin:6px 8px 0}
+    [id="163-overall-summary-sections"] .viewall{font-size:13px;font-weight:600;color:var(--ink)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) [id="163-overall-summary-sections"] .os-alert{background:#3A2E17;border-color:#5A4622;color:#F7E3BE}:root:not([data-theme="light"]) [id="163-overall-summary-sections"] .os-alert small{color:#F2C26B}:root:not([data-theme="light"]) [id="163-overall-summary-sections"] .ok{color:#5FE0A6}}
+    :root[data-theme="dark"] [id="163-overall-summary-sections"] .os-alert{background:#3A2E17;border-color:#5A4622;color:#F7E3BE}
+    :root[data-theme="dark"] [id="163-overall-summary-sections"] .os-alert small{color:#F2C26B}
+    :root[data-theme="dark"] [id="163-overall-summary-sections"] .ok{color:#5FE0A6}
+    @media (max-width:640px){
+      [id="163-overall-summary-sections"] .os-row{grid-template-columns:24px minmax(0,1fr)}
+      [id="163-overall-summary-sections"] .os-row > .badge-cell,[id="163-overall-summary-sections"] .os-row > .os-actions{grid-column:2;justify-content:flex-start}
+      [id="163-overall-summary-sections"] .os-alert{grid-template-columns:28px minmax(0,1fr)}
+      [id="163-overall-summary-sections"] .os-alert .os-actions{grid-column:2;justify-content:flex-start}
+    }
+  </style>
+  <h1>Overall summary in three sections</h1>
+  <p class="lede">163: the 162 table becomes three sections in one card: Pending decisions, Active alerts and Recently completed releases. No sideways scroll at any width. Fictional data. Narrow the window below 640 px to see rows stack.</p>
+  <div class="card os" style="max-width:820px">
+    <div class="os-head"><h2>Overall summary</h2></div>
+
+    <section class="os-sec" aria-labelledby="os163-dec">
+      <div class="os-sec-head"><h3 id="os163-dec">Pending decisions</h3><span class="os-count">3</span>
+        <div class="end"><label style="font-size:13px;display:inline-flex;gap:6px;align-items:center;color:var(--ink-2)"><input type="checkbox"> Select all</label><button class="btn primary sm" type="button" disabled>Approve selected</button></div></div>
+      <ul class="os-list">
+        <li class="os-row"><input type="checkbox" aria-label="Select: v1.8.0 failed in UAT">
+          <div><div class="os-title">v1.8.0 failed in UAT</div><div class="os-meta"><span>Fleet Tracker</span><span>· Pipeline</span><span>· Smoke test "upload over 20 MB" failed, run 1190</span></div></div>
+          <span class="badge-cell"><span class="chip warn">Waiting 2 d</span></span>
+          <span class="os-actions"><button class="btn sm" type="button">Retry UAT</button><button class="pin" type="button" aria-label="Add Fleet Tracker v1.8.0 to chat">&#128204;</button></span></li>
+        <li class="os-row"><input type="checkbox" aria-label="Select: Approve proposal FLT-015 Bulk upload for large driver rosters across depots">
+          <div><div class="os-title">Approve proposal FLT-015 Bulk upload for large driver rosters across depots</div><div class="os-meta"><span>Fleet Tracker</span><span class="who agent">· Claude for Kasun</span><span>· 5 tasks, estimated 11 h</span></div></div>
+          <span class="badge-cell"><span class="chip">Waiting 1 d</span></span>
+          <span class="os-actions"><button class="btn sm" type="button">Review</button><button class="pin" type="button" aria-label="Add FLT-015 Bulk upload to chat">&#128204;</button></span></li>
+        <li class="os-row"><input type="checkbox" aria-label="Select: W42 timesheets">
+          <div><div class="os-title">W42 timesheets <span class="os-tag">Approval</span></div><div class="os-meta"><span>3 people</span><span>· Time</span><span>· 87.5 h, 64% from agents</span></div></div>
+          <span class="badge-cell"><span class="chip bad">Waiting 8 d<span class="sr">, overdue</span></span></span>
+          <span class="os-actions"><button class="btn sm" type="button">Review</button><button class="pin" type="button" aria-label="Add W42 timesheets to chat">&#128204;</button></span></li>
+      </ul>
+      <p class="os-foot">Oldest 3 of 3 shown.</p>
+    </section>
+
+    <section class="os-sec" aria-labelledby="os163-al">
+      <div class="os-sec-head"><h3 id="os163-al">Active alerts</h3><span class="os-count">1</span></div>
+      <div class="os-alert"><span class="ico" aria-hidden="true">!</span>
+        <div><b>Connect GitHub</b><small>so your commits and proposals are credited to you</small></div>
+        <span class="os-actions"><button class="btn sm" type="button">Ask amax · Connect GitHub</button><button class="btn sm" type="button">Not now</button><button class="pin" type="button" aria-label="Add Your Git accounts to chat">&#128204;</button></span></div>
+    </section>
+
+    <section class="os-sec" aria-labelledby="os163-rel">
+      <div class="os-sec-head"><h3 id="os163-rel">Recently completed releases</h3><span class="os-count">3</span>
+        <div class="end"><a class="viewall" href="#163-overall-summary-sections">View all</a><button class="pin" type="button" aria-label="Add Recently completed releases to chat">&#128204;</button></div></div>
+      <ul class="os-list">
+        <li class="os-row os-rel"><span class="ok" aria-hidden="true">&#10003;</span>
+          <div><div class="os-title">Orbit Notes v0.12.0</div><div class="os-meta"><span>Completed Nov 20</span><span>· by Ravi Perera</span></div></div>
+          <span class="os-actions"><a class="btn sm" href="#163-overall-summary-sections" aria-label="Export PROD release note for Orbit Notes v0.12.0">Export</a><button class="pin" type="button" aria-label="Add Orbit Notes v0.12.0 to chat">&#128204;</button></span></li>
+        <li class="os-row os-rel"><span class="ok" aria-hidden="true">&#10003;</span>
+          <div><div class="os-title">Contoso Portal v2.4.0</div><div class="os-meta"><span>Completed Nov 14</span><span class="who agent">· by Claude for Ayesha</span></div></div>
+          <span class="os-actions"><a class="btn sm" href="#163-overall-summary-sections" aria-label="Export PROD release note for Contoso Portal v2.4.0">Export</a><button class="pin" type="button" aria-label="Add Contoso Portal v2.4.0 to chat">&#128204;</button></span></li>
+        <li class="os-row os-rel"><span class="ok" aria-hidden="true">&#10003;</span>
+          <div><div class="os-title">Fleet Tracker v1.7.2</div><div class="os-meta"><span>Completed Nov 3</span><span>· by Kasun Dias</span><span>· UAT release, no PROD note</span></div></div>
+          <span class="os-actions"><button class="pin" type="button" aria-label="Add Fleet Tracker v1.7.2 to chat">&#128204;</button></span></li>
+      </ul>
+    </section>
+  </div>
+  <p class="muted" style="font-size:12.5px;margin-top:10px">Waiting badge: under 2 d neutral, 2–6 d amber, 7 d or more red (read out as "overdue"). A UAT or Dev release has no PROD note, so no Export. A section with nothing in it isn't shown. With nothing at all: "Nothing is waiting on you".</p>
+</section>
+
+<!-- ================= 164 Timesheet approvals per person, GitHub alerts for others ================= -->
+<section data-change="164-approvals-and-github-alerts" id="164-approvals-and-github-alerts" data-roles="admin pm" data-title="Approvals per person, GitHub alerts" data-nav="no" data-parent="001-amax-foundation">
+  <style>
+    [id="164-approvals-and-github-alerts"] .os{padding:0}
+    [id="164-approvals-and-github-alerts"] .os-head{display:flex;align-items:center;gap:8px;padding:20px 20px 8px}
+    [id="164-approvals-and-github-alerts"] .os-head h2{margin:0;font-size:18px}
+    [id="164-approvals-and-github-alerts"] .os-sec{border-top:1px solid var(--line);padding:14px 20px 16px}
+    [id="164-approvals-and-github-alerts"] .os-sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+    [id="164-approvals-and-github-alerts"] .os-sec-head h3{margin:0;font-size:15px;font-weight:700}
+    [id="164-approvals-and-github-alerts"] .os-count{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--sunken);border-radius:999px;padding:1px 8px}
+    [id="164-approvals-and-github-alerts"] .os-sec-head .end{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    [id="164-approvals-and-github-alerts"] .os-list{list-style:none;margin:0;padding:0}
+    [id="164-approvals-and-github-alerts"] .os-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:10px 8px;border-radius:12px}
+    [id="164-approvals-and-github-alerts"] .os-row + .os-row{border-top:1px solid var(--line)}
+    [id="164-approvals-and-github-alerts"] .os-row:hover{background:var(--sunken)}
+    [id="164-approvals-and-github-alerts"] .os-title{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+    [id="164-approvals-and-github-alerts"] .os-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--ink-2);margin-top:2px;align-items:center}
+    [id="164-approvals-and-github-alerts"] .os-meta .who.agent{color:var(--violet);font-weight:600}
+    [id="164-approvals-and-github-alerts"] .os-tag{font-size:11.5px;font-weight:600;border:1px solid var(--line-2);border-radius:6px;padding:0 6px;color:var(--ink-2)}
+    [id="164-approvals-and-github-alerts"] .os-actions{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+    [id="164-approvals-and-github-alerts"] .pin{width:30px;height:30px;border-radius:8px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);display:inline-grid;place-items:center;font-size:13px}
+    [id="164-approvals-and-github-alerts"] .os-alert{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:#FFF1D6;border:1px solid #F2D9A6;color:#3B2A06}
+    [id="164-approvals-and-github-alerts"] .os-alert + .os-alert{margin-top:8px}
+    [id="164-approvals-and-github-alerts"] .os-alert .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#F2A93B;color:#3B2A06;font-weight:800}
+    [id="164-approvals-and-github-alerts"] .os-alert small{display:block;color:#6B4A08;font-size:12.5px}
+    [id="164-approvals-and-github-alerts"] .os-rel{grid-template-columns:24px minmax(0,1fr) auto}
+    [id="164-approvals-and-github-alerts"] .ok{width:20px;height:20px;border-radius:50%;background:var(--mint-soft);color:#0F6E4A;display:grid;place-items:center;font-size:12px;font-weight:800}
+    [id="164-approvals-and-github-alerts"] .os-foot{font-size:12.5px;color:var(--ink-2);margin:6px 8px 0}
+    [id="164-approvals-and-github-alerts"] .viewall{font-size:13px;font-weight:600;color:var(--ink)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) [id="164-approvals-and-github-alerts"] .os-alert{background:#3A2E17;border-color:#5A4622;color:#F7E3BE}:root:not([data-theme="light"]) [id="164-approvals-and-github-alerts"] .os-alert small{color:#F2C26B}:root:not([data-theme="light"]) [id="164-approvals-and-github-alerts"] .ok{color:#5FE0A6}}
+    :root[data-theme="dark"] [id="164-approvals-and-github-alerts"] .os-alert{background:#3A2E17;border-color:#5A4622;color:#F7E3BE}
+    :root[data-theme="dark"] [id="164-approvals-and-github-alerts"] .os-alert small{color:#F2C26B}
+    :root[data-theme="dark"] [id="164-approvals-and-github-alerts"] .ok{color:#5FE0A6}
+    @media (max-width:640px){
+      [id="164-approvals-and-github-alerts"] .os-row{grid-template-columns:24px minmax(0,1fr)}
+      [id="164-approvals-and-github-alerts"] .os-row > .badge-cell,[id="164-approvals-and-github-alerts"] .os-row > .os-actions{grid-column:2;justify-content:flex-start}
+      [id="164-approvals-and-github-alerts"] .os-alert{grid-template-columns:28px minmax(0,1fr)}
+      [id="164-approvals-and-github-alerts"] .os-alert .os-actions{grid-column:2;justify-content:flex-start}
+    }
+  </style>
+  <h1>Timesheet approvals per person, GitHub alerts for others</h1>
+  <p class="lede">164 (SCRUM-14, SCRUM-15): in the Overall summary, a timesheet waiting for you is one row per person and week, and an Admin or a project's manager sees who hasn't connected GitHub. Seen here as Ravi, Admin. Fictional data.</p>
+  <div class="card os" style="max-width:820px">
+    <div class="os-head"><h2>Overall summary</h2></div>
+    <section class="os-sec" aria-labelledby="os164-dec">
+      <div class="os-sec-head"><h3 id="os164-dec">Pending decisions</h3><span class="os-count">3</span>
+        <div class="end"><label style="font-size:13px;display:inline-flex;gap:6px;align-items:center;color:var(--ink-2)"><input type="checkbox"> Select all</label><button class="btn primary sm" type="button" disabled>Approve selected</button></div></div>
+      <ul class="os-list">
+        <li class="os-row"><input type="checkbox" aria-label="Select: Kasun Dias, W47 timesheet">
+          <div><div class="os-title">Kasun Dias, W47 timesheet <span class="os-tag">Approval</span></div><div class="os-meta"><span>Nov 16 – Nov 22</span><span>· 40 h, 55% from agents</span><span>· Submitted</span></div></div>
+          <span class="badge-cell"><span class="chip bad">Waiting 8 d</span></span>
+          <span class="os-actions"><button class="btn sm" type="button">Review</button><button class="pin" type="button" aria-label="Add Kasun Dias, W47 timesheet to chat">&#128204;</button></span></li>
+        <li class="os-row"><input type="checkbox" aria-label="Select: Ayesha Fernando, W48 timesheet">
+          <div><div class="os-title">Ayesha Fernando, W48 timesheet <span class="os-tag">Approval</span></div><div class="os-meta"><span>Nov 23 – Nov 29</span><span>· 38.5 h, 70% from agents</span><span>· Submitted</span></div></div>
+          <span class="badge-cell"><span class="chip warn">Waiting 3 d</span></span>
+          <span class="os-actions"><button class="btn sm" type="button">Review</button><button class="pin" type="button" aria-label="Add Ayesha Fernando, W48 timesheet to chat">&#128204;</button></span></li>
+        <li class="os-row"><input type="checkbox" aria-label="Select: Nimal Silva, W48 timesheet">
+          <div><div class="os-title">Nimal Silva, W48 timesheet <span class="os-tag">Approval</span></div><div class="os-meta"><span>Nov 23 – Nov 29</span><span>· 42 h, 20% from agents</span><span>· Submitted</span></div></div>
+          <span class="badge-cell"><span class="chip warn">Waiting 3 d</span></span>
+          <span class="os-actions"><button class="btn sm" type="button">Review</button><button class="pin" type="button" aria-label="Add Nimal Silva, W48 timesheet to chat">&#128204;</button></span></li>
+      </ul>
+    </section>
+    <section class="os-sec" aria-labelledby="os164-al">
+      <div class="os-sec-head"><h3 id="os164-al">Active alerts</h3><span class="os-count">4</span></div>
+      <div class="os-alert"><span class="ico" aria-hidden="true">!</span>
+        <div><b>Ayesha Fernando hasn't connected GitHub</b><small>Contoso Portal · their commits aren't credited to them</small></div>
+        <span class="os-actions"><button class="btn sm" type="button">Ask amax · Remind to connect</button><button class="btn sm" type="button">Not now</button><button class="pin" type="button" aria-label="Add Ayesha Fernando to chat">&#128204;</button></span></div>
+      <div class="os-alert"><span class="ico" aria-hidden="true">!</span>
+        <div><b>Nimal Silva hasn't connected GitHub</b><small>Fleet Tracker · their commits aren't credited to them</small></div>
+        <span class="os-actions"><button class="btn sm" type="button">Ask amax · Remind to connect</button><button class="btn sm" type="button">Not now</button><button class="pin" type="button" aria-label="Add Nimal Silva to chat">&#128204;</button></span></div>
+      <div class="os-alert"><span class="ico" aria-hidden="true">!</span>
+        <div><b>2 more people haven't connected GitHub</b><small>Ask amax lists them</small></div>
+        <span class="os-actions"><button class="btn sm" type="button">Ask amax · Who hasn't connected</button><button class="pin" type="button" aria-label="Add People without GitHub to chat">&#128204;</button></span></div>
+    </section>
+  </div>
+  <p class="muted" style="font-size:12.5px;margin-top:10px">Approvals: one row per person and week, only for timesheets you may approve; each row is pinned to that timesheet, and Approve selected sends the chosen ones to chat. GitHub alerts: an Admin sees every active person without GitHub; a project's manager sees the people on their projects this month. At most two people are named; the rest are one alert. "Remind to connect" opens chat, which sends the reminder after you confirm. Nobody sees an alert about themselves here (they get their own "Connect GitHub").</p>
+</section>
+
+<!-- ================= 165 PR #142's CI green ================= -->
+<section data-change="165-pr-142-ci-green" id="165-pr-142-ci-green" data-roles="admin" data-title="PR #142 CI" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
+  <h1>No screen change</h1>
+  <p class="lede">165: chat's in-app links look and work the same; the release note's template script is allowed its file write, and a test line gets its semicolon.</p>
+</section>
+
 <!-- ================= 156 New release opens chat's suggestions ================= -->
 <section data-change="156-new-release-suggestions" id="156-new-release-suggestions" data-roles="admin pm" data-title="New release suggestions" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
   <h1>New release opens chat with suggestions</h1>

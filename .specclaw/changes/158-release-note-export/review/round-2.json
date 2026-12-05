@@ -1,0 +1,73 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 0
+ },
+ "error": "backend exited 1: Prompt is too long \u00b7 the request is ~1537442 tokens (limit 1000000) but this conversation is only ~409985 tokens \u2014 the rest is system prompt, tool definitions, and attachment content. A single-exchange conversation cannot be compacted; reduce attached files/tools or start with less context.",
+ "files": [
+  "apps/web/app/api/delivery/releases/[id]/note/route.ts",
+  "apps/web/tests/e2e/release-note.spec.ts",
+  "modules/delivery/module.ts",
+  "modules/delivery/server/queries.ts",
+  "modules/delivery/server/release-note-file.ts",
+  "modules/delivery/server/release-note.ts",
+  "modules/delivery/server/release-tracking.ts",
+  "modules/delivery/templates/embed.mjs",
+  "modules/delivery/templates/release-note-prod.docx",
+  "modules/delivery/templates/release-note-templates.ts",
+  "modules/delivery/templates/release-note-uat.docx",
+  "modules/delivery/tests/release-note-158.test.ts",
+  "modules/delivery/tests/release-note-days-158.test.ts",
+  "modules/delivery/ui/ReleaseNoteExport.tsx",
+  "packages/core/src/index.ts",
+  "packages/core/src/module.ts",
+  "packages/core/src/server.ts",
+  "packages/core/src/slots.ts"
+ ],
+ "final": false,
+ "findings": [],
+ "fix_proof": {
+  "base": "062805f3beb41f8c54b8b6c456d08e36ddf1313c",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "74217b2af10926de7fa04930b32d8f3f39741fe7",
+ "impact": [
+  "apps/web/app/(app)/layout.tsx",
+  "apps/web/app/(app)/operations/[screen]/page.tsx",
+  "apps/web/app/(app)/settings/ai/page.tsx",
+  "apps/web/app/(app)/settings/ai/usage/page.tsx",
+  "apps/web/app/(app)/settings/api/page.tsx",
+  "apps/web/app/(app)/settings/audit/page.tsx",
+  "apps/web/app/(app)/settings/backups/page.tsx",
+  "apps/web/app/(app)/settings/integrations/page.tsx",
+  "apps/web/app/(app)/settings/keys/page.tsx",
+  "apps/web/app/(app)/settings/page.tsx",
+  "apps/web/app/(app)/settings/retention/page.tsx",
+  "apps/web/app/(app)/settings/workflows/page.tsx",
+  "apps/web/app/(app)/suggestions/page.tsx",
+  "apps/web/app/(public)/welcome/page.tsx",
+  "apps/web/app/.well-known/oauth-authorization-server/route.ts",
+  "apps/web/app/.well-known/oauth-protected-resource/[[...path]]/route.ts",
+  "apps/web/app/api/backups/export/[id]/route.ts",
+  "apps/web/app/api/git/github/callback/route.ts",
+  "apps/web/app/api/jobs/tick/route.ts",
+  "apps/web/app/api/mcp/route.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "round": 2,
+ "since": "062805f3",
+ "status": "not_run",
+ "system_chars": 44351,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796308492,
+ "ts_start": 1796308461
+}

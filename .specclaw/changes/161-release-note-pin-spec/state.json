@@ -1,0 +1,10 @@
+{
+  "change": "161-release-note-pin-spec",
+  "phase": "verify",
+  "branch": "",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-04T15:34:05Z"},
+    "tasks": {"status":"done","at":"2026-12-04T15:34:34Z"},
+    "verify": {"status":"done","at":"2026-12-04T16:19:55Z"}
+  }
+}

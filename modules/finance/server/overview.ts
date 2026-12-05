@@ -5,6 +5,8 @@ import { readyToInvoice } from "../contracts";
 import { money } from "./fmt";
 import { read } from "./read";
 
+// 157 AC-4 (SCRUM-8): hidden from the Overview for now. module.ts doesn't register it; add `overview: financeOverview`
+// back to show it again.
 // 068 AC-1: the Ready to invoice ticket, from open drafts in the largest currency; other currencies are named, never added in.
 export const financeOverview = (v: Viewer): Promise<OverviewPart> =>
   read(v, async (tx) => {

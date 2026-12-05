@@ -1,0 +1,10 @@
+{
+  "change": "160-top-contributor-tabs",
+  "phase": "verify",
+  "branch": "",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-04T14:18:24Z"},
+    "tasks": {"status":"done","at":"2026-12-04T14:18:52Z"},
+    "verify": {"status":"done","at":"2026-12-04T15:25:14Z"}
+  }
+}

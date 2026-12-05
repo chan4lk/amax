@@ -1,7 +1,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { Tx } from "@amax/db";
 import { entityZone } from "@amax/workflows";
-import { clockOf } from "./queries";
+import { clockOf } from "./clock";
 import { invalid } from "./refusal";
 import type { Emitted } from "@amax/core/server";
 import { EVENTS, releaseHref, type ReleaseStatusChanged } from "../contracts";
@@ -99,7 +99,9 @@ export async function completeReached(tx: Tx, project: Row, by: string) {
   return { events, completed };
 }
 
-const serves = (e: Row) => [...(["dev", "uat"] as const).filter((c) => String(e.name).toLowerCase() === c), ...(e.is_prod ? ["prod" as const] : [])];
+/** The release categories an environment completes (one rule, also for 158's release note): Dev and UAT by name, Prod by its flag. */
+export const categoriesOf = (name: string, isProd: boolean) => [...(["dev", "uat"] as const).filter((c) => name.toLowerCase() === c), ...(isProd ? ["prod" as const] : [])];
+const serves = (e: Row) => categoriesOf(String(e.name), Boolean(e.is_prod));
 
 /**
  * An environment change (rename, unmark Prod, remove) that would leave open releases of a category with no environment

@@ -1,0 +1,66 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "apps/web/components/chat/Markdown.tsx"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "apps/web/components/chat/Markdown.tsx",
+   "fp": "afa846cdde9c",
+   "in_delta": true,
+   "line": 12,
+   "message": "The new `encoded()` encodes some escapes twice, though its comment says it keeps an escape the model wrote single. `decodeURI` leaves escapes of reserved characters (`%2F`, `%23`, `%3F`, `%26`, `%3D`, `%2B`, `%2C`, `%3A`, `%40`, `%24`, `%3B`) as they are. `encodeURI` then encodes their `%` as `%25`. So the decode-first step only protects unreserved escapes like `%20` and `%2E`. Any link whose path segment holds an escaped reserved character (a version tag or key containing `/`, `#`, `?` or `&`) now points at a different path. Fix: don't send already-valid escapes back through `encodeURI`. For example, encode only characters outside the URI set and leave valid `%XX` sequences alone: `path.replace(/%(?![0-9A-Fa-f]{2})|[^A-Za-z0-9\\-._~!$&'()*+,;=:@/?#%]/g, c => encodeURIComponent(c))`. Alternatively, split the path on `/`, then use `encodeURIComponent(decodeURIComponent(seg))` for each segment and handle a decode failure. Add a table test in `apps/web/tests/chat-markdown.test.ts` covering `%2F`, `%23` and `%20`, plus the unencoded case.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "The model replies `[Release](/delivery/releases/CON/release%2F2.0)`. The href becomes `/delivery/releases/CON/release%252F2.0`, so the page decodes the version as `release%2F2.0` instead of `release/2.0`, finds no release and shows not found. The same happens to `.../v1%232`, which becomes `v1%25232`.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "head": "3a3a283cdccf01aa23975ee0526c5227faf20c10",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/operations/[screen]/page.tsx",
+  "apps/web/app/(app)/settings/backups/ExportsCard.tsx",
+  "apps/web/app/(app)/settings/backups/format.ts",
+  "apps/web/app/api/backups/export/[id]/route.ts",
+  "apps/web/app/api/reports/export/route.ts",
+  "apps/web/components/chat/ReplyExtras.tsx",
+  "apps/web/components/overview/Panels.tsx",
+  "apps/web/components/overview/RunningBadge.tsx",
+  "apps/web/components/overview/WaitingTable.tsx",
+  "apps/web/components/shell/Shell.tsx",
+  "apps/web/lib/admin/backups.ts",
+  "apps/web/lib/agents-fixtures.ts",
+  "apps/web/lib/chat-outcome.ts",
+  "apps/web/tests/card-checks-124.test.ts",
+  "apps/web/tests/chat-move.test.ts",
+  "modules/delivery/tests/chat-081.test.ts",
+  "modules/it-access/ui/PeopleFilter.tsx",
+  "packages/core/src/secrets/forms.ts",
+  "packages/core/tests/secrets-ac2-variants.test.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 51018,
+ "round": 3,
+ "since": "31b095ae",
+ "status": "open",
+ "system_chars": 44143,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796493554,
+ "ts_start": 1796493458
+}

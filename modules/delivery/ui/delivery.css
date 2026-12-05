@@ -467,4 +467,6 @@ a.quiet:hover,a.quiet:focus-visible{text-decoration:underline;text-underline-off
 .rel-env ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .rel-dep{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;padding-right:44px;min-height:32px}
 .rel-dep-act{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.rel-export{margin-left:auto;display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;font-size:12.5px}
+.rel-why{flex-basis:100%;margin:0;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
 .rel-voided{margin:0 0 20px;padding:10px 14px;border-radius:12px;background:var(--chip-warn-bg);color:var(--ink);font-size:13.5px}

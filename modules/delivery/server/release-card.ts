@@ -6,7 +6,7 @@ import type { CardField, ToolCard } from "@amax/core";
 import { getRuntime } from "@amax/core/server";
 import { ToolError } from "@amax/mcp";
 import { nextVersion } from "./pin-offers";
-import { clockOf } from "./queries";
+import { clockOf } from "./clock";
 import { candidates, moveRefusal, notReleasable, heldElsewhere, releaseProposals, type ReleaseProposal } from "./release-proposals";
 import { CATEGORIES, CategoryInput, categoryLabel, Day, Keys, ReleaseName, releaseDay, statusLabel, Version } from "./release-status";
 import { categoryProblem, datesProblem, zoneOf } from "./release-tracking";

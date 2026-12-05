@@ -1,34 +1,29 @@
 import { sql } from "drizzle-orm";
-import { BY_AGENT } from "./closed-by";
 import { withTenant, type Tx } from "@amax/db";
 import { can, type Viewer } from "@amax/auth";
 import type { OverviewPanel, OverviewPart, OverviewWaiting } from "@amax/core";
 import { ForbiddenError, getRuntime } from "@amax/core/server";
-import { ACTIVE, clockOf, endOfDay, listReleases, phaseCounts, type ReleaseRow } from "./queries";
+import { ACTIVE, listReleases, phaseCounts, type ReleaseRow } from "./queries";
 import { isReadyToVerify, overEstimate, ownerShownIn } from "./readiness";
 import type { Phase } from "../contracts";
 import { StageWord, unsuccessful } from "./deployment-status";
-import { proposalInProd } from "./in-prod";
+import { shippedBetween, shippedLeaders, shippedNote } from "./leaders";
+import { clockOf, monthStart } from "./clock";
+import { completedRow, recentlyCompleted } from "./completed";
 
 const read = <T>(v: Viewer, fn: (tx: Tx) => Promise<T>) => {
   if (!can(v, "delivery:read")) throw new ForbiddenError("delivery:read", "delivery");
   return withTenant(getRuntime().db, v.tenantId, fn);
 };
-const monthStart = (d: Date, by = 0) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + by, 1)).toISOString();
-
-/** 068 AC-5, 094 AC-4: proposals shipped to Prod this month and last (a Prod deployment released them: the In Prod rule), and who closed most tasks this month (a person, or agents for them). */
+/** 068 AC-5, 094 AC-4: proposals shipped to Prod this month and last (a Prod deployment released them: the In Prod rule); 160 AC-2: the same rule ranks the Shipped leader. */
 export const deliveryPerformance = (v: Viewer) =>
   read(v, async (tx) => {
     const now = await clockOf(tx);
-    const [m] = await tx.execute(sql`select count(*) filter (where released_at >= ${monthStart(now)} and released_at < ${endOfDay(now)})::int as this_month,
-        count(*) filter (where released_at >= ${monthStart(now, -1)} and released_at < ${monthStart(now)})::int as last_month
-      from delivery.proposal p join delivery.project pr on pr.id = p.project_id where p.phase = 'released' and ${proposalInProd} and pr.status = 'active' and ${ACTIVE}`);
-    const [top] = await tx.execute(sql`select u.name, count(*)::int as tasks, count(*) filter (where ${BY_AGENT})::int as by_agents
-      from delivery.task t join auth.user u on u.id::text = substring(t.done_by from 'user:([0-9a-f-]{36})')
-      where t.done_at >= ${monthStart(now)} and t.done_at < ${endOfDay(now)} group by u.id, u.name order by tasks desc, u.name limit 1`);
+    const [m] = await tx.execute(sql`select count(*) filter (where ${shippedBetween(monthStart(now), now)})::int as this_month,
+        count(*) filter (where ${shippedBetween(monthStart(now, -1), now)} and p.released_at < ${monthStart(now)})::int as last_month
+      from delivery.proposal p join delivery.project pr on pr.id = p.project_id`);
     const thisMonth = Number(m.this_month), lastMonth = Number(m.last_month);
-    return { thisMonth, lastMonth, change: lastMonth ? Math.round(((thisMonth - lastMonth) / lastMonth) * 1000) / 10 : null,
-      top: top ? { name: top.name as string, tasks: Number(top.tasks), byAgents: Number(top.by_agents) } : null };
+    return { thisMonth, lastMonth, change: lastMonth ? Math.round(((thisMonth - lastMonth) / lastMonth) * 1000) / 10 : null };
   });
 
 const passed = (r: ReleaseRow) => r.stages.filter((s) => s.status === "deployed").length;
@@ -50,7 +45,7 @@ async function proposalsToApprove(tx: Tx, v: Viewer): Promise<OverviewWaiting[]>
       p.tasks_total as tasks
     from delivery.proposal p join delivery.project pr on pr.id = p.project_id where p.phase = 'proposed' and pr.status = 'active' and ${ACTIVE} order by p.created_at limit 20`);
   return rows.filter((r) => can(v, "delivery:proposal:move", { projectId: r.project_id as string })).map((r) => ({
-    id: `delivery:proposal:${r.id as string}`, title: `Approve proposal ${r.key as string} ${r.title as string}`,
+    id: `delivery:proposal:${r.id as string}`, group: "decision", title: `Approve proposal ${r.key as string} ${r.title as string}`,
     detail: [Number(r.tasks) ? `${Number(r.tasks)} tasks` : null, r.estimate_hours ? `estimated ${Number(r.estimate_hours)} h` : null].filter(Boolean).join(", ") || null,
     context: r.project_name as string, raisedBy: (r.agent as string | null) ?? (r.owner_name as string | null) ?? "Delivery",
     agent: Boolean(r.agent), since: new Date(r.created_at as string).toISOString(), action: "Review", prompt: `Review proposal ${r.key as string} and plan it if it's ready`,
@@ -86,18 +81,19 @@ export async function yourProposals(tx: Tx, v: Viewer) {
 
 const rollbacks = (releases: ReleaseRow[]): OverviewWaiting[] => releases.filter(open).flatMap((r) => {
   const back = unsuccessfulStage(r);
-  return back ? [{ id: `delivery:release:${r.id}`, title: `${r.version} failed in ${back.environment}`, detail: back.note, context: r.projectName, raisedBy: "Pipeline", agent: false,
+  return back ? [{ id: `delivery:release:${r.id}`, group: "decision", title: `${r.version} failed in ${back.environment}`, detail: back.note, context: r.projectName, raisedBy: "Pipeline", agent: false,
     since: back.at ?? new Date(0).toISOString(), action: `Retry ${back.environment}`, prompt: `Retry ${r.projectName} ${r.version} in ${back.environment}`, pin: releasePin(r) }] : [];
 });
 
 // 068: the Proposals ticket, delivery performance, release readiness and the decisions delivery waits on.
 export async function deliveryOverview(v: Viewer): Promise<OverviewPart> {
-  const [counts, perf, releases, toApprove, mine] = await Promise.all([phaseCounts(v), deliveryPerformance(v), listReleases(v), read(v, (tx) => proposalsToApprove(tx, v)), read(v, (tx) => yourProposals(tx, v))]);
+  const [counts, perf, shipped, releases, toApprove, mine, completed] = await Promise.all([phaseCounts(v), deliveryPerformance(v), shippedLeaders(v, 1), listReleases(v), read(v, (tx) => proposalsToApprove(tx, v)), read(v, (tx) => yourProposals(tx, v)), recentlyCompleted(v)]);
   // Releases that need watching first: a rollback, then the furthest along; never-deployed ones wait their turn.
   const ready = releases.filter((r) => open(r) && r.stages.some((s) => s.status)).sort((a, b) => Number(Boolean(unsuccessfulStage(b))) - Number(Boolean(unsuccessfulStage(a))) || passed(b) - passed(a)).slice(0, 2);
   const panels: OverviewPanel[] = [
     { kind: "metric", key: "delivery.performance", title: "Delivery performance", slot: "aside", order: 20, label: "Proposals shipped to Prod this month", value: String(perf.thisMonth), change: perf.change,
-      person: perf.top ? { name: perf.top.name, note: `${perf.top.tasks} tasks closed this month${perf.top.byAgents ? `, ${perf.top.byAgents} by agents for them` : ""}` } : null,
+      leaders: [{ tab: "Shipped", empty: "No completed proposals this month", pin: { label: "Shipped leaders this month", tool: "get_shipped_leaders", args: {} },
+        person: shipped.leaders[0] ? { name: shipped.leaders[0].name, note: shippedNote(shipped.leaders[0].proposals) } : null }],
       pin: { label: "Proposals shipped", tool: "list_proposals", args: { phase: "released" } } },
     { kind: "progress", key: "delivery.readiness", title: "Release readiness", slot: "aside", order: 40, pin: { label: "Releases", tool: "list_releases", args: {} },
       items: ready.map((r) => ({ id: r.id, label: `${r.projectName.split(" ")[0]} ${r.version}`, done: passed(r), total: r.stages.length, note: stageNote(r), problem: Boolean(unsuccessfulStage(r)), pin: releasePin(r) })) },
@@ -107,7 +103,8 @@ export async function deliveryOverview(v: Viewer): Promise<OverviewPart> {
   return {
     lede: `${counts.inFlight} proposals in flight, ${counts.releasedThisMonth} shipped to Prod this month.`,
     tickets: [{ key: "delivery.proposals", order: 20, tone: "info", label: "Proposals in flight", value: String(counts.inFlight), note: `${counts.building} building, ${counts.verified} verified`, pin: { label: "Proposals in flight", tool: "list_proposals", args: {} } }],
-    waiting: [...rollbacks(releases), ...toApprove],
+    waiting: [...rollbacks(releases), ...toApprove, ...completed.map(completedRow)],
+    groups: [{ group: "release", pin: { label: "Recently completed releases", tool: "list_recent_releases", args: {} }, href: "/delivery/releases?status=completed" }],
     panels,
   };
 }

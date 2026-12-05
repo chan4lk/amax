@@ -13,6 +13,8 @@ import { currentWeek } from "./rules";
 export type TeamRow = {
   weekId: string; userId: string; personName: string; note: string | null; status: WeekStatus; rejectComment: string | null;
   days: number[]; total: number; agentHours: number; canApprove: boolean;
+  /** 164 AC-1: when the week went up for approval, so the Overview can say how long it has waited. */
+  submittedAt: string | null;
   /** 073 AC-4: the last reminder this person got, by whom and when. */
   lastReminder: { by: string; at: string } | null;
   /** 073 AC-10: what makes the week need individual review (over 60 h, a day over 14 h, missing days). */
@@ -40,7 +42,8 @@ export const teamWeek = (v: Viewer, wanted?: IsoWeek) =>
       const perDay = days.map((d) => hoursOf(mine, (s) => s.day === d));
       return [{ weekId: wk.id as string, userId: wk.user_id as string, personName: wk.person_name as string, note: (wk.note as string | null) ?? null,
         status: wk.status as WeekStatus, rejectComment: (wk.reject_comment as string | null) ?? null, days: perDay, total: round1(perDay.reduce((a, b) => a + b, 0)),
-        agentHours: hoursOf(mine, (s) => s.source === "agent"), canApprove: chainFor(v, wk.user_id as string, projectIds, entity) !== null, lastReminder: reminded.get(wk.user_id as string) ?? null, anomalies: [] }];
+        agentHours: hoursOf(mine, (s) => s.source === "agent"), canApprove: chainFor(v, wk.user_id as string, projectIds, entity) !== null,
+        submittedAt: wk.submitted_at ? new Date(wk.submitted_at as string).toISOString() : null, lastReminder: reminded.get(wk.user_id as string) ?? null, anomalies: [] }];
     });
     // Only a submitted week is up for approval, so only its anomalies are worked out.
     for (const r of rows) if (r.status === "submitted") r.anomalies = await weekAnomalies(tx, weeks.find((wk) => wk.id === r.weekId) as unknown as WeekRow, v);

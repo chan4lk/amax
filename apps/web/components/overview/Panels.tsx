@@ -3,6 +3,7 @@ import type { OverviewPanel } from "@amax/core";
 import { Icon, PinButton } from "@amax/ui";
 import { SeriesChart } from "./SeriesChart";
 import { ShareDonut } from "./ShareDonut";
+import { LeaderTabs } from "./LeaderTabs";
 
 type Of<K extends OverviewPanel["kind"]> = Extract<OverviewPanel, { kind: K }>;
 
@@ -24,7 +25,7 @@ function MetricPanel({ panel }: { panel: Of<"metric"> }) {
   return (
     <div className="card pinnable">
       <div className="card-head"><h2>{panel.title}</h2><PinButton inline pin={panel.pin} /></div>
-      {panel.person && <div className="person"><span className="av lg" aria-hidden="true">{panel.person.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)}</span><div><small>Top contributor this month</small><b>{panel.person.name}</b><small>{panel.person.note}</small></div></div>}
+      <LeaderTabs leaders={panel.leaders} />
       <div className="row metric-row"><span className="muted">{panel.label}</span>{panel.change !== null && <span className={panel.change >= 0 ? "up" : "down"}>{panel.change >= 0 ? "↑" : "↓"} {Math.abs(panel.change)}% vs last month</span>}</div>
       <div className="big">{panel.value}</div>
     </div>

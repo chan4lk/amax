@@ -34,12 +34,13 @@ describe.skipIf(!hasDb)("delivery Overview parts (Postgres)", () => {
     const p = await deliveryOverview(applyViewAs(await as("maya"), "PM"));
     expect(p.tickets).toEqual([expect.objectContaining({ label: "Proposals in flight", value: "37", note: "18 building, 9 verified" })]);
     const perf = p.panels!.find((x) => x.kind === "metric");
-    expect(perf).toMatchObject({ value: "5", person: { name: "Nimal Silva", note: "14 tasks closed this month, 10 by agents for them" } });
+    // 160 AC-2: the top contributor is now who owns the most proposals shipped to Prod this month, no longer tasks closed.
+    expect(perf).toMatchObject({ value: "5", leaders: [{ tab: "Shipped", person: { name: "Ayesha Rahman", note: "4 proposals shipped to Prod" }, pin: { tool: "get_shipped_leaders" } }] });
     const ready = p.panels!.find((x) => x.kind === "progress");
     if (ready?.kind !== "progress") throw new Error("no readiness");
     expect(ready.items.map((i) => [i.label, i.done, i.total, i.note, i.problem])).toEqual([
       ["Fleet v1.8.0", 2, 4, "Rolled back from UAT on Oct 14", true], ["Contoso v2.4.0", 1, 4, "In QA, UAT next", false]]);
-    expect(p.waiting!.map((w) => [w.title, w.action])).toEqual(expect.arrayContaining([["v1.8.0 failed in UAT", "Retry UAT"], ["Approve proposal CON-017 CSV import for clients", "Review"]]));
+    expect(p.waiting!.map((w) => [w.title, w.action, w.group])).toEqual(expect.arrayContaining([["v1.8.0 failed in UAT", "Retry UAT", "decision"], ["Approve proposal CON-017 CSV import for clients", "Review", "decision"]]));
     expect(p.waiting!.every((w) => w.pin.tool === "get_release" || w.pin.tool === "get_proposal")).toBe(true);
 
     const leader = await deliveryOverview(applyViewAs(await as("maya"), "Leadership"));

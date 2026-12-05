@@ -3,7 +3,7 @@ import { withTenant, type Db } from "@amax/db";
 import { toolFailure } from "@amax/ai";
 import { logError } from "@amax/core/server";
 import type { PinnedRecord } from "@amax/core";
-import type { Registry, RegisteredTool } from "@amax/mcp";
+import { pinArgs, type Registry, type RegisteredTool } from "@amax/mcp";
 import type { Viewer } from "@amax/auth";
 import { getConversation, type Conversation } from "./history";
 import { UNAVAILABLE, type Pin } from "./pins";
@@ -46,7 +46,7 @@ export async function resolvePins(registry: Registry, viewer: Viewer, pins: Pin[
     if (typeof pin.args[spec.id] === "string") return { pin: rec ? relabelled(pin, rec, pin.args) : pin, record, tool };
     const reused = rec?.createdAt && savedAt && Date.parse(rec.createdAt) > savedAt.getTime();
     if (!rec || reused) return { pin: { ...pin, label: UNAVAILABLE, unavailable: true }, record: GONE, tool };
-    return { pin: relabelled(pin, rec, { [spec.id]: rec.id }), record, tool };
+    return { pin: relabelled(pin, rec, pinArgs(spec, rec.id, pin.args)), record, tool };
   }));
 }
 

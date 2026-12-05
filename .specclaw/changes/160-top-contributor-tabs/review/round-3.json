@@ -1,0 +1,70 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/README.md",
+  "modules/delivery/contracts.ts",
+  "modules/delivery/server/clock.ts",
+  "modules/delivery/server/overview.ts",
+  "modules/delivery/server/push.ts",
+  "modules/delivery/server/queries.ts",
+  "modules/delivery/server/release-card.ts",
+  "modules/delivery/server/release-check.ts",
+  "modules/delivery/server/release-note.ts",
+  "modules/delivery/server/release-tracking.ts",
+  "modules/delivery/tests/current-day-160.test.ts",
+  "modules/time/mcp.ts",
+  "modules/time/server/leaders.ts",
+  "modules/time/tests/hours-leaders-160.test.ts"
+ ],
+ "final": false,
+ "findings": [],
+ "fix_proof": {
+  "base": "2f3af94e457fd91da080dd1c50fb726d5fb5e970",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "4025c56d4f884f414f18b113dcbe082ca98ef51f",
+ "impact": [
+  "modules/allocations/server/add-card.ts",
+  "modules/allocations/server/services.ts",
+  "modules/allocations/server/team.ts",
+  "modules/allocations/suggestions.ts",
+  "modules/delivery/tests/create-project-contract.test.ts",
+  "modules/delivery/tests/delivery.test.ts",
+  "modules/finance/fixtures/index.ts",
+  "modules/finance/server/setup.ts",
+  "modules/leave/fixtures/index.ts",
+  "modules/leave/server/releases.ts",
+  "modules/presales/fixtures/index.ts",
+  "modules/presales/server/promote.ts",
+  "modules/time/fixtures/index.ts",
+  "modules/time/server/card.ts",
+  "modules/time/server/correct.ts",
+  "modules/time/server/entry-card.ts",
+  "modules/time/server/log.ts",
+  "modules/time/server/project-reminders.ts",
+  "modules/time/server/replay.ts",
+  "modules/time/server/request-add.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 75905,
+ "round": 3,
+ "since": "b4d5d4a008",
+ "status": "clean",
+ "system_chars": 44203,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796397747,
+ "ts_start": 1796397680
+}

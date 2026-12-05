@@ -26,7 +26,7 @@ describe.skipIf(!hasDb)("104 AC-15 screens open on the current week", () => {
     // Submitted weeks wait whatever week they're from: the fixtures' W42 is still on the Overview this week.
     const overview = await timeOverview(maya, {});
     expect(overview.tickets?.[0]).toMatchObject({ label: "Hours this week", pin: { args: { week: now } } });
-    expect(overview.waiting?.map((w) => w.title)).toEqual(["W42 timesheets"]);
+    expect(overview.waiting?.map((w) => w.title)).toEqual(["Nimal Silva, W42 timesheet", "Kasun Dias, W42 timesheet", "Ayesha Rahman, W42 timesheet"]);
     void T;
   });
 
@@ -38,6 +38,6 @@ describe.skipIf(!hasDb)("104 AC-15 screens open on the current week", () => {
       await db.t.owner`insert into time.week (tenant_id, user_id, person_name, iso_year, iso_week, starts_on, status, submitted_at)
         values (${T}, ${liam}, 'Liam Murphy', 2026, ${w}, ${weekStart({ year: 2026, week: w }).toISOString().slice(0, 10)}, 'submitted', now()) on conflict do nothing`;
     const titles = ((await timeOverview(maya, {})).waiting ?? []).map((w) => w.title);
-    expect(titles).toContain("W42 timesheets");
+    expect(titles).toContain("Kasun Dias, W42 timesheet");
   });
 });

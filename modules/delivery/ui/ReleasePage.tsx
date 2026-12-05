@@ -11,6 +11,8 @@ import { LoadSafe } from "./LoadSafe";
 import { completedLine, ReleaseInfo } from "./ReleaseInfo";
 import { ReleaseDeployments } from "./ReleaseDeployments";
 import { ReleaseHistory } from "./ReleaseHistory";
+import { ReleaseNoteExport } from "./ReleaseNoteExport";
+import { noteRefusal } from "../server/release-note";
 import { needViewer, PhaseChip, SignInFirst } from "./parts";
 
 type Release = NonNullable<Awaited<ReturnType<typeof getRelease>>> & { projectId: string };
@@ -58,7 +60,8 @@ export function ReleaseBody({ viewer, release, envs }: { viewer: Viewer; release
         <ReleaseDeployments envs={envs} history={release.history} completingId={release.completingDeploymentId} name={name} canDeploy={canDeploy}
           deployPin={(d) => deploymentPin({ ...release, ...d })}
           head={<div className="card-head"><h2>Deployments</h2><PinButton inline pin={pin("deployments")} />
-            {canDeploy && <AskButton spark className="btn sm primary" label="Record a deployment" prompt={`Record a deployment of ${name} to `} pin={ref} />}</div>} />
+            {canDeploy && <AskButton spark className="btn sm primary" label="Record a deployment" prompt={`Record a deployment of ${name} to `} pin={ref} />}
+            <ReleaseNoteExport releaseId={release.id} refusals={{ prod: noteRefusal(release, envs, "prod"), uat: noteRefusal(release, envs, "uat") }} /></div>} />
         <ReleaseHistory changes={release.statusHistory} history={release.history} tracked={Boolean(release.category)} pin={pin("status history")} release={release} />
       </div>
     </>

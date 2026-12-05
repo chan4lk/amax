@@ -116,6 +116,7 @@ export async function projectHours(tx: Tx, viewer: Viewer, range: { from: string
 export type WeekHours = { week: string; agentHours: number; personHours: number };
 
 /** 068 AC-2: hours per ISO week, agents vs people, the `weeks` up to `last`, oldest first. Same week-level scope as projectHours. */
+// 157 AC-5 (SCRUM-9): only weeks a person has handed in (submitted or approved) count; drafts never do.
 export async function weeklyHours(tx: Tx, viewer: Viewer, q: { last: IsoWeek; weeks: number; projectId?: string }): Promise<WeekHours[]> {
   mustRead(viewer);
   const keys = Array.from({ length: q.weeks }, (_, i) => shiftWeek(q.last, i - q.weeks + 1));
@@ -124,7 +125,7 @@ export async function weeklyHours(tx: Tx, viewer: Viewer, q: { last: IsoWeek; we
   const rows = await tx.execute(sql`select w.user_id, w.iso_year, w.iso_week, ${weekProjects} as projects, ${ownerEntity} as owner_entity,
       coalesce(sum(e.hours) filter (where e.source = 'agent'), 0) as agent, coalesce(sum(e.hours) filter (where e.source <> 'agent'), 0) as person
     from time.week w join time.entry e on e.week_id = w.id and e.deleted_at is null
-    where (w.iso_year, w.iso_week) between (${first.year}, ${first.week}) and (${q.last.year}, ${q.last.week}) ${only} group by w.id`);
+    where (w.iso_year, w.iso_week) between (${first.year}, ${first.week}) and (${q.last.year}, ${q.last.week}) ${only} and w.status in ('submitted', 'approved') group by w.id`);
   const by = new Map(keys.map((k) => [weekKey(k), { week: weekKey(k), agentHours: 0, personHours: 0 }]));
   for (const r of rows) {
     if (!visible(viewer, r)) continue;

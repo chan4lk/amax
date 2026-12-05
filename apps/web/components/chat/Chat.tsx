@@ -18,6 +18,8 @@ import { History } from "./History";
 import { SecretConfirm } from "./SecretConfirm";
 import { RevealOnce } from "./RevealOnce";
 import { Suggestions } from "./Suggestions";
+import { ReplyExtras } from "./ReplyExtras";
+import type { FileOffer } from "@amax/core";
 import { addAllNote, summaryLine } from "@amax/chat/addall";
 import { AddAll } from "./AddAll";
 import { PercentEdit } from "./PercentEdit";
@@ -25,7 +27,7 @@ import { Reveal, Thinking } from "./Reveal";
 
 type Entry =
   | { kind: "me"; text: string; highlights: Highlight[] }
-  | { kind: "amax"; text: string; tools: string[]; error?: boolean; fresh?: boolean; files?: FileRef[]; answers?: Answers }
+  | { kind: "amax"; text: string; tools: string[]; error?: boolean; fresh?: boolean; files?: FileRef[]; answers?: Answers; downloads?: FileOffer[]; pinOffers?: Pin[] }
   | { kind: "confirm"; action: PendingAction; state: CardOutcome["state"] | "working" | "expired"; note?: string; field?: string; reveal?: CardOutcome["reveal"]; open?: CardOutcome["open"]; editing?: boolean; edited?: string; inGroup?: boolean };
 
 const GROUPED = new Set(["allocate", "allocate_only"]);
@@ -280,7 +282,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
         const next = r.changed?.filter((c) => c.id === x.action.id).pop();
         return next ? { ...x, action: next, editing: false, note: undefined, edited: "Changed, as you asked. Check it, then Add it." } : x;
       });
-      return grouped([...touched, ...(r.reply || r.answers || r.files?.length ? [{ kind: "amax" as const, text: r.reply || (r.answers?.question ?? ""), tools: r.toolsRun, fresh: true, files: r.files, answers: r.answers }] : []), ...r.pending.map((action) => ({ kind: "confirm" as const, action, state: "open" as const }))]);
+      return grouped([...touched, ...(r.reply || r.answers || r.files?.length ? [{ kind: "amax" as const, text: r.reply || (r.answers?.question ?? ""), tools: r.toolsRun, fresh: true, files: r.files, answers: r.answers, downloads: r.downloads, pinOffers: r.pinOffers }] : []), ...r.pending.map((action) => ({ kind: "confirm" as const, action, state: "open" as const }))]);
     });
     if (r.show) { filtered.current = true; router.push(r.show, { scroll: false }); }
     announce(r.pending.some((p) => p.choice) ? "amax offered a choice for you to pick from" : r.pending.length ? "amax prepared a change for you to confirm" : r.answers ? "amax asked a question with answers to pick from" : "amax replied");
@@ -417,6 +419,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
                   {e.answers.options.map((o) => <button key={o} type="button" className="chip" disabled={busy} onClick={() => send(o)}>{o}</button>)}
                 </div>
               )}
+              {!e.error && <ReplyExtras downloads={e.downloads} pinOffers={e.pinOffers} pinned={pins} live={!log.slice(i + 1).some((x) => x.kind === "me")} />}
             </div></div>
           );
           const choice = e.action.choice;

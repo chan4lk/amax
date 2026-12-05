@@ -173,7 +173,17 @@ export type McpToolDef = {
   card?: (viewer: never, input: never) => Promise<ToolCard>;
   /** How a pin on this read tool names what it shows (059); the registry checks it at startup. */
   pin?: PinSpec;
+  /**
+   * 159: what a read tool's result offers in chat besides its text: files to download and records to pin, read from
+   * the result the viewer was allowed to see. Without it, a tool with a record pin spec offers that record's pin.
+   */
+  offers?: (result: never, input: never) => ToolOffers;
 };
+
+/** 159: a file a read serves (`href` an in-app path, `label` the button's text, `name` its accessible name), and pins it offers. */
+export type FileOffer = { href: string; label: string; name: string };
+export type PinOffer = { label: string; tool: string; args: Record<string, unknown> };
+export type ToolOffers = { files?: FileOffer[]; pins?: PinOffer[] };
 
 /**
  * A pin names one record by its stable id, never by a name or key that can be renamed (059).
@@ -182,7 +192,11 @@ export type McpToolDef = {
  * the tool's result, or null when there is no such record. `"view"`: a list, a total or a period,
  * with no record behind it to rename, so its label never changes.
  */
-export type PinSpec = { id: string; of: (result: never) => PinnedRecord | null } | "view";
+/**
+ * `keep` (161 review): the other inputs a record's read still needs once its pin is moved onto the record's id, such as
+ * a release note's env. Chat keeps them from the saved pin, so moving a pin never drops what the read needs.
+ */
+export type PinSpec = { id: string; of: (result: never) => PinnedRecord | null; keep?: string[] } | "view";
 export type PinnedRecord = { id: string; label: string; createdAt?: string | null };
 
 /**
@@ -287,8 +301,8 @@ export type ModuleManifest = {
   statutory?: StatutoryMinimum[];
   /** Ids this module knows a signed-in person by (an hr.person id, say), for access and erasure (032 AC-4). */
   subjectIds?: (tx: Tx, userId: string) => Promise<string[]>;
-  /** Contributes the newest lines to the Overview's Agent activity feed (008 AC-4). */
-  activity?: (viewer: never, limit: number) => Promise<ActivityItem[]>;
+  /** Contributes the newest lines to the Overview's Agent activity feed (008 AC-4); `agentOnly` leaves out people's own lines (157). */
+  activity?: (viewer: never, limit: number, opts?: { agentOnly?: boolean }) => Promise<ActivityItem[]>;
   /** Contributes tickets, waiting decisions and panels to the Overview (068). Return only what the viewer may read. */
   overview?: (viewer: never, query: OverviewQuery) => Promise<OverviewPart>;
   /** Verified inbound webhooks this module acts on (008: GitHub and Azure DevOps pushes). */

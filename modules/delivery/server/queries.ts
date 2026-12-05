@@ -11,6 +11,7 @@ import { releaseDay } from "./release-status";
 import { isWithdrawn, ownerShownIn, withdrawnIn } from "./readiness";
 import { LATEST_DEPLOYMENTS, proposalInProd } from "./in-prod";
 import { computePortfolio, portfolioFacts } from "./portfolio";
+import { clockOf } from "./clock";
 
 export const read = async <T>(viewer: Viewer, fn: (tx: Tx) => Promise<T>) => {
   if (!can(viewer, "delivery:read")) throw new ForbiddenError("delivery:read", "delivery");
@@ -145,14 +146,6 @@ export const getProject = (v: Viewer, key: string | undefined, projectId?: strin
     return { project: withComputed!, proposals, closedBy: { agents: Number(c?.agents ?? 0), people: Number(c?.people ?? 0), automation: Number(c?.automation ?? 0) } };
   });
 
-/**
- * "Today" for a tenant's date windows: its delivery.clock_pin row (a validated date; the visual tests
- * pin fixtures.md's Oct 16, 2026), else the real date. Per tenant, module data, no process env.
- */
-export const clockOf = async (tx: Tx): Promise<Date> => {
-  const [r] = await tx.execute(sql`select today::text as today from delivery.clock_pin`);
-  return r ? new Date(`${r.today as string}T15:00:00Z`) : new Date();
-};
 export const today = (v: Viewer) => read(v, clockOf);
 /** The end of "today" (UTC): windows stop there, so a pin earlier than real time never counts later rows (final review). */
 export const endOfDay = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1)).toISOString();
@@ -345,6 +338,7 @@ export const getRelease = (v: Viewer, projectKey: string | undefined, version: s
     const day = (at: string) => releaseDay(r.completed_zone as string, at);
     return { id: r.id as string, version: r.version as string, projectKey: r.project_key as string, projectName: r.project_name as string, createdAt: iso(r.created_at), ...trackingOf(r),
       completingDeploymentId: (r.completing_deployment_id as string | null) ?? null,
+      completedZone: (r.completed_zone as string | null) ?? null,
       completingVoided: voidedOf(history.find((d) => d.id === r.completing_deployment_id), day),
       history: history.map((d) => ({ ...d, recordedBy: named(d.recordedBy) })), proposals,
       statusHistory: statusHistory.map((h) => ({ ...h, by: named(h.by) })) };

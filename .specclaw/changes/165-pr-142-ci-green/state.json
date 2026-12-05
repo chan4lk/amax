@@ -1,0 +1,10 @@
+{
+  "change": "165-pr-142-ci-green",
+  "phase": "verify",
+  "branch": "",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-05T17:26:03Z"},
+    "tasks": {"status":"done","at":"2026-12-05T17:28:20Z"},
+    "verify": {"status":"done","at":"2026-12-05T17:44:31Z"}
+  }
+}

@@ -58,3 +58,20 @@ async function projectRow(v: Viewer, row: { weekId: string; personName: string; 
   const days = dates.map((d) => round1(mine.filter((e) => e.day === d).reduce((n, e) => n + e.hours, 0)));
   return { week, dates, person: row.personName, status: row.status, project, days, total: round1(days.reduce((a, b) => a + b, 0)), ...(allowed ? { entries: mine } : {}) };
 }
+
+/** 164: a person-week's name everywhere it is shown ("Kasun Dias, W42 timesheet"), from the person and the week key. */
+export const weekLabel = (personName: string, week: string) => `${personName}, ${week.replace(/^\d{4}-/, "")} timesheet`;
+
+/**
+ * 164 review round 2 (R3, 059): one person-week as a record, by its weekId, for the Overview's approval rows. The pin's
+ * label is read from the week as it is now; a week the viewer can't see is gone. Round 3: the viewer's own week is
+ * named for them, never "you".
+ */
+export async function personWeek(v: Viewer, weekId: string) {
+  const r = await getTimesheet(v, { weekId });
+  if (!r) return null;
+  return { weekId, ...r, personName: "personName" in r && r.personName ? r.personName : v.name };
+}
+
+export const personWeekOf = (r: { weekId: string; week: string; personName?: string } | null) =>
+  r?.personName ? { id: r.weekId, label: weekLabel(r.personName, r.week) } : null;

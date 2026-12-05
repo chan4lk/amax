@@ -1,0 +1,10 @@
+{
+  "change": "159-note-download-pins-running-agents",
+  "phase": "verify",
+  "branch": "",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-04T12:50:59Z"},
+    "tasks": {"status":"done","at":"2026-12-04T12:53:56Z"},
+    "verify": {"status":"done","at":"2026-12-04T13:49:44Z"}
+  }
+}

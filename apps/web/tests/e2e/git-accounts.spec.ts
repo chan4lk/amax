@@ -9,6 +9,7 @@ import { configureRuntime, contextFor } from "@amax/core/server";
 import { configureSecrets, localKms, parseKeyFile, putSecret } from "@amax/core/secrets";
 import { installAuthorizer } from "@amax/auth";
 import { createDb } from "@amax/db";
+import { signIn } from "./ask";
 
 const T = "11111111-1111-4111-8111-111111111111";
 const PORT = Number(process.env.E2E_GITHUB_PORT ?? 3599);
@@ -67,6 +68,23 @@ async function ask(page: Page, button: string, prompt: string) {
   }).toPass({ timeout: 30_000 });
   await page.keyboard.press("Enter");
 }
+
+test("164 AC-4, AC-5, AC-6 and AC-8 an Admin's Overview names who hasn't connected GitHub, and Remind to connect opens chat", async ({ page }) => {
+  await signIn(page, "maya@lumenlabs.test", "/");
+  const alerts = page.locator(".card", { has: page.getByRole("heading", { name: "Overall summary" }) }).getByRole("region", { name: "Active alerts" });
+  const named = alerts.locator(".os-alert").filter({ has: page.locator("b", { hasText: /^\D.* hasn't connected GitHub$/ }) });
+  await expect(named.first()).toBeVisible();
+  await expect(named).toHaveCount(2);
+  await expect(alerts.locator(".os-alert").filter({ has: page.locator("b", { hasText: /^\d+ more (people haven't|person hasn't) connected GitHub$/ }) })).toHaveCount(1);
+  await expect(alerts.locator(".os-alert", { hasText: "Maya Fernando hasn't" })).toHaveCount(0);
+  const person = (await named.first().locator("b").innerText()).replace(" hasn't connected GitHub", "");
+  await named.first().getByRole("button", { name: "Ask amax · Remind to connect" }).click();
+  await expect(page.getByRole("complementary", { name: "amax chat" }).locator(".pinchip > span").last()).toHaveText(person);
+  await expect(page.getByLabel("Message amax")).toHaveValue(`Remind ${person} to connect GitHub`);
+  await page.emulateMedia({ colorScheme: "dark" });
+  const { violations } = await new AxeBuilder({ page }).include(".waiting").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+});
 
 test("116 AC1 AC4 an Admin replaces the GitHub app from Integrations with one card: Client ID, callback URL, masked secret", async ({ page }) => {
   await page.goto("/signin");

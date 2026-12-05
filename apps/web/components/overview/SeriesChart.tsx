@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { OverviewPanel } from "@amax/core";
 import { PinButton } from "@amax/ui";
+import { ChartPoints } from "./ChartPoints";
 import { PanelFilters } from "./PanelFilters";
 
 type Series = Extract<OverviewPanel, { kind: "series" }>;
@@ -31,8 +32,8 @@ export function SeriesChart({ panel }: { panel: Series }) {
   const label = `${panel.title} per week: ${panel.series.map((s) => s.name).join(" and ")}, ${panel.labels[0]} to ${panel.labels[n - 1]}`;
   return (
     <div className="card pinnable">
-      <div className="card-head"><h2>{panel.title}</h2><div className="actions"><Suspense><PanelFilters filters={panel.filters} /></Suspense><PinButton inline pin={panel.pin} /></div></div>
-      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+      <div className="card-head"><h2>{panel.title}</h2><PinButton inline pin={panel.pin} /><div className="actions"><Suspense><PanelFilters filters={panel.filters} /></Suspense></div></div>
+      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={label}>
         {ticks.map((v) => <g key={v}><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="var(--line)" /><text x={L - 10} y={Y(v) + 4} textAnchor="end" className="ax">{v ? `${v} h` : "0"}</text></g>)}
         {panel.labels.map((l, i) => <text key={l} x={X(i)} y={H - 8} textAnchor="middle" className="ax">{l}</text>)}
         {n > 1 && panel.series.map((s, k) => {
@@ -44,6 +45,7 @@ export function SeriesChart({ panel }: { panel: Series }) {
             </g>
           );
         })}
+        {n > 0 && <ChartPoints labels={panel.labels} series={panel.series} x={X} y={Y} top={T} bottom={H - B} left={L} right={W - R} />}
       </svg>
       <table className="sr"><caption>{label}</caption><thead><tr><th scope="col">Week</th>{panel.series.map((s) => <th key={s.name} scope="col">{s.name} (h)</th>)}</tr></thead>
         <tbody>{panel.labels.map((l, i) => <tr key={l}><th scope="row">{l}</th>{panel.series.map((s) => <td key={s.name}>{s.data[i]}</td>)}</tr>)}</tbody></table>

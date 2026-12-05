@@ -1,5 +1,6 @@
-import type { ActivityItem } from "@amax/core";
+import type { AgentActivity, RunningJob } from "../../lib/agent-activity";
 import { PinButton } from "@amax/ui";
+import { RunningBadge } from "./RunningBadge";
 
 // How long ago, as the 001 mock writes it: minutes, then hours, then the weekday, then the date.
 export function ago(iso: string, now = Date.now()) {
@@ -11,22 +12,25 @@ export function ago(iso: string, now = Date.now()) {
   return at.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
-const initials = (by: string) => by.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-
-/** The Overview's Agent activity card (008 AC-4): who did what, an agent shown as acting for a person. */
-export function ActivityFeed({ items }: { items: ActivityItem[] }) {
+/** The Overview's Agent activity card (008 AC-4, 157 AC-9 to 11): what agents did, how many agent jobs are on. */
+export function ActivityFeed({ activity, running }: { activity: AgentActivity; running: RunningJob[] | null }) {
+  const { items, failed } = activity;
+  // The card pin comes right after the title, a direct child of the head, so hovering the card shows it; its auto right
+  // margin puts the running badge at the head's right end, as Deployments and Hours logged do.
   return (
     <div className="card pinnable">
-      <div className="card-head"><h2>Agent activity</h2><PinButton inline pin={{ label: "Agent activity", tool: "list_activity", args: {} }} /></div>
-      <ul className="feed">
+      <div className="card-head"><h2>Agent activity</h2><PinButton inline pin={{ label: "Agent activity", tool: "list_activity", args: { agentOnly: true, limit: 10 } }} /><RunningBadge running={running} /></div>
+      {failed.length > 0 && <p className="muted empty-line" role="status">Couldn&apos;t load agent activity from {failed.join(", ")}.</p>}
+      {items.length === 0 && failed.length === 0 && <p className="muted empty-line">No agent activity yet</p>}
+      {items.length > 0 && <ul className="feed">
         {items.map((i) => (
           <li key={i.id} className="pinnable">
-            <span className={`av${i.agent ? " ai" : ""}`} aria-hidden="true">{i.agent ? "AI" : initials(i.by)}</span>
-            <div><p>{i.agent ? <span className="by">{i.by}</span> : <b>{i.by}</b>} {i.text}</p>{i.detail && <small>{i.detail}</small>}</div>
+            <span className="av ai" aria-hidden="true">AI</span>
+            <div><p><span className="by">{i.by}</span> {i.text}</p>{i.detail && <small>{i.detail}</small>}</div>
             <span className="when"><time dateTime={i.at}>{ago(i.at)}</time><PinButton pin={i.pin} /></span>
           </li>
         ))}
-      </ul>
+      </ul>}
     </div>
   );
 }

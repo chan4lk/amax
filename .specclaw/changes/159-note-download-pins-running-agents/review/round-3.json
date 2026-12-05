@@ -1,0 +1,107 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 2
+ },
+ "escalated": [],
+ "files": [
+  "apps/web/components/overview/RunningBadge.tsx",
+  "apps/web/playwright.scratch-159.config.ts",
+  "apps/web/tests/e2e/.setup-159.mts",
+  "apps/web/tests/e2e/overview.spec.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "apps/web/components/overview/RunningBadge.tsx",
+   "fp": "cfba9e262302",
+   "in_delta": true,
+   "line": 23,
+   "message": "There are now two copies of the rule for when the list shows, and they can disagree. The CSS shows it on `.run-badge:hover` / `:focus-within` (overview.css:89). The Escape listener is attached only when the JS mirror `hovered || focused` is true. That mirror is set only by mouseenter and focus events that fire after hydration. If the pointer or focus is already on the badge when it hydrates, CSS shows the list, but `showing` stays false and Escape is never heard. Fix: decide `showing` from the element itself. On the keydown, check `ref.current.matches(':hover') || ref.current.contains(document.activeElement)`. Or keep the document listener attached for as long as the badge is mounted, and run that same check before setting `dismissed`.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "After signing in, the Overview loads with the pointer resting where the badge renders. CSS :hover shows the list, but no mouseenter fired, so `hovered` is false. Pressing Escape does nothing until the user moves the pointer off the badge and back.",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "apps/web/tests/e2e/overview.spec.ts",
+   "fp": "1fd9cb776540",
+   "in_delta": true,
+   "line": 98,
+   "message": "The new step covers only one variant: focus on <body> while the list is open by hover. The round-1 step covers focus inside the badge. The variant the finding is about, focus on another control elsewhere on the page (for example the top bar's search or a pin in another card), has no test. Add a step that hovers the badge with focus on such a control, presses Escape, and expects the list to be hidden and focus to stay on that control.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B2",
+   "scenario": "",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "carried": "file renamed or deleted",
+   "class": "other",
+   "file": "apps/web/playwright.scratch-159.config.ts",
+   "fp": "ec676b911a9b",
+   "in_delta": true,
+   "line": 1,
+   "message": "This commit adds two local scratch files that nothing uses: `apps/web/playwright.scratch-159.config.ts` (a one-off Playwright config with localhost:3502 hard-coded) and `apps/web/tests/e2e/.setup-159.mts` (a script that runs global-auth setup against the e2e database). Neither matches the Playwright or Vitest test globs, and no script refers to them. They are dead code, and the working tree already shows them as deleted. Delete both files in a commit.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B11",
+   "scenario": "Merged as-is \u2192 the repo ships an unused e2e config pointed at a developer's port and a hidden setup script. If someone runs it by mistake, it re-seeds the e2e database outside the normal Playwright globalSetup.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "e956d13e9f19c0a6717b9a8e405a893266896737",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "b58ba374332d498df37c99e798e52c70c8507edc",
+ "impact": [
+  ".github/workflows/ci.yml",
+  ".github/workflows/specclaw-sync.yml",
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(public)/welcome/sections.css",
+  "apps/web/components/chat/CardForm.tsx",
+  "apps/web/components/chat/Chat.tsx",
+  "apps/web/components/chat/ChoiceCard.tsx",
+  "apps/web/components/chat/ConfirmCard.tsx",
+  "apps/web/components/marketing/Bands.tsx",
+  "apps/web/components/overview/ActivityFeed.tsx",
+  "apps/web/components/shell/ProfileMenu.tsx",
+  "apps/web/components/shell/Shell.tsx",
+  "apps/web/lib/admin/workflows.ts",
+  "apps/web/lib/page-context.ts",
+  "apps/web/tests/e2e/delivery-visual.spec.ts",
+  "apps/web/tests/overview-running-jobs-159.test.ts",
+  "modules/inbox-agent/suggestions.ts",
+  "modules/it-access/server/apply.ts",
+  "modules/notifications/ui/BellMenu.tsx",
+  "modules/reports/ui/UtilisationTable.tsx"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 56260,
+ "round": 3,
+ "since": "0a1b50e8edbda14a66447f6bbff9fa350a8490cf",
+ "status": "open",
+ "system_chars": 44110,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796391726,
+ "ts_start": 1796391649
+}

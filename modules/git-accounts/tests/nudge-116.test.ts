@@ -23,7 +23,7 @@ describe.skipIf(!hasDb)("116 the nudge, the suggestions and the audit record (Po
     const on = chatSuggestions.filter((s) => s.routes.includes("/settings/integrations"));
     return (await Promise.all(on.map(async (s) => ((await s.when!(v as never, {})) ? s.label : null)))).filter(Boolean);
   };
-  const nudged = async (v: Viewer) => ((await gitAccountsOverview(v)).waiting ?? []).map((w) => [w.title, w.prompt, w.snoozeDays]);
+  const nudged = async (v: Viewer) => ((await gitAccountsOverview(v)).waiting ?? []).map((w) => [w.title, w.prompt, w.snoozeDays, w.group]);
   const connect = async () => {
     const r = (await db.registry.call(kasun, "connect_github", {}, { source: "mcp" })) as { open: { url: string } };
     await completeGitHubConnect(ctxFor(kasun), { state: new URL(r.open.url).searchParams.get("state")!, code: "good" });
@@ -39,7 +39,7 @@ describe.skipIf(!hasDb)("116 the nudge, the suggestions and the audit record (Po
     const status = (v: Viewer) => db.registry.call(v, "get_github_app_status", {}, { source: "mcp" }) as Promise<{ state: string; rotatedAt: unknown; callbackUrl: string }>;
     const [admin, person] = [await status(maya), await status(kasun)];
     expect([admin.state, admin.rotatedAt !== null, person.state, person.rotatedAt, person.callbackUrl]).toEqual(["ready", true, "ready", null, "http://localhost:3000/api/git/github/callback"]);
-    expect(await nudged(kasun)).toEqual([["Connect GitHub", "Connect my GitHub", 30]]);
+    expect(await nudged(kasun)).toEqual([["Connect GitHub", "Connect my GitHub", 30, "alert"]]);
     await connect();
     expect(await nudged(kasun)).toEqual([]);
   });

@@ -17,8 +17,9 @@ import { logTime } from "./server/log";
 import { logOnce } from "./server/replay";
 import { myWeek } from "./server/my";
 import { hoursTrend } from "./server/overview";
+import { hoursLeaders } from "./server/leaders";
 import { reopenWeek } from "./server/reopen";
-import { getTimesheet } from "./server/sheet";
+import { getTimesheet, personWeek, personWeekOf } from "./server/sheet";
 import { submitWeek } from "./server/submit";
 import { submitCard } from "./server/submit-card";
 import { teamWeek } from "./server/team";
@@ -38,8 +39,9 @@ export const mcpTools: McpToolDef[] = [
       const p = t.projects.find((x) => (a.projectId ? x.id === a.projectId : x.name.toLowerCase() === a.project!.toLowerCase()));
       return p ? { week: t.key, project: p.name, hours: p.hours } : null;
     } }),
-  tool({ ...read, pin: "view", name: "get_hours_trend", description: "Hours logged per ISO week up to the latest, by agents and by people, optionally for one project (the Overview chart).",
+  tool({ ...read, pin: "view", name: "get_hours_trend", description: "Hours logged per ISO week up to the latest, by agents and by people, from submitted and approved weeks only (drafts don't count), optionally for one project (the Overview chart).",
     input: z.object({ weeks: z.number().int().min(1).max(52).optional(), projectId: z.string().uuid().optional() }), run: (v, a) => hoursTrend(v, a) }),
+  tool({ ...read, pin: "view", name: "get_hours_leaders", description: "Who logged the most hours in a calendar month (YYYY-MM; default: the month the Overview's Shipped tab counts, the tenant's clock as a UTC month), up to the clock's day: every live entry dated in it, drafts included, agents' hours for the person counted, from the timesheets you may see; top 5, ties by the latest entry, then name.", input: z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional() }), run: (v, a) => hoursLeaders(v, a) }),
   tool({ ...read, pin: "view", name: "get_my_week", description: "Your own timesheet for a week, by project and day, with its status.", input: z.object({ week }),
     run: (v, a) => myWeek(v, wantedWeek(a.week)) }),
   tool({ ...read, pin: "view", name: "get_timesheet", description: "One person-week: by weekId (a row on Team time), by week and userId for someone with no timesheet yet (Not started), or your own week, optionally just one project's row.",
@@ -47,6 +49,8 @@ export const mcpTools: McpToolDef[] = [
       project: z.string().optional().describe("Project name, for one row of the week (yours, or by weekId)"),
       projectId: z.uuid().optional().describe("Project id, for one row of the week: what a pin passes (073 review round 1)") }),
     run: (v, a) => getTimesheet(v, a) }),
+  tool({ ...read, pin: { id: "weekId", of: personWeekOf }, name: "get_person_week", description: "One person's timesheet week by its weekId (what an approval row on the Overview pins): who, which week, its status, hours and agent hours, and its entries for whoever may approve it.",
+    input: z.object({ weekId: z.uuid() }), run: (v, a) => personWeek(v, a.weekId) }),
   tool({ name: "log_time", description: "Log hours against a project for a day (YYYY-MM-DD in the person's own calendar; a Saturday or Sunday needs weekend: true, after the person confirms the weekend work). Time logged through MCP counts as agent time. On your own SUBMITTED or APPROVED week it is refused: ask with request_time_addition instead. In chat, settle which proposal before the card unless they named one or said none, a proposal is pinned or its page is open (use it), or the entry comes from a commit: call list_proposals with the projectKey and likelyForMe true. No rows: log it with no proposal, without asking. Otherwise always ask, even when one row is clearly likeliest (it goes first): call offer_answers with \"Which proposal is it for?\" and up to five answers \"<proposal key> · <title>\", for example \"CON-014 · Invoice export to PDF\", in the rows' order (likeliest first; their why orders them and isn't shown): always the full proposal key the row gives (CON-014), never just the project key (CON); at most 60 characters, shortening the title, never the key, then \"None\".", scope: "write", permission: "time:log",
     input: z.object({ projectKey: z.string(), hours: z.number().positive().max(24), day: z.string().describe("YYYY-MM-DD, the person's local date"), billable: z.boolean().optional(), note: z.string().optional(), agent: z.string().optional(),
       clientRef: z.string().min(1).max(100).optional().describe("Your own id for this entry; a retry with the same id and input logs nothing twice"),

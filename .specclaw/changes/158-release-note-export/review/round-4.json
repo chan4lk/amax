@@ -1,0 +1,76 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "apps/web/components/overview/ActivityFeed.tsx",
+  "apps/web/components/overview/SeriesChart.tsx",
+  "apps/web/tests/overview-card-pins-157.test.ts",
+  "modules/delivery/server/release-note.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/server/release-note.ts",
+   "fp": "6966206e930a",
+   "in_delta": true,
+   "line": 65,
+   "message": "Instance fix. Round 3 now finds the note's project by the release id in `noteDays`, so a project key renamed after `getRelease` read it can't lose the row. But `listEnvironments(viewer, r.projectKey)` runs right beside it in the same `Promise.all`, and it still looks up the same stale key (`queries.ts:290-292`, `where p.key = ${projectKey}`). If the key was renamed in between, that read returns `[]`. The code then treats `[]` as \"this project has no environments\" instead of \"lookup missed\" (B3), and passes it to `noteRefusal` and `noteFields`. Fix: read the environments by the release's project id (join through `delivery.release` on `r.id`, as `noteDays` now does), or read the project once by release id and pass its id to both reads. Add a variant test that renames the key between the reads and checks both the day rule and the environment rows (B2). No test covers the rename case today.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "Release 2.3 of project key ACME has a completed UAT deployment. Between getRelease and listEnvironments, someone renames the key to ACME2. listEnvironments('ACME') returns []. noteDeployments(history, [], 'uat') is empty, so the UAT note is refused with 'offered once the release is deployed to UAT' even though it was. A PROD note is offered with fields built from no environments.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "4b0415150c01c498bd81ae149ed15abf687622e7",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "7adb5c954a31f0ab010b5ecde4497067d2a38ca3",
+ "impact": [
+  "apps/mock/app/page.tsx",
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/[module]/[[...path]]/page.tsx",
+  "apps/web/app/(app)/layout.tsx",
+  "apps/web/app/(app)/operations/[screen]/page.tsx",
+  "apps/web/app/(app)/page.tsx",
+  "apps/web/app/(app)/settings/ai/page.tsx",
+  "apps/web/app/(app)/settings/ai/usage/CostChart.tsx",
+  "apps/web/app/(app)/settings/ai/usage/UsageFilters.tsx",
+  "apps/web/app/(app)/settings/ai/usage/UsageTables.tsx",
+  "apps/web/app/(app)/settings/ai/usage/page.tsx",
+  "apps/web/app/(app)/settings/api/ApiTickets.tsx",
+  "apps/web/app/(app)/settings/api/CredentialTable.tsx",
+  "apps/web/app/(app)/settings/api/LimitTable.tsx",
+  "apps/web/app/(app)/settings/api/WebhookTables.tsx",
+  "apps/web/app/(app)/settings/api/format.ts",
+  "apps/web/app/(app)/settings/api/page.tsx",
+  "apps/web/app/(app)/settings/audit/AuditTickets.tsx",
+  "apps/web/components/overview/Panels.tsx",
+  "apps/web/tests/overview-activity-card-157.test.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 61717,
+ "round": 4,
+ "since": "4b041515",
+ "status": "open",
+ "system_chars": 44226,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796309352,
+ "ts_start": 1796309244
+}

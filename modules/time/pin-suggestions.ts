@@ -10,8 +10,8 @@ import { decidePrompt, notStartedPrompt } from "./ui/prompts";
 const first = (name: string) => name.split(/\s+/)[0];
 const str = (x: unknown) => (typeof x === "string" ? x : null);
 
-export const pinSuggestions: PinSuggestion[] = [
-  { tool: "get_timesheet", suggest: (async (v: Viewer, args: Record<string, unknown>) => {
+// 164 review round 3: an Overview approval row pins the same person-week through get_person_week, with the same offer.
+const suggest = (async (v: Viewer, args: Record<string, unknown>) => {
     const weekId = str(args.weekId), week = str(args.week), userId = str(args.userId);
     if (args.project) return [];
     // A Not started person (no timesheet yet) is pinned by week and user id.
@@ -26,5 +26,6 @@ export const pinSuggestions: PinSuggestion[] = [
     if (s.status === "submitted") return [{ label: `Approve ${first(s.personName)}'s timesheet`, prompt: decidePrompt("Approve", who, s.week), tool: "approve_week" }];
     if (s.status === "draft" || s.status === "rejected") return [{ label: `Remind ${first(s.personName)}`, prompt: decidePrompt("Remind", who, s.week), tool: "remind_week" }];
     return [];
-  }) as PinSuggestion["suggest"] },
-];
+}) as PinSuggestion["suggest"];
+
+export const pinSuggestions: PinSuggestion[] = [{ tool: "get_timesheet", suggest }, { tool: "get_person_week", suggest }];

@@ -1,7 +1,40 @@
 import type { ReactNode } from "react";
+import { inApp } from "../../lib/in-app";
 
-// The model writes light markdown; render **bold**, `code`, line breaks, "- " and "1. " lists and pipe tables as React
-// elements (never HTML), so model text can't inject markup.
+// The model writes light markdown; render **bold**, `code`, [links](/path), line breaks, "- " and "1. " lists and pipe
+// tables as React elements (never HTML), so model text can't inject markup.
+const LINK = /^\[([^\]]+)\]\(([^)\s]+)\)$/;
+
+// 159 AC-3: a link only to an amax page; any other href (a scheme, "//host", a relative path) stays as the text written.
+// 165: the href is rebuilt from encoded pieces, not passed through as written. Each path segment, query key and value,
+// and the hash is decoded then encoded on its own, so an escape the model wrote stays single (%20, and %2F inside a
+// segment stays %2F); the separators between them are constants. In a query, "+" is a space, so it is read as one first.
+function piece(text: string): string {
+  try {
+    return encodeURIComponent(decodeURIComponent(text));
+  } catch {
+    return encodeURIComponent(text);
+  }
+}
+
+function cut(text: string, at: string): [string, string | undefined] {
+  const i = text.indexOf(at);
+  return i < 0 ? [text, undefined] : [text.slice(0, i), text.slice(i + 1)];
+}
+
+function encoded(href: string): string {
+  const [rest, hash] = cut(href, "#");
+  const [path, query] = cut(rest, "?");
+  const pairs = query?.split("&").map((pair) => pair.split("=").map((part) => piece(part.replace(/\+/g, " "))).join("="));
+  return path.split("/").map(piece).join("/") + (pairs ? `?${pairs.join("&")}` : "") + (hash === undefined ? "" : `#${piece(hash)}`);
+}
+
+function link(part: string, key: string): ReactNode {
+  const m = part.match(LINK);
+  if (!m || !inApp(m[2])) return part;
+  return <a key={key} href={encoded(m[2])}>{m[1]}</a>;
+}
+
 const OVER_SRC = String.raw`\b(?:10[1-9]|1[1-9]\d|[2-9]\d\d)%|(?<!(?:no longer|not|isn't|aren't|nobody is|no one is) )\bover(?:-allocated| allocated)?\b|\b\d+(?:\.\d+)? FTE short\b`;
 const GOOD_SRC = String.raw`\b\d+(?:\.\d+)?(?:%| FTE| people)? (?:spare|free)\b|\bspare\b|\bfree capacity\b|\bwithin capacity\b`;
 const NONE_SRC = String.raw`\bnot planned\b|\bnothing (?:is )?planned\b`;
@@ -13,9 +46,10 @@ const WARN = /are you sure\?/i;
 const overs = (text: string, key: string): ReactNode[] =>
   text.split(PAINT).map((p, i) => (i % 2 ? <span key={`${key}-o${i}`} className={kindOf(p)}>{p}</span> : p));
 function inline(text: string, key: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).flatMap((part, i): ReactNode[] =>
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g).flatMap((part, i): ReactNode[] =>
     part.startsWith("**") && part.endsWith("**") && part.length > 4 ? [<b key={`${key}-${i}`}>{overs(part.slice(2, -2), `${key}-${i}`)}</b>]
-      : part.startsWith("`") && part.endsWith("`") && part.length > 2 ? [<code key={`${key}-${i}`}>{part.slice(1, -1)}</code>] : overs(part, `${key}-${i}`));
+      : part.startsWith("`") && part.endsWith("`") && part.length > 2 ? [<code key={`${key}-${i}`}>{part.slice(1, -1)}</code>]
+      : LINK.test(part) ? [link(part, `${key}-${i}`)] : overs(part, `${key}-${i}`));
 }
 
 const isRow = (line: string) => /^\s*\|.*\|\s*$/.test(line);

@@ -1,0 +1,10 @@
+{
+  "change": "164-approvals-and-github-alerts",
+  "phase": "verify",
+  "branch": "",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-05T08:08:15Z"},
+    "tasks": {"status":"done","at":"2026-12-05T08:12:51Z"},
+    "verify": {"status":"done","at":"2026-12-05T10:20:12Z"}
+  }
+}

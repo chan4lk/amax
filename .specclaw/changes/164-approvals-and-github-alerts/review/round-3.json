@@ -1,0 +1,143 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 2,
+  "minor": 3
+ },
+ "escalated": [
+  "b84292e45ec8"
+ ],
+ "files": [
+  "apps/web/components/overview/WaitingTable.tsx",
+  "modules/git-accounts/overview.ts",
+  "modules/git-accounts/tests/others-164.test.ts",
+  "modules/time/mcp.ts",
+  "modules/time/server/overview-approval.ts",
+  "modules/time/server/sheet.ts",
+  "modules/time/tests/overview-approvals-164.test.ts",
+  "packages/core/src/index.ts",
+  "packages/core/src/overview.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/git-accounts/overview.ts",
+   "fp": "b84292e45ec8",
+   "in_delta": true,
+   "line": 57,
+   "message": "This fixes the named case but not every variant of it. The server now sends named alerts for only the first SENT (12) people, while the rest-alert counts everyone (`total: all.length`). Once a person has snoozed enough of the 12 sent named alerts, `foldWaiting` has nobody left to bring forward. People 13 and later are never sent as named items, so the summary names fewer than NAMED people even though more are still missing. That breaks AC-5's 'two named, the rest as one'. The cap is arbitrary and only moves the gap further out. Fix: send a named item for every missing person (the fold already limits what is shown, and payloads are small), or have the fold name unsent members from the `more` list. Add a variant test with more than SENT missing people and at least SENT\u22121 snoozed.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "15 people lack GitHub and the Admin snoozes the named alerts of people 1\u201311 \u2192 the summary shows only person 12 plus '3 more people haven't connected GitHub'. It should show persons 12 and 13 plus '2 more'. With all 12 snoozed, it shows no named person, only '3 more'.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/time/server/sheet.ts",
+   "fp": "ff83ec1cf556",
+   "in_delta": true,
+   "line": 72,
+   "message": "The approval-row label format ('<person>, W42 timesheet') is now written twice: `approvalRow` builds `label` in overview-approval.ts:18, and `personWeekOf` builds it again here with its own regex for the short week. Only the test keeps the two copies in step. Fix: have `approvalRow` call `personWeekOf`, or both call one shared formatter.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "Someone changes the short-week format in approvalRow (for example to 'W42 (Oct 12)'). The row's initial label and the resolved pin label then differ, and only the 164 test catches it.",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/time/server/sheet.ts",
+   "fp": "512a9af189b8",
+   "in_delta": true,
+   "line": 72,
+   "message": "`personWeekOf` reads `r.personName ?? r.person`. On the viewer's own week, `getTimesheet` returns `own()`, which has `person: \"you\"` and no `personName`, so the pin label becomes 'you, W42 timesheet' instead of the person's name. If both fields are missing, the label is 'undefined, \u2026'. Fix: have `personWeek` resolve the owner's name on the own-week path as well, and return null rather than writing an 'undefined' label.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B6",
+   "scenario": "An Admin calls get_person_week with the weekId of their own submitted week \u2192 the pin label is 'you, W42 timesheet'.",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/time/server/overview-approval.ts",
+   "fp": "9c6323e0e532",
+   "in_delta": true,
+   "line": 23,
+   "message": "Moving the approval row's pin from `get_timesheet` to the new `get_person_week` drops the row's chat shortcut. `modules/time/pin-suggestions.ts:14` registers the Approve/Remind suggestion only for `tool: \"get_timesheet\"`, so a pin from an Overview approval row no longer offers 'Approve <name>'s timesheet'. There are now two read tools for one person-week record. Only the Overview row moved; Team time and the sheet still pin it through `get_timesheet` with labels built from names (`modules/time/ui/SheetPage.tsx:24`, `modules/time/ui/Timesheets.tsx:18`). Fix: either add a `get_person_week` entry to `pinSuggestions` that reuses the same suggest function, or (the class fix) give the weekId form of `get_timesheet` its own `{id, of}` pin and point every person-week pin at that one tool.",
+   "original_severity": "major",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "A PM clicks the pin on 'Nimal Silva, W42 timesheet' in Overall summary. Before this round chat offered 'Approve Nimal's timesheet'. Now it offers nothing, and the PM has to type the request.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/git-accounts/tests/others-164.test.ts",
+   "fp": "fe732e7a4167",
+   "in_delta": true,
+   "line": 55,
+   "message": "The snooze-fold tests call `foldWaiting` on the module's alerts in the order the server sends them. In the app, `gatherOverview` first re-sorts everything with `byAttention` (nudges first, then oldest `since`), and the fold picks named people in that order. A named alert's `since` is the person's joinedOn, or now when that is missing, so the sorted order can differ from the `list_people_without_github` order these tests compare against. Fix: run the input through `byAttention` with another module's nudge mixed in, so the test covers the real path.",
+   "original_severity": "minor",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "B2",
+   "scenario": "A person with no joinedOn gets since=now and sorts after the people who have one. The test's expected names then differ from what the app shows.",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "be1db641297cccdf3c0b2d7d392edf21cc628025",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "0984b296415862551f295f8129c209331e9a4860",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/page.tsx",
+  "apps/web/app/(app)/settings/api/page.tsx",
+  "apps/web/app/(app)/settings/keys/KeyTickets.tsx",
+  "apps/web/app/(app)/settings/keys/format.ts",
+  "apps/web/app/(app)/settings/retention/RequestsCard.tsx",
+  "apps/web/app/actions/chat.ts",
+  "apps/web/components/agents/DecideTable.tsx",
+  "apps/web/components/chat/FormConfirm.tsx",
+  "apps/web/components/chat/RevealOnce.tsx",
+  "apps/web/components/chat/form-values.ts",
+  "apps/web/components/marketing/Footer.tsx",
+  "apps/web/components/overview/WaitingGroup.tsx",
+  "apps/web/components/settings/GitHubAppCard.tsx",
+  "apps/web/tests/overview-sections-163.test.ts",
+  "apps/web/tests/overview-summary-groups-162.test.ts",
+  "modules/delivery/ui/skips.ts",
+  "modules/helpdesk/server/views.ts",
+  "modules/helpdesk/ui/QueueCard.tsx",
+  "modules/it-access/ui/People.tsx"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 75699,
+ "round": 3,
+ "since": "9bca71e7",
+ "status": "escalate",
+ "system_chars": 44179,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796462320,
+ "ts_start": 1796462146
+}

@@ -7,8 +7,10 @@ import { forPerson, issueConnect } from "./server/connect";
 import { setGitHubAppTool } from "./app-tool";
 import { tool } from "./tool";
 import { clientIdOf } from "./server/app";
-import { CONNECT, ctxFor, READ, UNLINK } from "./server/context";
+import { CONNECT, ctxFor, READ, REMIND, UNLINK } from "./server/context";
 import { disconnectWhat, githubAppStatus, myGitAccounts, myIdentity } from "./server/read";
+import { peopleWithoutGitHub } from "./server/missing";
+import { remindCard, remindConnect, remindInput } from "./server/remind";
 import { disconnectGitHub, unlinkIdentity } from "./server/services";
 
 const read = { scope: "read" as const, readOnly: true, permission: READ };
@@ -48,6 +50,10 @@ export const mcpTools: McpToolDef[] = [
     input: z.object({}), card: disconnectCard, service: disconnectGitHub, run: (v, _a, s = "mcp") => disconnectGitHub(ctxFor(v, s), {}) }),
   tool({ scope: "write", permission: UNLINK, destructive: true, name: "unlink_git_identity", description: "Admin: unlink one Git identity (a login's email) of any person by its id.",
     input: z.object({ identityId: z.uuid() }), service: unlinkIdentity, run: (v, a, s = "mcp") => unlinkIdentity(ctxFor(v, s), a) }),
+  tool({ ...read, pin: "view", name: "list_people_without_github", description: "People who haven't connected GitHub, so their commits aren't credited to them: everyone for an Admin, else the people allocated this month to projects you manage; never you.",
+    input: z.object({}), run: (v) => peopleWithoutGitHub(v) }),
+  tool({ scope: "write", permission: REMIND, name: "remind_connect_github", description: "Remind someone who hasn't connected GitHub (from list_people_without_github) to connect it: notifications delivers it through their bell and chosen channels. An optional message goes with it.",
+    input: remindInput, card: remindCard, service: remindConnect, run: (v, a, s = "mcp") => remindConnect(ctxFor(v, s), a) }),
   setGitHubAppTool,
 ];
 

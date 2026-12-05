@@ -1,0 +1,79 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 1
+ },
+ "escalated": [],
+ "files": [
+  "apps/web/app/(app)/page.tsx",
+  "apps/web/components/overview/ActivityFeed.tsx",
+  "apps/web/tests/overview-activity-card-157.test.ts",
+  "modules/delivery/server/activity.ts",
+  "modules/time/contracts.ts",
+  "modules/time/server/overview.ts",
+  "modules/time/tests/overview.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "apps/web/components/overview/ActivityFeed.tsx",
+   "fp": "9a098561a491",
+   "in_delta": true,
+   "line": 19,
+   "message": "The badge's pin label says \"Agent jobs switched on\", but it calls `list_agent_jobs` with `{}`. That tool returns every recurring job, on and off (packages/agents/src/mcp.ts:55). The badge's count, `runningAgents` (apps/web/lib/agent-activity.ts:30), is just that list filtered to `enabled`, so chat can still work the number out. But the pinned view is wider than the label claims. Fix: label the pin \"Agent jobs\" (as AgentJobsCard and RunCard do), or tell chat in the label that it should count only the jobs that are on.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "R3",
+   "scenario": "Two of five jobs are on, so the badge reads \"2 running\". The pin is labelled \"Agent jobs switched on\", but chat gets all five jobs.",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "a48ec0c9cc5ddbe03bdc17d6c10ca88e4c090b62",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "b7389818830c43d2a4ccfab34420283cce65b9e4",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/components/chat/Chat.tsx",
+  "apps/web/proxy.ts",
+  "apps/web/tests/admin/privacy.test.ts",
+  "apps/web/tests/e2e-configs-154.test.ts",
+  "modules/allocations/css.d.ts",
+  "modules/career/css.d.ts",
+  "modules/career/layout/lanes.ts",
+  "modules/career/layout/tree.ts",
+  "modules/career/tests/layout.test.ts",
+  "modules/career/ui/TreeSvg.tsx",
+  "modules/delivery/css.d.ts",
+  "modules/delivery/tests/authors-091.test.ts",
+  "modules/delivery/tests/commits-104.test.ts",
+  "modules/delivery/tests/estimate-104.test.ts",
+  "modules/delivery/ui/Avatar.tsx",
+  "modules/expenses/css.d.ts",
+  "modules/finance/css.d.ts",
+  "modules/hr/css.d.ts",
+  "modules/insights/css.d.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 66859,
+ "round": 6,
+ "since": "a48ec0c9",
+ "status": "clean",
+ "system_chars": 44257,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796304430,
+ "ts_start": 1796304324
+}

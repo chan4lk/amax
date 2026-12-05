@@ -1,0 +1,53 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/components/chat/Markdown.tsx",
+  "modules/git-accounts/tests/others-164.test.ts",
+  "packages/core/tests/ac5-adapters.test.ts"
+ ],
+ "final": false,
+ "findings": [],
+ "head": "31b095ae1d6e1287de7b549c664f3db5f63fd99c",
+ "impact": [
+  "apps/web/app/(app)/operations/[screen]/page.tsx",
+  "apps/web/app/(app)/settings/backups/ExportsCard.tsx",
+  "apps/web/app/(app)/settings/backups/format.ts",
+  "apps/web/app/api/backups/export/[id]/route.ts",
+  "apps/web/app/api/reports/export/route.ts",
+  "apps/web/components/chat/ReplyExtras.tsx",
+  "apps/web/components/overview/Panels.tsx",
+  "apps/web/components/overview/RunningBadge.tsx",
+  "apps/web/components/overview/WaitingTable.tsx",
+  "apps/web/components/shell/Shell.tsx",
+  "apps/web/lib/admin/backups.ts",
+  "apps/web/lib/agents-fixtures.ts",
+  "apps/web/lib/chat-outcome.ts",
+  "apps/web/tests/card-checks-124.test.ts",
+  "apps/web/tests/chat-reply-extras-159.test.ts",
+  "apps/web/tests/e2e/admin.spec.ts",
+  "apps/web/tests/e2e/allocations.spec.ts",
+  "apps/web/tests/e2e/audit.spec.ts",
+  "apps/web/tests/e2e/auth.spec.ts",
+  "apps/web/tests/e2e/backups.spec.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 56014,
+ "round": 1,
+ "since": null,
+ "status": "clean",
+ "system_chars": 44203,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796492564,
+ "ts_start": 1796492490
+}

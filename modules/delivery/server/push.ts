@@ -13,7 +13,7 @@ import { TaskInput } from "./tasks";
 import { notFound } from "./refusal";
 import { repoOwnerStale } from "./owner";
 import { isWithdrawn, withdrawnIn } from "./readiness";
-import { clockOf } from "./queries";
+import { clockOf } from "./clock";
 import { duplicateNumbers, skipReason } from "../sync/duplicates";
 import { ownerEmailOf } from "../sync/authors";
 import { SHA_RE } from "../sync/sha";

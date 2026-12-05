@@ -1,0 +1,110 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 2,
+  "minor": 1
+ },
+ "escalated": [],
+ "files": [
+  "apps/mock/public/mock/index.html",
+  "modules/git-accounts/overview.ts",
+  "modules/git-accounts/server/missing.ts",
+  "modules/git-accounts/server/remind.ts",
+  "modules/git-accounts/tests/others-164.test.ts",
+  "modules/git-accounts/tests/remind-164.test.ts",
+  "modules/time/server/overview-approval.ts",
+  "modules/time/server/overview.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "law",
+   "file": "modules/time/server/overview-approval.ts",
+   "fp": "98b063285380",
+   "in_delta": true,
+   "line": 23,
+   "message": "The previous round's R3 finding was not fixed. This round changed only `pct`. Each approval row is one person-week, but its pin still resolves through `get_timesheet`, which still declares `pin: \"view\"` (modules/time/mcp.ts:47), not `pin: { id: \"weekId\", of }`. The label is still put together here from `personName` and the week (line 18) instead of being read from the record. R3/059 says a record's PinRef names it by UUID through a read tool with an `{id, of}` pin spec, and the label comes from the record. Fix: give `get_timesheet` a `pin: { id: \"weekId\", of: (r) => ... }` that reads its label from the timesheet, and add the row to the pin-refs check.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "R3",
+   "scenario": "An approver pins 'Kasun Dias, W47 timesheet' from the Overview, and Kasun's name is then corrected in HR. The saved pin keeps the label built when it was pinned, and the registry treats it as a view pin rather than a record pin, so the label is never read again from the person-week.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/git-accounts/overview.ts",
+   "fp": "56b634edc51d",
+   "in_delta": true,
+   "line": 50,
+   "message": "This fixes only half of the previous round's finding. The rest-alert now has an id that follows its members, but the named half is unchanged. The server still picks the first NAMED people with `slice(0, NAMED)` before the browser hides snoozed ids, and the named alerts still offer 'Not now' (`snoozeDays: 30`). Snoozing a named person doesn't bring the next person forward, so AC-5's 'two named, the rest as one' drops to fewer named people while more are still missing. The new comment ('its pinned list names everyone') admits the gap rather than closing it. Fix: either remove `snoozeDays` from the named alerts, or tell the server which ids are snoozed so it picks the first NAMED people who aren't. Add a test where one or both named people are snoozed.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "An Admin has 5 people without GitHub (A\u2013E) and snoozes A and B. The Overview then shows no named alert and only '3 more people haven't connected GitHub'. AC-5 expects C and D named, plus '1 more'.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/git-accounts/tests/others-164.test.ts",
+   "fp": "34fb025bd7ea",
+   "in_delta": true,
+   "line": 63,
+   "message": "The non-active project fix is tested only with status 'closed'. Add 'on_hold' (and any other non-active status) as rows of a table-driven case, so the test covers more than the named variant.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B2",
+   "scenario": "If someone later adds 'on_hold' to the projects that `listProjectRefs` returns, or filters managed projects by `!== 'closed'`, the regression for on-hold projects isn't caught.",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "be1db641297cccdf3c0b2d7d392edf21cc628025",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "9bca71e7d198e4600e351bfeb8c17472b9c74c10",
+ "impact": [
+  ".github/workflows/specclaw-sync.yml",
+  "apps/web/app/(app)/settings/api/page.tsx",
+  "apps/web/components/agents/UndoTable.tsx",
+  "apps/web/components/agents/format.ts",
+  "apps/web/components/chat/form-values.ts",
+  "apps/web/lib/admin/api.ts",
+  "apps/web/lib/admin/privacy.ts",
+  "apps/web/lib/admin/workflows.ts",
+  "apps/web/lib/agent-activity.ts",
+  "apps/web/lib/chat-move.ts",
+  "apps/web/lib/overview.ts",
+  "apps/web/tests/card-month-109.test.ts",
+  "apps/web/tests/e2e/api.spec.ts",
+  "apps/web/tests/e2e/git-accounts.spec.ts",
+  "apps/web/tests/e2e/project-team.spec.ts",
+  "apps/web/tests/github-return-117.test.ts",
+  "apps/web/tests/overview-activity-card-157.test.ts",
+  "apps/web/tests/overview-agent-activity-157.test.ts",
+  "apps/web/tests/overview-running-jobs-159.test.ts",
+  "apps/web/tests/release-note-pin-161.test.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 75350,
+ "round": 2,
+ "since": "be1db641",
+ "status": "open",
+ "system_chars": 44115,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796461465,
+ "ts_start": 1796461360
+}

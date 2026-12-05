@@ -57,7 +57,7 @@ export async function teamGrid(v: Viewer, wanted: IsoWeek | undefined, q: GridQu
     };
     let grid = [
       ...team.rows.map((r) => build({ ...r }, entries.get(r.weekId) ?? new Map())),
-      ...(projectId ? [] : extra.map((p) => build({ weekId: null, userId: p.userId, personName: p.name, note: null, status: "not_started", rejectComment: null, agentHours: 0, canApprove: false, lastReminder: reminded.get(p.userId) ?? null, anomalies: [] }, new Map()))),
+      ...(projectId ? [] : extra.map((p) => build({ weekId: null, userId: p.userId, personName: p.name, note: null, status: "not_started", rejectComment: null, agentHours: 0, canApprove: false, submittedAt: null, lastReminder: reminded.get(p.userId) ?? null, anomalies: [] }, new Map()))),
     ];
     if (projectId) grid = grid.filter((r) => r.total > 0);
     grid = grid.filter(keep(q));
