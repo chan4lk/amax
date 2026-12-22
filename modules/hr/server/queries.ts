@@ -19,14 +19,15 @@ const directory = (on?: string) => sql`select p.*, to_char(${asOf(on)}, 'YYYY-MM
 const row = (r: Record<string, unknown>): DirectoryRow => ({ ...toPersonRef(r), country: r.country as string, entityName: r.entity_name as string, probationEnds: day(r.probation_ends), asOf: r.as_of as string });
 
 /** The directory as of `on` (default: each person's own today): shared people with a sign-in first, then by name. `total` counts every match. */
-export const listDirectory = (v: Viewer, opts: { entityId?: string; q?: string; limit?: number; on?: string } = {}) =>
+export const listDirectory = (v: Viewer, opts: { entityId?: string; q?: string; limit?: number; on?: string; latest?: boolean } = {}) =>
   readHr(v, async (tx) => {
     const on = opts.on;
     const where = [sql`p.status <> 'left'`, opts.entityId ? sql`p.legal_entity_id = ${opts.entityId}` : undefined,
       opts.q ? sql`(p.name ilike ${`%${opts.q}%`} or p.title ilike ${`%${opts.q}%`} or emp.department ilike ${`%${opts.q}%`})` : undefined].filter((w): w is ReturnType<typeof sql> => Boolean(w));
     const filter = sql`where ${sql.join(where, sql` and `)}`;
     const [{ n }] = await tx.execute(sql`select count(*)::int as n from hr.person p ${employmentAt(on)} ${filter}`);
-    const rows = await tx.execute(sql`${directory(on)} ${filter} order by (p.user_id is null and p.status <> 'joining'), p.status = 'joining', p.name limit ${opts.limit ?? 50}`);
+    const order = opts.latest ? sql`p.joined_on desc, p.name` : sql`(p.user_id is null and p.status <> 'joining'), p.status = 'joining', p.name`;
+    const rows = await tx.execute(sql`${directory(on)} ${filter} order by ${order} limit ${opts.limit ?? 50}`);
     return { total: Number(n), rows: rows.map(row) };
   });
 

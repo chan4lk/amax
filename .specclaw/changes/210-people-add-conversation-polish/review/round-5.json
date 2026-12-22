@@ -1,0 +1,94 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 2,
+  "minor": 0
+ },
+ "escalated": [
+  "0310152442a4"
+ ],
+ "files": [
+  "apps/web/components/chat/FormQuestion.tsx",
+  "apps/web/components/chat/form-values.ts",
+  "apps/web/playwright.auth.config.ts",
+  "apps/web/playwright.config.ts",
+  "apps/web/tests/e2e/review-keys-210.spec.ts",
+  "apps/web/tests/review-round3-210.test.ts",
+  "modules/hr/server/add-person-card.ts",
+  "modules/hr/server/region-of.ts",
+  "modules/hr/server/services.ts",
+  "modules/hr/tests/add-person-probation-210.test.ts",
+  "packages/chat/src/engine.ts",
+  "packages/chat/tests/propose-draft-210.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "apps/web/components/chat/form-values.ts",
+   "fp": "1f442e4b6cc7",
+   "in_delta": true,
+   "line": 32,
+   "message": "`startOf` replaces any given chips value that isn't among the options with the field's default, even when the field has an `other` free-text choice, where an unlisted value is valid. The set-up-project card's `defaultBranch` is such a field: `repoFields()` always has value \"main\", options [\"main\"] and `other: \"other\u2026\"`. The branch the person asked for is silently overwritten, and `edited()` then sends the default on confirm. Fix: skip the replacement when `f.other` is set, and add a `startValues` test for a chips field with `other` beside the entity cases.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "The user says 'Set up project NWP, repo github.com/acme/nwp, branch develop' and the model calls the tool with defaultBranch=\"develop\". The card starts with Branch = main instead of 'other\u2026: develop', and confirming links the repo on main.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/hr/server/add-person-card.ts",
+   "fp": "0310152442a4",
+   "in_delta": true,
+   "line": 52,
+   "message": "[design] The region fix only covers an entity that resolves to exactly one region. When `regionFor(all.regions, a.entity)` finds several matches or none, `region` is undefined, so the field has no `value`. `startOf` (form-values.ts:32) then falls back to the model's raw text because `f.value` is empty. That text matches no chip but is not empty, so `FormQuestion` and `missingRequired` treat the region as answered. `refuseAdd` does not catch it either, because `entityNamed` turns every lookup error into undefined. This is the two-LK-entities case named in round 3, and it still fails. Fix: start a chips field that has no `other` as empty when the given value is not one of its options, so the person must pick. Also make `refuseAdd` return an `EntityLookupError` as an `invalid_input` on `entity`, so the card stays open. Add ambiguous and unknown entity rows to the review-round3-210 test; it only covers names that resolve.",
+   "original_severity": "major",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "A tenant has two LK legal entities and the model sends entity 'Sri Lanka' (or an unknown 'New Zealand'). The region question shows no chip selected, but Continue and the final 'Add person' button are enabled. Confirm passes the propose check, then `addPerson` throws 'Sri Lanka matches 2 legal entities', and the card closes as failed instead of staying open on the region field.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "head": "d87ccd780c3b85710994a2e4f9b3dcbd7978b1a1",
+ "impact": [
+  ".claude-plugin/marketplace.json",
+  ".github/actions/setup/action.yml",
+  ".github/dependabot.yml",
+  ".github/workflows/ci.yml",
+  ".github/workflows/codeql.yml",
+  ".github/workflows/dependency-review.yml",
+  ".github/workflows/pages.yml",
+  ".github/workflows/specclaw-sync.yml",
+  "apps/mock/package.json",
+  "apps/mock/public/mock/index.html",
+  "apps/mock/tsconfig.json",
+  "apps/web/app/(app)/settings/ai/page.tsx",
+  "apps/web/app/(app)/settings/ai/usage/UsageTables.tsx",
+  "apps/web/app/(app)/settings/ai/usage/page.tsx",
+  "apps/web/app/(app)/settings/api/ApiTickets.tsx",
+  "apps/web/app/(app)/settings/api/Art.tsx",
+  "apps/web/app/(app)/settings/api/CredentialTable.tsx",
+  "apps/web/components/chat/FormConfirm.tsx",
+  "apps/web/tests/form-question-206.test.ts",
+  "apps/web/tests/start-choice-210.test.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 75281,
+ "round": 5,
+ "since": "58fa545333",
+ "status": "escalate",
+ "system_chars": 46448,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797532359,
+ "ts_start": 1797532111
+}

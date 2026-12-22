@@ -60,3 +60,9 @@
 .tbl td.nowrap{white-space:nowrap}
 .ticket{position:relative}
 .ticket:hover>.pin,.ticket:focus-within>.pin{opacity:1;transform:none}
+.tbl tr.review-due td{background:var(--chip-warn-bg)}
+.tbl tr.review-overdue td{background:var(--chip-bad-bg)}
+.review-flag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:12.5px;font-weight:700;white-space:nowrap}
+tr.review-due .review-flag{color:var(--chip-warn)}
+tr.review-overdue .review-flag{color:var(--chip-bad)}
+.tbl tr.review-due td.muted,.tbl tr.review-overdue td.muted{color:inherit}

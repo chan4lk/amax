@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { AiDisabledError, aiConfigured } from "@amax/ai";
 import { logError } from "@amax/core/server";
-import { currentViewer } from "@amax/auth";
-import { askFirst, cancelAction, changeAction, chatTurn, checkCardEdits, confirmAction, resolvePins, type ChatTurn, type FieldCheck, type PendingAction, type Pin } from "@amax/chat";
+import { currentViewer, ScopeError } from "@amax/auth";
+import { answerChip, askFirst, cancelAction, openCard, type Answered, type OpenedCard, changeAction, chatTurn, checkCardEdits, confirmAction, resolvePins, type ChatTurn, type FieldCheck, type PendingAction, type Pin } from "@amax/chat";
 import { getSuggestion } from "@amax/agents/server";
 import { summaryLine } from "@amax/chat/addall";
 import { myChatUsage } from "../../lib/chat-usage";
@@ -19,7 +19,7 @@ import { chatIntents, getDb, toolRegistry } from "../../lib/server";
 export type ChatResult = ({ ok: true; usage: string | null } & ChatTurn) | { ok: false; error: string };
 
 const friendly = (e: unknown) =>
-  e instanceof AiDisabledError || e instanceof SignedInElsewhere ? e.message : e instanceof Error && /forbidden|scope/.test(e.message) ? e.message : "Sorry, something went wrong. Try again.";
+  e instanceof AiDisabledError || e instanceof SignedInElsewhere || e instanceof ScopeError ? e.message : e instanceof Error && /forbidden|scope/.test(e.message) ? e.message : "Sorry, something went wrong. Try again.";
 
 export async function sendChat(input: { conversationId?: string; text: string; pins?: Pin[]; intentId?: string; path?: string; as?: string }): Promise<ChatResult> {
   try {
@@ -36,6 +36,34 @@ export async function sendChat(input: { conversationId?: string; text: string; p
   }
 }
 
+const cardAsk = z.object({ conversationId: z.string().uuid().optional(), tool: z.string().max(80), text: z.string().max(200), as: z.string().optional() });
+
+export async function openCardChat(input: z.input<typeof cardAsk>): Promise<({ ok: true } & OpenedCard) | { ok: false; error: string }> {
+  try {
+    const ask = cardAsk.parse(input);
+    const viewer = await currentViewer();
+    sameUser(viewer, ask.as);
+    return { ok: true, ...(await openCard(getDb()!, toolRegistry(), viewer, ask)) };
+  } catch (e) {
+    const id = logError("chat.card", e);
+    return { ok: false, error: `${friendly(e)} (ref ${id.slice(0, 8)})` };
+  }
+}
+
+const chipAsk = z.object({ conversationId: z.string().uuid().optional(), tool: z.string().max(80), args: z.record(z.string().max(40), z.string().max(80)), text: z.string().max(200), as: z.string().optional() });
+
+export async function answerChat(input: z.input<typeof chipAsk>): Promise<({ ok: true } & Answered) | { ok: false; error: string }> {
+  try {
+    const ask = chipAsk.parse(input);
+    const viewer = await currentViewer();
+    sameUser(viewer, ask.as);
+    return { ok: true, ...(await answerChip(getDb()!, toolRegistry(), viewer, ask)) };
+  } catch (e) {
+    const id = logError("chat.answer", e);
+    return { ok: false, error: `${friendly(e)} (ref ${id.slice(0, 8)})` };
+  }
+}
+
 export type { CardOutcome };
 
 /** 070 amendment 4: the page chat's header and suggestions describe; null for a page with no module route. */
@@ -47,8 +75,7 @@ export async function pageContext(path: string, as?: string, pins: PinnedArgs[] 
     const safe = Array.isArray(pins) ? pins.slice(0, 10).filter((p) => p && typeof p.tool === "string" && p.args && typeof p.args === "object") : [];
     return await pageInfo(installed, toolRegistry(), viewer, path, safe);
   } catch (e) {
-    logError("chat.page", e);
-    return null;
+    throw new Error(`page context failed (ref ${logError("chat.page", e).slice(0, 8)})`);
   }
 }
 
@@ -63,8 +90,8 @@ export async function confirmChat(conversationId: string, actionId: string, as?:
     const fields = editsSchema.parse(edits);
     const viewer = await currentViewer();
     sameUser(viewer, as);
-    const { action, result } = await confirmAction(getDb()!, toolRegistry(), viewer, conversationId, actionId, { ...(typed === undefined ? {} : { answer: typed }), ...(fields ? { edits: fields } : {}) });
-    done = { title: summaryLine(action.input, action.title), result, receipt: action.look?.done };
+    const { action, result, line } = await confirmAction(getDb()!, toolRegistry(), viewer, conversationId, actionId, { ...(typed === undefined ? {} : { answer: typed }), ...(fields ? { edits: fields } : {}) });
+    done = { title: summaryLine(action.input, action.title), result, receipt: line ?? action.look?.done };
   } catch (e) {
     return outcomeOf(e);
   }

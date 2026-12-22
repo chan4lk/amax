@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Tx } from "@amax/db";
-import { ScopeError } from "@amax/auth";
+import { ScopeError, viewerOf } from "@amax/auth";
+import { addScopeProblem, AddScopeError } from "./add-scope";
 import { defineService, isSystemContext } from "@amax/core/server";
 import { CONTRACTS, EVENTS, type PersonJoined, type PersonLeft } from "../contracts";
 import { changePersonRun, changeInput } from "./change";
@@ -9,10 +10,11 @@ import { date, inScope, inScopeFrom, personByNo } from "./records";
 import { linkableAccount } from "./link";
 import { entityZoneSet } from "@amax/workflows";
 import { entityToday, noZone, unzonedEntities } from "./zones";
+import { isNewDepartment, onProbationOf, openProbation, probationProblem } from "./probation-on-add";
+import { matchEntity } from "./region-of";
 
 const initialsOf = (name: string) => name.trim().split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 
-const COUNTRY: Record<string, string> = { "sri lanka": "LK", australia: "AU" };
 
 /**
  * The add_person card's word, as the entity is picked: the refusal addPerson would give for an entity with no zone, or why
@@ -29,15 +31,11 @@ export class EntityLookupError extends Error {}
 
 /** Exactly one legal entity: by id or full name first, else by country (name or code). Never a guess. */
 export async function entityOf(tx: Tx, entity: string) {
-  const key = entity.trim();
-  const code = COUNTRY[key.toLowerCase()] ?? key;
-  const rows = await tx.execute(sql`select id, name, country, base_currency, (id::text = ${key} or lower(name) = lower(${key})) as exact
-    from core.legal_entity where id::text = ${key} or lower(name) = lower(${key}) or lower(country) = lower(${code})`);
-  const exact = rows.filter((r) => r.exact);
-  const hits = exact.length ? exact : rows;
-  if (!hits.length) throw new EntityLookupError(`no legal entity ${key}`);
-  if (hits.length > 1) throw new EntityLookupError(`${key} matches ${hits.length} legal entities: give the entity's full name`);
-  return hits[0];
+  const rows = await tx.execute(sql`select id::text as id, name, country, base_currency from core.legal_entity`);
+  const m = matchEntity(rows.map((r) => ({ ...r, id: String(r.id), name: String(r.name), country: String(r.country) })), entity);
+  if ("none" in m) throw new EntityLookupError(`no legal entity ${entity.trim()}`);
+  if ("many" in m) throw new EntityLookupError(`${entity.trim()} matches ${m.many} legal entities: give the entity's full name`);
+  return m.hit as Record<string, unknown>;
 }
 
 /** Next employee number in the entity's series (LL-0641 after LL-0640), serialised per tenant. */
@@ -58,9 +56,13 @@ export const addPerson = defineService({
     name: z.string().min(2), title: z.string().min(1), department: z.string().min(1), entity: z.string().min(2), joinedOn: date.optional(),
     managerEmployeeNo: z.string().optional(), contract: z.enum(CONTRACTS).default("permanent"), fte: z.number().gt(0).max(1).default(1),
     grade: z.string().optional(), workEmail: z.string().email().optional(), baseSalary: z.string().regex(/^\d+(\.\d+)?$/).optional(),
+    onProbation: z.enum(["yes", "no"]).optional(), probationEndsOn: date.optional(),
   }),
-  async run(tx, input, ctx) {
+  async run(tx, raw, ctx) {
+    const input = { ...raw, onProbation: onProbationOf(raw) };
     const e = await entityOf(tx, input.entity);
+    const outside = addScopeProblem(viewerOf(ctx), e, input.department);
+    if (outside) throw new AddScopeError(outside.message);
     inScope(ctx, "hr:person:create", { legalEntityId: e.id as string, department: input.department });
     const manager = input.managerEmployeeNo ? await personByNo(tx, input.managerEmployeeNo) : null;
     const no = await nextEmployeeNo(tx, ctx.tenantId, e.id as string, e.country as string);
@@ -68,6 +70,9 @@ export const addPerson = defineService({
     const joinedOn = input.joinedOn ?? local;
     // 109 AC-5: one today, the entity's own, for the default join date and for joining vs active.
     const status = joinedOn > local ? "joining" : "active";
+    const problem = probationProblem({ ...input, joinedOn });
+    if (problem) throw new Error(problem.message);
+    const newDepartment = await isNewDepartment(tx, input.department);
     // 107: a person added with the work email of someone who can already sign in is linked to them, so their allocations
     // count for what they may do (assigned projects); an account already linked to someone else is left alone.
     const link = await linkableAccount(tx, input.workEmail);
@@ -76,8 +81,9 @@ export const addPerson = defineService({
       returning id, user_id`);
     await tx.execute(sql`insert into hr.employment (tenant_id, person_id, legal_entity_id, department, grade, manager_person_id, contract, fte, starts_on, currency, base_salary)
       values (${ctx.tenantId}, ${p.id}, ${e.id}, ${input.department}, ${input.grade ?? null}, ${manager?.id ?? null}, ${input.contract}, ${input.fte}, ${joinedOn}, ${e.base_currency}, ${input.baseSalary ?? null})`);
+    if (input.onProbation === "yes") await openProbation(tx, ctx.tenantId, p.id as string, input.probationEndsOn!);
     const payload: PersonJoined = { personId: p.id as string, userId: (p.user_id as string | null) ?? null, legalEntityId: e.id as string, department: input.department, joinedOn, status };
-    return { result: { id: p.id as string, employeeNo: no, status }, resourceId: p.id as string, after: { employeeNo: no, ...input, joinedOn, linkedUserId: (p.user_id as string | null) ?? null }, events: [{ name: EVENTS.personJoined, payload }] };
+    return { result: { id: p.id as string, employeeNo: no, status, joinedOn }, resourceId: p.id as string, after: { employeeNo: no, ...input, ...(input.onProbation === "yes" ? {} : { probationEndsOn: undefined }), joinedOn, newDepartment, linkedUserId: (p.user_id as string | null) ?? null }, events: [{ name: EVENTS.personJoined, payload }] };
   },
 });
 

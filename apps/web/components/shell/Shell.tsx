@@ -67,7 +67,7 @@ export function Shell({ items, children, profile = null, banner, onViewAs, onSig
         </div>
       </div>
       <MoreSheet ref={sheet} items={items} current={current} link={link} onClose={() => sheet.current?.close()} />
-      <Chat open={chatOpen} fresh={fresh} onClose={() => setChatOpen(false)} returnFocus={askRef} signedIn={Boolean(profile)} userId={profile?.userId} voice={voice} usage={usage} />
+      <Chat open={chatOpen} fresh={fresh} onClose={() => setChatOpen(false)} returnFocus={askRef} signedIn={Boolean(profile)} userId={profile?.userId} name={profile?.name} voice={voice} usage={usage} />
       {profile && <SessionWatch userId={profile.userId} />}
       <LiveRegion />
     </>

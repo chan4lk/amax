@@ -8,6 +8,7 @@ export { Icon } from "./components/Icon";
 export { LiveRegion } from "./components/LiveRegion";
 export { Logo } from "./components/Logo";
 export { Mascot } from "./components/Mascot";
+export { MascotWave } from "./components/MascotWave";
 export { MoreSheet } from "./components/MoreSheet";
 export { Rail } from "./components/Rail";
 export { Segmented } from "./components/Segmented";

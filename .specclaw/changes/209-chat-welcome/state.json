@@ -1,0 +1,11 @@
+{
+  "change": "209-chat-welcome",
+  "phase": "verify",
+  "branch": "specclaw/209-chat-welcome",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-12T17:12:46Z"},
+    "tasks": {"status":"done","at":"2026-12-12T17:18:02Z"},
+    "build": {"status":"in-progress","at":"2026-12-12T17:26:15Z"},
+    "verify": {"status":"done","at":"2026-12-17T19:44:49Z"}
+  }
+}

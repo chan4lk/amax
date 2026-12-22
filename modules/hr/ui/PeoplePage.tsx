@@ -23,7 +23,7 @@ export async function PeoplePage({ params, viewer: raw }: ScreenProps) {
   const entity = entities.find((e) => e.code === params.entity);
   if (params.entity && !entity) notFound();
   const all = params.all === "all";
-  const [s, dir, unzoned] = await Promise.all([peopleStats(viewer, undefined, entity?.id), listDirectory(viewer, { entityId: entity?.id, limit: all ? 1000 : 25 }), readHr(viewer, unzonedEntities)]);
+  const [s, dir, unzoned] = await Promise.all([peopleStats(viewer, undefined, entity?.id), listDirectory(viewer, { entityId: entity?.id, limit: all ? 1000 : 10, latest: true }), readHr(viewer, unzonedEntities)]);
   const today = new Date(`${s.day}T00:00:00Z`);
   const inEntities = s.byEntity.filter((e) => e.n > 0);
   const joined = s.joiners.reduce((a, b) => a + b, 0), left = s.leavers.reduce((a, b) => a + b, 0);
@@ -37,7 +37,7 @@ export async function PeoplePage({ params, viewer: raw }: ScreenProps) {
         </div>
         <div className="actions">
           <EntityFilter entities={entities.map((e) => ({ code: e.code, label: countryName(e.country, e.name) }))} current={entity?.code} />
-          {canEver(viewer, "hr:person:create") && <IntentButton intent="hr.add-person" label="Add person" />}
+          {canEver(viewer, "hr:person:create") && <IntentButton card="add_person" prompt="Add a person" label="Add person" />}
         </div>
       </div>
       <NoZoneLines viewer={viewer} entities={unzoned.filter((u) => !entity || u.id === entity.id)} />
@@ -59,7 +59,7 @@ export async function PeoplePage({ params, viewer: raw }: ScreenProps) {
           <div className="legend"><span><i className="sq" style={{ background: "#2FCB8C" }} />Joiners</span><span><i className="sq" style={{ background: "#F48B9B" }} />Leavers</span></div>
         </div>
       </div>
-      <Directory rows={dir.rows} total={dir.total} allHref={all ? undefined : entity ? `/hr/e/${entity.code}/all` : "/hr/all"} />
+      <Directory rows={dir.rows} total={dir.total} {...(all ? { backHref: entity ? `/hr/e/${entity.code}` : "/hr" } : { allHref: entity ? `/hr/e/${entity.code}/all` : "/hr/all" })} />
     </>
   );
 }

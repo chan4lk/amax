@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { announce, Mascot, openChat as toChat, PinButton, type PinRef } from "@amax/ui";
 import type { Answers, Conversation, ConversationSummary, Edits, FileRef, Highlight, PendingAction } from "@amax/chat";
 import { FileCard } from "./FileCard";
-import { cancelChat, changeChat, checkCardField, confirmChat, pageContext, takeAction, refreshPins, sendChat, type CardOutcome } from "../../app/actions/chat";
+import { answerChat, cancelChat, changeChat, checkCardField, confirmChat, openCardChat, pageContext, takeAction, refreshPins, sendChat, type CardOutcome } from "../../app/actions/chat";
 import type { PageInfo } from "../../lib/page-context";
 import { inApp } from "../../lib/in-app";
 import { pinKey, withFresh, type Pin } from "@amax/chat/pins";
@@ -18,6 +18,11 @@ import { History } from "./History";
 import { SecretConfirm } from "./SecretConfirm";
 import { RevealOnce } from "./RevealOnce";
 import { Suggestions } from "./Suggestions";
+import { Welcome, welcomeText } from "./Welcome";
+import { whileBusy } from "./while-busy";
+import { readPage } from "./page-read";
+import { closesDrawer } from "./chat-keys";
+import { FILLABLE, firstEmpty, openFormCard } from "./open-card";
 import { addAllNote, summaryLine } from "@amax/chat/addall";
 import { AddAll } from "./AddAll";
 import { PercentEdit } from "./PercentEdit";
@@ -56,7 +61,7 @@ function Marked({ text, highlights, fields }: { text: string; highlights: Highli
 
 type SpeechCtor = new () => { lang: string; interimResults: boolean; onresult: (e: { results: { 0: { transcript: string } }[] }) => void; onend: () => void; start: () => void; stop: () => void };
 
-export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, voice, usage = null }: { open: boolean; fresh?: number; onClose: () => void; returnFocus: RefObject<HTMLButtonElement | null>; signedIn: boolean; userId?: string; voice: boolean; usage?: string | null }) {
+export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, name, voice, usage = null }: { open: boolean; fresh?: number; onClose: () => void; returnFocus: RefObject<HTMLButtonElement | null>; signedIn: boolean; userId?: string; name?: string; voice: boolean; usage?: string | null }) {
   const [log, setLog] = useState<Entry[]>([]);
   const [pins, setPins] = useState<Pin[]>([]);
   const router = useRouter();
@@ -69,7 +74,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   const [history, setHistory] = useState<{ items: ConversationSummary[]; error?: string } | null>(null);
   // 070 amendment 4: the page chat is open on, read again after each turn so suggestions follow the record's state.
   const pathname = usePathname();
-  const [page, setPage] = useState<PageInfo | null>(null);
+  const [page, setPage] = useState<PageInfo | null>(null), pageFor = useRef<string | null>(null);
   const convo = useRef<string | undefined>(undefined);
   const input = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -98,7 +103,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   const pinsNow = useRef(pins);
   pinsNow.current = pins;
   const pinsKey = pins.map(pinKey).join("|");
-  const latest = useRef({ send: (_m: string, _p?: Pin[]) => Promise.resolve(), take: (_id: string) => Promise.resolve(), pins: [] as Pin[], signedIn });
+  const latest = useRef({ send: (_m: string, _p?: Pin[]) => Promise.resolve(), take: (_id: string) => Promise.resolve(), openTool: (_t: string, _m: string) => Promise.resolve(), pins: [] as Pin[], signedIn });
 
   // Chat is fixed to the screen, so focusing in or out of it never needs to scroll the page under it.
   useEffect(() => { if (open) input.current?.focus({ preventScroll: true }); }, [open]);
@@ -150,14 +155,16 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     let live = true;
     // 073: what is pinned shapes the suggestions too (a pinned week offers its approve or remind).
     const pinned = pinsNow.current.filter((x) => !x.unavailable).map(({ tool, args }) => ({ tool, args }));
-    pageContext(pathname, userId, pinned).then((p) => { if (live) setPage(p); }, () => { if (live) setPage(null); });
+    const fresh = pageFor.current === pathname;
+    void readPage(() => pageContext(pathname, userId, pinned), (p) => { pageFor.current = pathname; setPage(p); }, () => live, undefined, () => { if (!fresh) { pageFor.current = pathname; setPage(null); } });
     return () => { live = false; };
   }, [open, signedIn, pathname, log.length, userId, pinsKey]);
 
   // Pins and intents arrive from anywhere on the page.
   useEffect(() => {
     const onEvent = (e: Event) => {
-      const d = (e as CustomEvent<{ pin?: PinRef; intent?: string; prompt?: string; quiet?: boolean; take?: string }>).detail;
+      const d = (e as CustomEvent<{ pin?: PinRef; intent?: string; prompt?: string; quiet?: boolean; take?: string; card?: string }>).detail;
+      if (d.card) { if (latest.current.signedIn) void latest.current.openTool(d.card, d.prompt ?? d.card); return; }
       const key = d.pin ? pinKey(d.pin) : undefined;
       // An untouched Ask amax prompt belongs to the record it pinned. A pin or prompt for another record
       // replaces both, so the agent never gets the last row's pin with this row's question.
@@ -216,7 +223,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (!closesDrawer(e)) return;
       e.preventDefault();
       if (history) { setHistory(null); input.current?.focus({ preventScroll: true }); } else close();
     };
@@ -258,11 +265,9 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     if (!message.trim() || busy) return;
     setText("");
     setHistory(null);
-    setBusy(true);
     setLog((l) => [...l, { kind: "me", text: message, highlights: [] }]);
     const sent = withPins;
-    const r = await sendChat({ conversationId: convo.current, text: message, pins: sent, intentId: intent, path: pathname, as: userId });
-    setBusy(false);
+    const r = await whileBusy(setBusy, () => sendChat({ conversationId: convo.current, text: message, pins: sent, intentId: intent, path: pathname, as: userId }));
     if (!r.ok) { setLog((l) => [...l, { kind: "amax", text: r.error, tools: [], error: true }]); return; }
     convo.current = r.conversationId;
     // The pins as the turn read them: current labels, old pins moved onto ids (059).
@@ -293,7 +298,8 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     // 076: on a choice card, once one option is done or the card is cancelled, every other option is closed too (the
     // server has recorded them as not chosen or cancelled).
     const sibling = (x: Entry) => x.kind === "confirm" && !!action.choice && x.action.choice?.id === action.choice.id && x.action.id !== action.id && x.state === "open";
-    const apply = (o: CardOutcome) => setLog((l) => l.map((x) => (x.kind === "confirm" && x.action.id === action.id ? { ...x, ...o }
+    const named = (o: CardOutcome) => (o.state === "done" && edits ? { action: { ...action, input: { ...action.input, ...edits } } } : {});
+    const apply = (o: CardOutcome) => setLog((l) => l.map((x) => (x.kind === "confirm" && x.action.id === action.id ? { ...x, ...o, ...named(o) }
       : (o.state === "done" || o.state === "cancelled") && sibling(x) ? { ...x, state: "cancelled" as const, note: undefined } : x)));
     try {
       // The server says what the card is now: done, cancelled, back open to retry, or an error.
@@ -324,16 +330,42 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
   async function take(suggestionId: string) {
     if (busy) return;
     setHistory(null);
-    setBusy(true);
-    const r = await takeAction(convo.current, suggestionId, userId);
-    setBusy(false);
+    const r = await whileBusy(setBusy, () => takeAction(convo.current, suggestionId, userId));
     if (!r.ok) { setLog((l) => [...l, { kind: "amax", text: r.error, tools: [], error: true }]); return; }
     convo.current = r.conversationId;
     setLog((l) => [...l, { kind: "amax", text: r.text, tools: [], fresh: true }]);
     announce("amax asked what you would like to do");
   }
 
-  latest.current = { send, take, pins, signedIn };
+  async function direct(message: string, call: () => Promise<{ ok: true; conversationId: string; reply: string; pending?: PendingAction[] } | { ok: false; error: string }>) {
+    if (busy) return;
+    setHistory(null);
+    setLog((l) => [...l, { kind: "me", text: message, highlights: [] }]);
+    const r = await whileBusy(setBusy, call);
+    if (!r.ok) { setLog((l) => [...l, { kind: "amax", text: r.error, tools: [], error: true }]); return; }
+    convo.current = r.conversationId;
+    const pending = r.pending ?? [];
+    fields.current = pending.flatMap((p) => p.fields);
+    const said = pending.some((p) => p.form?.ask?.start) ? [] : [{ kind: "amax" as const, text: r.reply, tools: [], fresh: true }];
+    setLog((l) => grouped([...l, ...said, ...pending.map((action) => ({ kind: "confirm" as const, action, state: "open" as const }))]));
+    announce(pending.length ? "amax opened a card for you to fill in" : "amax replied");
+  }
+  function focusCard(id: string) {
+    const card = document.getElementById(`card-${id}`);
+    if (!card) return;
+    const target = firstEmpty(card.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(FILLABLE)) ?? card;
+    target.scrollIntoView({ block: "center", behavior: motion() });
+    target.focus({ preventScroll: true });
+    announce("This card is already open. Finish it or cancel it first.");
+  }
+  const openTool = (tool: string, message: string) => {
+    const already = openFormCard(log, tool);
+    if (already) { setHistory(null); afterPaint(() => focusCard(already)); return Promise.resolve(); }
+    return direct(message, () => openCardChat({ conversationId: convo.current, tool, text: message, as: userId }));
+  };
+  const answerTool = (tool: string, args: Record<string, string>, message: string) => direct(message, () => answerChat({ conversationId: convo.current, tool, args, text: message, as: userId }));
+
+  latest.current = { send, take, openTool, pins, signedIn };
   const [deciding, setDeciding] = useState(false);
   const [shown, setShown] = useState<string | null>(null);
   const openCards = log.flatMap((x) => (groupable(x) && x.kind === "confirm" ? [x.action] : []));
@@ -393,6 +425,9 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
     rec.start();
   }
 
+  const chips = signedIn && !busy && !text && page && !openFormCard(log) && page.suggestions.length > 0 ? <Suggestions items={page.suggestions} onPick={(s) => { if (s.card) void openTool(s.card, s.prompt); else if (s.answer) void answerTool(s.answer.tool, s.answer.args, s.prompt); else { filled.current = s.prompt; setText(s.prompt); } }} /> : null;
+  const welcome = signedIn && log.length === 0;
+
   return (
     <aside className={open ? "chat open" : "chat"} id="chat" aria-label="amax chat" inert={!open}>
       <header className="c-head">
@@ -404,6 +439,7 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
       {history && <History key={history.error ?? "list"} initial={history.items} error={history.error} onOpen={reopen} onNew={newChat} as={userId} />}
       <div className="c-log" hidden={history !== null} role="log" aria-live="polite" aria-label="Conversation" ref={logRef}>
         {!signedIn && <div className="m"><div className="b">Sign in to use amax chat.</div></div>}
+        {welcome && <Welcome key={fresh} page={page} name={name} open={open} chips={chips} />}
         {log.map((e, i) => {
           if (e.kind === "me") return <div key={i} data-i={i} className="m me"><div className="b"><Marked text={e.text} highlights={e.highlights} fields={fields.current} /></div></div>;
           if (e.kind === "amax") return (
@@ -455,12 +491,12 @@ export function Chat({ open, fresh = 0, onClose, returnFocus, signedIn, userId, 
           <span key={pinKey(p)} className={p.unavailable ? "pinchip muted" : "pinchip"}><span>{p.label}</span><button type="button" aria-label={`Remove ${p.label} from chat`} onClick={() => setPins((x) => x.filter((y) => pinKey(y) !== pinKey(p)))}>×</button></span>
         ))}
       </div>
-      {signedIn && !busy && !text && page && <Suggestions items={page.suggestions} onPick={(prompt) => { filled.current = prompt; setText(prompt); }} />}
+      {!welcome && chips}
       <form className="c-input" onSubmit={(e) => { e.preventDefault(); send(text); }}>
         {/* Enter sends; Shift+Enter starts a new line. */}
         <textarea ref={input} rows={1} value={text} onChange={(e) => { filled.current = null; setText(e.target.value); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); return; } toEnd(e.currentTarget); }}
-          onPointerDown={() => { filled.current = null; }} autoComplete="off" aria-label="Message amax" placeholder={signedIn ? "Type, or tap amax and talk" : "Sign in first"} disabled={!signedIn} />
+          onPointerDown={() => { filled.current = null; }} autoComplete="off" aria-label="Message amax" placeholder={signedIn ? welcomeText(page).placeholder : "Sign in first"} disabled={!signedIn} />
         <button className="c-send" type="submit" aria-label="Send" disabled={!signedIn || busy}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7z" /></svg></button>
       </form>
       <div className="c-dock">

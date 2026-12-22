@@ -5,6 +5,9 @@ import type { CardField, CardForm as Form } from "@amax/core";
 import type { FieldCheck } from "@amax/chat";
 import { FormChecks } from "./FormChecks";
 import { FormChips } from "./FormChips";
+import { FormDate } from "./FormDate";
+import { FormPick } from "./FormPick";
+import { isShown } from "./form-when";
 import { generalOf, hintOf, type Values } from "./form-values";
 
 type Props = {
@@ -20,21 +23,30 @@ function TextField({ field, values, error, ok, disabled, onValue }: { field: Ext
       <label htmlFor={id}>{field.label}</label>
       <input id={id} className={field.upper ? "cf-text up" : "cf-text"} value={values[field.name] ?? ""} disabled={disabled} aria-invalid={Boolean(error)}
         aria-describedby={`${id}-note`} onChange={(e) => onValue(field.name, field.upper ? e.target.value.toUpperCase() : e.target.value)} />
-      <p id={`${id}-note`} className={error ? "err" : "cf-hint"} aria-live="polite">{error ?? hint ?? ""}</p>
+      <p id={`${id}-note`} className={error ? "err" : "cf-hint"} aria-live="polite">{error ?? hint ?? field.help ?? ""}</p>
     </div>
   );
 }
 
-function Field({ field, values, check, verified, disabled, onValue }: Omit<Props, "form"> & { field: CardField }) {
+const labelOf = (fields: CardField[], name?: string) => fields.find((f) => f.name === name)?.label;
+
+export function Field(props: Omit<Props, "form"> & { field: CardField; fields: CardField[]; asked?: boolean }) {
+  const warning = props.check.warn?.field === props.field.name ? props.check.warn.message : undefined;
+  return <>{control(props)}{warning && <p className="cf-warn" role="status">⚠ {warning}</p>}</>;
+}
+
+function control({ field, fields, values, check, verified, disabled, asked, onValue }: Omit<Props, "form"> & { field: CardField; fields: CardField[]; asked?: boolean }) {
   const error = check.field === field.name ? check.message : undefined;
   if (field.kind === "chips") return <FormChips field={field} value={values[field.name] ?? ""} error={error} disabled={disabled} onChange={(v) => onValue(field.name, v)} />;
   if (field.kind === "checks") return <FormChecks field={field} values={values} error={error} disabled={disabled} onChange={(v) => onValue(field.name, v)} />;
+  if (field.kind === "pick") return <FormPick field={field} value={values[field.name] ?? ""} error={error} disabled={disabled} onChange={(v) => onValue(field.name, v)} />;
+  if (field.kind === "date") return <FormDate field={field} values={values} fromLabel={labelOf(fields, field.from)} error={error} disabled={disabled} asked={asked} onValue={onValue} />;
   return <TextField field={field} values={values} error={error} ok={verified} disabled={disabled} onValue={onValue} />;
 }
 
 export function CardForm({ form, values, check, verified, notice, disabled, onValue }: Props) {
   const optional = new Set(form.optional?.fields ?? []);
-  const draw = (f: CardField) => <Field key={f.name} field={f} values={values} check={check} verified={verified} disabled={disabled} onValue={onValue} />;
+  const draw = (f: CardField) => !isShown(f, values) ? null : <Field key={f.name} field={f} fields={form.fields} values={values} check={check} verified={verified} disabled={disabled} onValue={onValue} />;
   const [startOpen] = useState(() => form.fields.some((f) => optional.has(f.name) && f.kind === "text" && values[f.name]?.trim()));
   const section = useRef<HTMLDetailsElement>(null);
   const refusedInside = Boolean(check.message && check.field && optional.has(check.field));

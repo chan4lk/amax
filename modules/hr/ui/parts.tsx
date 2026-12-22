@@ -20,14 +20,24 @@ export const avClass = (name: string) => `a${([...name].reduce((n, c) => n + c.c
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
-/** Status chip as the mock shows it: joining, probation, recently joined, left, or active. */
+export const JOINED_DAYS = 30;
+
+export function reviewOf(p: DirectoryRow, today: string): "due" | "overdue" | null {
+  if (p.status === "left" || !p.probationEnds) return null;
+  if (p.probationEnds < today) return "overdue";
+  return p.probationEnds.slice(0, 7) === today.slice(0, 7) ? "due" : null;
+}
+
 export function statusChip(p: DirectoryRow, today: string): [string, string] {
-  if (p.status === "joining") return ["agent", `Joins ${shortDate(p.joinedOn)}`];
+  if (p.status === "joining") return ["agent", `Joining ${shortDate(p.joinedOn)}`];
   if (p.status === "left") return ["bad", `Left ${shortDate(p.leftOn)}`];
-  const within = (from: string | null, to: string | null) => from !== null && to !== null && daysBetween(from, to) >= 0 && daysBetween(from, to) <= 31;
-  if (within(today, p.probationEnds)) return ["warn", `Probation ends ${shortDate(p.probationEnds)}`];
-  if (within(p.joinedOn, today)) return ["good", `Joined ${shortDate(p.joinedOn)}`];
-  return ["good", "Active"];
+  const ends = p.probationEnds;
+  const review = reviewOf(p, today);
+  if (review === "overdue") return ["bad", "Probation review overdue"];
+  if (review === "due") return ["warn", `Probation ends on ${shortDate(ends)}`];
+  const joined = p.joinedOn !== null && daysBetween(p.joinedOn, today) <= JOINED_DAYS;
+  if (joined) return ["good", ends ? "Joined, probation" : `Joined ${shortDate(p.joinedOn)}`];
+  return ends ? ["agent", "On probation"] : ["good", "Active"];
 }
 
 export const todayLabel = (p: DirectoryRow) => (p.status === "joining" ? "Onboarding" : p.status === "left" ? "–" : "Working");

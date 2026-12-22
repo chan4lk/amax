@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { inApp } from "../../lib/in-app";
 
 // The model writes light markdown; render **bold**, `code`, line breaks, "- " and "1. " lists and pipe tables as React
 // elements (never HTML), so model text can't inject markup.
@@ -12,9 +14,11 @@ const kindOf = (text: string) => (isKind(OVER_SRC, text) ? "over" : isKind(GOOD_
 const WARN = /are you sure\?/i;
 const overs = (text: string, key: string): ReactNode[] =>
   text.split(PAINT).map((p, i) => (i % 2 ? <span key={`${key}-o${i}`} className={kindOf(p)}>{p}</span> : p));
+const link = (p: string, key: string, at = p.indexOf("](")): ReactNode[] => (inApp(p.slice(at + 2, -1)) ? [<Link key={key} href={p.slice(at + 2, -1)}>{p.slice(1, at)}</Link>] : [p.slice(1, at)]);
 function inline(text: string, key: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).flatMap((part, i): ReactNode[] =>
-    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? [<b key={`${key}-${i}`}>{overs(part.slice(2, -2), `${key}-${i}`)}</b>]
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(\/[^)\s]*\))/g).flatMap((part, i): ReactNode[] =>
+    i % 2 === 1 && part.startsWith("[") ? link(part, `${key}-${i}`)
+    : part.startsWith("**") && part.endsWith("**") && part.length > 4 ? [<b key={`${key}-${i}`}>{overs(part.slice(2, -2), `${key}-${i}`)}</b>]
       : part.startsWith("`") && part.endsWith("`") && part.length > 2 ? [<code key={`${key}-${i}`}>{part.slice(1, -1)}</code>] : overs(part, `${key}-${i}`));
 }
 

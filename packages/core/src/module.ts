@@ -97,7 +97,8 @@ export type ToolService = { spec: { name: string } };
 
 /** `copy` (116): the card offers a Copy button for the value (a URL to paste elsewhere). */
 export type CardLine = { label: string; value: string; copy?: boolean };
-export type ChatSuggestion = { routes: string[]; label: string; prompt: string; tool: string; when?: (viewer: never, params: Record<string, string>) => Promise<boolean> };
+export type ChatSuggestion = { routes: string[]; label: string; prompt: string; tool: string; card?: boolean; answer?: Record<string, string>; icon?: string; when?: (viewer: never, params: Record<string, string>) => Promise<boolean> };
+export type ChatWelcome = { assistant: string; intro: string; subject: string };
 /** 073: what chat offers for a pinned record, keyed by the pin's read tool: e.g. "Approve this timesheet" for a pinned week. */
 export type PinSuggestion = { tool: string; suggest: (viewer: never, args: Record<string, unknown>) => Promise<{ label: string; prompt: string; tool: string }[]> };
 /**
@@ -107,7 +108,7 @@ export type PinSuggestion = { tool: string; suggest: (viewer: never, args: Recor
  * ("Logged 1.5 h · Fleet Tracker, Tue Oct 27"). Without them a card keeps the plain layout, "Add it" and "Done: {title}."
  */
 /** `next` (107): once done, a quick reply that fills the message box with the next thing to ask ("Add your team?"). */
-export type CardLook = { kind?: string; figure?: string; subject?: string; detail?: string; who?: string; confirm?: string; tone?: "danger"; done?: string; next?: { label: string; prompt: string } };
+export type CardLook = { kind?: string; figure?: string; subject?: string; detail?: string; who?: string; confirm?: string; tone?: "danger"; done?: string; next?: { label: string; prompt: string }; again?: { label: string; tool: string; prompt: string }; success?: { title: string; name?: string } };
 /**
  * 106: fields a person edits on the confirm card before pressing its button; the edited values are the tool's input,
  * checked again at confirm. A text field may `follow` another (a key from a name's initials) until it is typed in; chips
@@ -118,15 +119,21 @@ export type CardLook = { kind?: string; figure?: string; subject?: string; detai
  * or "Mar 2027–Jan 2028" across years), so the label follows edits.
  */
 export type CardField =
-  | { name: string; label: string; kind: "text"; value?: string; hint?: string; upper?: boolean; follow?: string; rangeFrom?: string }
-  | { name: string; label: string; kind: "chips"; value?: string; options: { value: string; label: string; short?: string }[]; other?: string; required?: boolean }
+  | { name: string; label: string; kind: "text"; value?: string; hint?: string; help?: string; upper?: boolean; follow?: string; rangeFrom?: string }
+  | { name: string; label: string; kind: "chips"; value?: string; options: { value: string; label: string; short?: string; hint?: string; icon?: string }[]; other?: string; required?: boolean }
   /**
    * 124: tick any number; the value is the ticked values joined by commas. `of` names another checks field: only the
    * options ticked there are shown, and the field is hidden while none are. `empty` is said when there are no options.
    */
-  | { name: string; label: string; kind: "checks"; value?: string; options: { value: string; label: string; detail?: string }[]; of?: string; empty?: string };
+  | { name: string; label: string; kind: "checks"; value?: string; options: { value: string; label: string; detail?: string }[]; of?: string; empty?: string }
+  | { name: string; label: string; kind: "pick"; value?: string; options: { value: string; label: string; detail?: string }[]; free?: boolean; add?: string }
+  | { name: string; label: string; kind: "date"; value?: string; chips: { label: string; value?: string; months?: number }[]; from?: string; months?: number; when?: { field: string; value: string }; other?: string; ends?: string };
 /** `note` (107): the tool's note for the starting input (its `note` hook), shown until an edit's check says otherwise. */
-export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } } };
+export type FieldWarning = { field: string; message: string };
+export type FieldStatus = "found" | "confirm" | "missing";
+export type StartOption = { value: string; label: string; hint?: string; icon?: string; soon?: string };
+export type CardAsk = { questions: Record<string, string>; lead?: string; status?: Record<string, FieldStatus>; open?: boolean; start?: { question: string; lead?: string; options: StartOption[] } };
+export type CardForm = { fields: CardField[]; note?: string; optional?: { label: string; fields: string[] }; confirm?: { label: string; unless?: { field: string; label: string } }; review?: { title: string; lead?: string; button?: string }; required?: string[]; warn?: FieldWarning; ask?: CardAsk };
 export type ToolCard = { title: string; lines: CardLine[]; look?: CardLook; form?: CardForm };
 
 export type McpToolDef = {
@@ -165,12 +172,14 @@ export type McpToolDef = {
    * A write tool's check when chat proposes its card, before the person types anything (053). Throw
    * a ToolError (code invalid_input) to refuse the card; its message is what the model is told.
    */
-  propose?: (viewer: never, input: never) => Promise<void>;
+  propose?: (viewer: never, input: never, at?: { draft?: boolean }) => Promise<void>;
   /**
    * What a write tool's confirm card says, in the person's words (070 amendment 2): a title and labelled
    * lines read from the stored record. Without it, the card shows the description and the raw input.
    */
   card?: (viewer: never, input: never) => Promise<ToolCard>;
+  doneLine?: (viewer: never, input: never, result: unknown) => Promise<string | undefined>;
+  warn?: (viewer: never, input: never) => Promise<FieldWarning | undefined>;
   /** How a pin on this read tool names what it shows (059); the registry checks it at startup. */
   pin?: PinSpec;
 };
@@ -305,6 +314,8 @@ export type ModuleManifest = {
   chatSuggestions?: ChatSuggestion[];
   /** Suggestions for a pinned record (073), shown before the page's own; same rule: only for tools the viewer may use. */
   pinSuggestions?: PinSuggestion[];
+  /** 209: chat's welcome on this module's pages: the assistant's name, its intro line and what the input asks about. */
+  chatWelcome?: ChatWelcome;
   /** A short label for a page's params in chat's header, e.g. "Week of Oct 12" for a week. */
   pageLabel?: (params: Record<string, string>) => string | null;
   jobs?: JobDef[];

@@ -3,3 +3,5 @@
 @import "./components.css";
 @import "./responsive.css";
 @import "./chat.css";
+@import "./chat-welcome.css";
+@import "./chat-steps.css";

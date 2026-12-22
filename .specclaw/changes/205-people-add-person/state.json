@@ -1,0 +1,11 @@
+{
+  "change": "205-people-add-person",
+  "phase": "verify",
+  "branch": "specclaw/205-people-add-person",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-06T14:06:00Z"},
+    "tasks": {"status":"done","at":"2026-12-06T14:17:07Z"},
+    "build": {"status":"in-progress","at":"2026-12-06T14:28:00Z"},
+    "verify": {"status":"done","at":"2026-12-17T19:44:29Z"}
+  }
+}

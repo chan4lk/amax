@@ -94,9 +94,9 @@ async function load(db: Db, viewer: Viewer, id?: string) {
 // Append-only: a turn runs for seconds, and a confirm or cancel may claim a card or add a note
 // meanwhile. Rewriting the lists from the turn's stale copy would undo that (review round 2).
 export const titleFrom = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, 80);
-const append = (db: Db, viewer: Viewer, id: string, add: { messages: Message[]; pending: PendingAction[]; title: string; pins: Pin[] }) =>
+const append = (db: Db, viewer: Viewer, id: string, add: { messages: Message[]; pending: PendingAction[]; title: string; pins?: Pin[] }) =>
   withTenant(db, viewer.tenantId, (tx) => tx.execute(sql`update chat.conversation set messages = messages || ${JSON.stringify(add.messages)}::jsonb,
-    pending = pending || ${JSON.stringify(add.pending)}::jsonb, title = coalesce(title, ${add.title}), pins = ${JSON.stringify(add.pins)}::jsonb,
+    pending = pending || ${JSON.stringify(add.pending)}::jsonb, title = coalesce(title, ${add.title}), pins = coalesce(${add.pins ? JSON.stringify(add.pins) : null}::jsonb, pins),
     updated_at = now() where id = ${id} and user_id = ${viewer.userId}`));
 
 /** Take action on an agent suggestion: amax speaks first. The context is saved as a hidden note ("Pinned context:", never
@@ -104,9 +104,39 @@ const append = (db: Db, viewer: Viewer, id: string, add: { messages: Message[]; 
 export async function askFirst(db: Db, viewer: Viewer, opts: { conversationId?: string; context: string; question: string }) {
   const convo = await load(db, viewer, opts.conversationId);
   await append(db, viewer, convo.id, { messages: [{ role: "user", content: [{ type: "text", text: `Pinned context: ${opts.context}` }] }, { role: "assistant", content: [{ type: "text", text: opts.question }] }],
-    pending: [], title: titleFrom(opts.question), pins: [] });
+    pending: [], title: titleFrom(opts.question) });
   return convo.id;
 }
+
+export const CARD_OPENED = "Fill in the card. Nothing is saved until you confirm.";
+export type OpenedCard = { conversationId: string; reply: string; pending: PendingAction[] };
+const asking = (a: PendingAction): PendingAction => (a.form?.ask ? { ...a, form: { ...a.form, ask: { ...a.form.ask, open: true } } } : a);
+export const openCard = (db: Db, registry: Registry, viewer: Viewer, opts: { conversationId?: string; tool: string; text: string }): Promise<OpenedCard> =>
+  withTrace(traceFor(viewer), async () => {
+    const t = registry.toolsFor(viewer).find((x) => x.name === opts.tool && x.scope === "write" && x.card && x.draft);
+    if (!t) throw new ToolError(`${opts.tool} can't be opened as a card`, "forbidden");
+    const p = await proposeWrite(t, viewer, {});
+    if ("refused" in p) throw new Error(p.refused.note);
+    const action = asking(p.action);
+    const reply = action.form?.ask?.lead ?? CARD_OPENED;
+    const convo = await load(db, viewer, opts.conversationId);
+    await append(db, viewer, convo.id, { messages: [{ role: "user", content: [{ type: "text", text: opts.text }] }, { role: "assistant", content: [{ type: "text", text: reply }] }],
+      pending: [action], title: titleFrom(opts.text) });
+    return { conversationId: convo.id, reply, pending: [action] };
+  });
+
+export type Answered = { conversationId: string; reply: string };
+export const answerChip = (db: Db, registry: Registry, viewer: Viewer, opts: { conversationId?: string; tool: string; args: Record<string, string>; text: string }): Promise<Answered> =>
+  withTrace(traceFor(viewer), async () => {
+    const t = registry.toolsFor(viewer).find((x) => x.name === opts.tool && x.scope === "read");
+    if (!t) throw new ToolError(`${opts.tool} can't answer here`, "forbidden");
+    const reply = (await registry.call(viewer, t.name, opts.args, { source: "chat" }) as { reply?: unknown } | null)?.reply;
+    if (typeof reply !== "string") throw new Error(`${opts.tool} gave no reply to show`);
+    const convo = await load(db, viewer, opts.conversationId);
+    await append(db, viewer, convo.id, { messages: [{ role: "user", content: [{ type: "text", text: opts.text }] }, { role: "assistant", content: [{ type: "text", text: reply }] }],
+      pending: [], title: titleFrom(opts.text) });
+    return { conversationId: convo.id, reply };
+  });
 
 // Each extracted value that appears in the user's words gets its field's colour (AC-3).
 export function highlightsFor(text: string, pending: PendingAction[]): Highlight[] {
@@ -166,9 +196,9 @@ const UNDECLARED = { status: "not_proposed", note: "No confirm card was made: th
 
 // A write tool's own check at proposal time (053): its ToolError message goes to the model, and no
 // card is made, so the person never types a value for a write that is bound to be refused.
-async function proposeCheck(t: RegisteredTool, viewer: Viewer, input: Record<string, unknown>) {
+async function proposeCheck(t: RegisteredTool, viewer: Viewer, input: Record<string, unknown>, draft = false) {
   try {
-    await t.propose?.(viewer as never, input as never);
+    await t.propose?.(viewer as never, input as never, draft ? { draft } : undefined);
     return null;
   } catch (e) {
     if (e instanceof ToolError && (e.code === "invalid_input" || e.code === "forbidden")) return { status: "not_proposed", note: `No confirm card was made: ${e.message.replace(/\.$/, "")}.` };
@@ -183,7 +213,7 @@ async function proposeCheck(t: RegisteredTool, viewer: Viewer, input: Record<str
 export type Proposed = { action: PendingAction } | { refused: { status: string; note: string } };
 export async function proposeWrite(t: RegisteredTool, viewer: Viewer, input: Record<string, unknown>, choice?: Choice): Promise<Proposed> {
   if (!serviceNames(t).length) return { refused: UNDECLARED };
-  const refused = await proposeCheck(t, viewer, input);
+  const refused = await proposeCheck(t, viewer, input, Boolean(t.draft) && !choice);
   if (refused) return { refused };
   // The step comes first (053): a card is shown only once its pending step is in the trace, so a
   // step that can't be written means nothing was proposed, and the model is told exactly that.
@@ -367,19 +397,22 @@ export async function checkCardEdits(db: Db, registry: Registry, viewer: Viewer,
   const action = await card(db, viewer, conversationId, actionId);
   const tool = registry.toolsFor(viewer).find((t) => t.name === action.tool);
   if (!action.form || !tool) return { message: "This card has no fields to check." };
-  const checked = await checkInput(tool, viewer, withEdits(action.form, action.input, edits), true);
-  if ("refused" in checked) return checked.refused;
+  const input = withEdits(action.form, action.input, edits);
+  const warn = await tool.warn?.(viewer as never, input as never);
+  const warned = warn ? { warn } : {};
+  const checked = await checkInput(tool, viewer, input, true);
+  if ("refused" in checked) return { ...checked.refused, ...warned };
   const note = await tool.note?.(viewer as never, checked.value as never);
-  return note ? { note } : {};
+  return { ...(note ? { note } : {}), ...warned };
 }
 
 async function confirmCard(db: Db, registry: Registry, viewer: Viewer, conversationId: string, action: PendingAction, opts: ConfirmOpts) {
   const actionId = action.id;
   const key = keyOf(actionId);
   const by = viewer.userId;
-  const done = async (result: unknown) => {
-    await settleNow(db, viewer, conversationId, action, "confirmed", doneNote(action.title, result));
-    return { action, result };
+  const done = async (result: unknown, line?: string): Promise<Done> => {
+    await settleNow(db, viewer, conversationId, action, "confirmed", `${doneNote(action.title, result)}${line ? ` ${line}` : ""}`);
+    return { action, result, ...(line ? { line } : {}) };
   };
   const cancelled = async () => {
     await settleNow(db, viewer, conversationId, action, "cancelled", `(I cancelled "${action.title}".)`);
@@ -431,13 +464,23 @@ async function confirmCard(db: Db, registry: Registry, viewer: Viewer, conversat
   const run = raw.ok ? raw : { ...raw, error: scrub(raw.error, opts.secret) };
   if (run.writes > 1) throw await unknown("it made more than one change");
   if (run.ok) {
-    if (run.writes === 1 && run.nested === 0) return done(run.value);
+    if (run.writes === 1 && run.nested === 0) return done(run.value, await doneLineOf(registry, viewer, action.tool, input.value, run.value));
     throw await unknown(run.writes === 1 ? "part of it may not have finished" : "couldn't confirm what it changed");
   }
   return failedRun(db, viewer, conversationId, action, run, { done, cancelled, unknown });
 }
 
-type Endings = { done: (result: unknown) => Promise<{ action: PendingAction; result: unknown }>; cancelled: () => Promise<NotPendingError>; unknown: (why: string) => Promise<ActionFailedError> };
+async function doneLineOf(registry: Registry, viewer: Viewer, name: string, input: unknown, result: unknown) {
+  try {
+    return await registry.all.find((t) => t.name === name)?.doneLine?.(viewer as never, input as never, result);
+  } catch (e) {
+    logError(`chat.done ${name}`, e);
+    return undefined;
+  }
+}
+
+type Done = { action: PendingAction; result: unknown; line?: string };
+type Endings = { done: (result: unknown) => Promise<Done>; cancelled: () => Promise<NotPendingError>; unknown: (why: string) => Promise<ActionFailedError> };
 
 // 3. It threw. Fail closed (043 AC-3): a stored outcome decides first; a retry is offered only when the
 // declared service was reached once, wrote nothing nested, and its key holds no outcome; a refusal

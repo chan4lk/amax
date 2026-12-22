@@ -169,7 +169,7 @@ describe.skipIf(!hasDb)("hr records (Postgres)", () => {
     const scoped = ctxFor(v);
     const add = addPerson(scoped, { name: `Dept ${departments[0]} ${target}`, title: "x", department: target, entity: "Sri Lanka", joinedOn: "2026-01-05" });
     if (ok) await expect(add).resolves.toMatchObject({ status: "active" });
-    else await expect(add).rejects.toThrow(/forbidden/);
+    else await expect(add).rejects.toThrow(`You can't add people to ${target}. Ask an admin who manages ${target}.`);
     const { employeeNo } = await hire(`Dept target ${departments[0]} ${target}`, "2026-01-05", { department: target });
     const change = changePerson(scoped, { employeeNo, grade: "E3" });
     if (ok) await expect(change).resolves.toBeTruthy();

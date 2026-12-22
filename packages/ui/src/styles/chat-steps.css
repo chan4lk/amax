@@ -1,0 +1,74 @@
+/* amax chat steps (210): bubbles, option cards, date options, summary ticks, Done */
+.cs-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.cs-flow{display:flex;flex-direction:column;gap:10px}
+.cs-am{display:flex;gap:8px;align-items:flex-start}
+.cs-av{width:28px;height:28px;flex:none;margin-top:2px}
+.cs-av svg{width:100%;height:100%;display:block}
+.cs-bub{padding:8px 12px;border-radius:4px 16px 16px 16px;background:var(--card);box-shadow:0 0 0 1px var(--line);max-width:88%;color:var(--ink)}
+.cs-bub p{margin:0}
+.cs-step{display:block;font-size:12px;font-weight:700;color:var(--chip-agent);margin-bottom:2px}
+.cs-me{align-self:flex-end;margin:0;max-width:82%;padding:7px 13px;border-radius:16px 16px 4px 16px;background:var(--chip-agent);color:var(--card);font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+.cs-opts{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.cs-pills{flex-direction:row;flex-wrap:wrap;gap:6px}
+.cs-opt{position:relative;display:flex;gap:10px;align-items:center;padding:11px 13px;border-radius:14px;background:var(--card);border:1.5px solid var(--line-2);cursor:pointer;color:var(--ink)}
+.cs-opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.cs-opt:has(input:focus-visible){outline:2px solid var(--violet);outline-offset:2px}
+.cs-opt.on{border-color:var(--chip-agent);background:color-mix(in srgb,var(--violet) 10%,var(--card))}
+.cs-opt.off{cursor:not-allowed;opacity:.75}
+.cs-opt-text{display:flex;flex-direction:column;min-width:0}
+.cs-opt-text b{font-size:14px}
+.cs-opt-text small{color:var(--ink-2);font-size:12.5px;line-height:1.35;font-weight:400}
+.cs-radio{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-2);flex:none}
+.cs-opt.on .cs-radio{border-color:var(--chip-agent);background:radial-gradient(circle,var(--chip-agent) 45%,transparent 50%)}
+.cs-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--violet-soft);color:var(--chip-agent);flex:none}
+.cs-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cs-soon{margin-left:auto;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--violet-soft);color:var(--chip-agent);white-space:nowrap}
+.cs-pills .cs-opt{padding:7px 14px;border-radius:999px}
+.cs-pills .cs-opt-text b{font-size:13.5px}
+.cs-pills .cs-opt.on{color:var(--chip-agent)}
+.cs-dates{display:flex;flex-direction:column;gap:8px}
+.cs-picker{display:flex;flex-direction:column;gap:4px}
+.cs-picker label{font-size:12.5px;color:var(--ink-2)}
+.cs-calc{margin:0;font-size:13px;color:var(--ink-2)}
+.cs-calc b{color:var(--ink)}
+.btn-continue{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 18px;border:0;border-radius:12px;background:var(--chip-agent);color:var(--card);font:700 14px var(--font);cursor:pointer}
+.btn-continue:disabled{opacity:.55;cursor:not-allowed}
+.btn-continue:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.cs-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cs-acts .btn-continue{margin-left:auto}
+.cs-sum{border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line);padding:12px 14px}
+.cs-sum h3{margin:0 0 8px;font-size:14.5px;color:var(--ink)}
+.cs-sum dl{margin:0;display:grid}
+.cs-sum dt{color:var(--ink-2);font-size:12.5px}
+.cs-sum dd{margin:0;font-weight:600;font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+.cs-sum dd.cs-none{color:var(--ink-3);font-weight:500}
+.cs-tick{width:18px;height:18px;border-radius:50%;background:var(--chip-good);color:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.cs-sum-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.cs-sum-acts .btn-continue{flex:1;justify-content:center}
+.cs-edit{height:38px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--card);color:var(--ink);font:600 14px var(--font);cursor:pointer}
+.cs-edit:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.cs-done{text-align:center;padding:4px 6px 2px}
+.cs-done-bot{display:inline-block;width:96px;height:96px}
+.cs-done-bot svg{width:100%;height:100%}
+.cs-done-title{font-size:24px;margin:2px 0;color:var(--ink)}
+.cs-ck{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--chip-good);color:var(--card);font-size:15px;vertical-align:3px}
+.cs-done-who{margin:0 0 2px;font-size:15px;font-weight:700;color:var(--ink)}
+.cs-done-line{margin:0 0 8px;color:var(--ink-2)}
+.cs-done-acts{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.cs-done-acts .btn,.cs-done-acts .chip{justify-content:center;width:100%;min-height:40px}
+.c-input textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:no-preference){
+  .cs-am,.cs-me{animation:cs-in .25s ease-out both}
+  .cs-opt{transition:border-color .15s,background-color .15s}
+}
+@keyframes cs-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.cs-hero{border-radius:18px;padding:14px;background:linear-gradient(135deg,var(--violet-soft),var(--card) 75%);box-shadow:0 0 0 1px var(--line)}
+.cs-hero-q{margin:0 0 4px;font-size:18px;line-height:1.25;color:var(--chip-agent)}
+.cs-hero p{margin:0;color:var(--ink-2);font-size:13.5px}
+.cs-sum dl>div{display:grid;grid-template-columns:42% 1fr;gap:8px;padding:5px 0;align-items:center}
+.cs-sum dd{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.cs-center{justify-content:center;margin-top:4px}
+.cs-done-acts .btn.primary{background:var(--violet-soft);border-color:var(--chip-agent);color:var(--chip-agent);display:flex}
+.cs-done-acts p{margin:0!important}
+.cs-done-acts .c-answers{flex-direction:column;margin-top:0}
+.cs-sum-acts .btn-continue::before{content:"✓" / ""}

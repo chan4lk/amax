@@ -1,0 +1,11 @@
+{
+  "change": "210-people-add-conversation-polish",
+  "phase": "verify",
+  "branch": "specclaw/210-people-add-conversation-polish",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-13T07:43:12Z"},
+    "tasks": {"status":"done","at":"2026-12-13T07:46:53Z"},
+    "build": {"status":"in-progress","at":"2026-12-13T07:54:08Z"},
+    "verify": {"status":"done","at":"2026-12-17T19:44:59Z"}
+  }
+}

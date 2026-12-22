@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import type { CardField } from "@amax/core";
+import { OptionCards } from "./OptionCards";
 
 type Chips = Extract<CardField, { kind: "chips" }>;
 type Props = { field: Chips; value: string; error?: string; disabled: boolean; onChange: (value: string) => void };
@@ -12,6 +13,7 @@ export function FormChips({ field, value, error, disabled, onChange }: Props) {
   const [otherOn, setOtherOn] = useState(Boolean(field.other) && !listed && value !== "");
   const other = Boolean(field.other) && otherOn;
   const pick = (v: string) => { setOtherOn(false); onChange(v); };
+  if (field.options.some((o) => o.hint)) return <><OptionCards legend={field.label} options={field.options} value={value} disabled={disabled} onChange={onChange} />{error && <p className="err">{error}</p>}</>;
   return (
     <fieldset className="cf-chips" aria-describedby={error ? `${id}-err` : undefined} disabled={disabled}>
       <legend>{field.label}</legend>

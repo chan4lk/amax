@@ -1,0 +1,67 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 0
+ },
+ "error": "backend output holds no JSON array of findings",
+ "files": [
+  "apps/web/components/chat/FormQuestion.tsx",
+  "apps/web/components/chat/form-values.ts",
+  "apps/web/playwright.auth.config.ts",
+  "apps/web/playwright.config.ts",
+  "apps/web/tests/e2e/review-keys-210.spec.ts",
+  "apps/web/tests/review-round3-210.test.ts",
+  "modules/hr/server/add-person-card.ts",
+  "modules/hr/server/region-of.ts",
+  "modules/hr/server/services.ts",
+  "modules/hr/tests/add-person-probation-210.test.ts",
+  "packages/chat/src/engine.ts",
+  "packages/chat/tests/propose-draft-210.test.ts"
+ ],
+ "final": false,
+ "findings": [],
+ "fix_proof": {
+  "base": "bc05d2627afe805eaae6f8ca78994d79f73463c2",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "d87ccd780c3b85710994a2e4f9b3dcbd7978b1a1",
+ "impact": [
+  ".claude-plugin/marketplace.json",
+  ".github/actions/setup/action.yml",
+  ".github/dependabot.yml",
+  ".github/workflows/ci.yml",
+  ".github/workflows/codeql.yml",
+  ".github/workflows/dependency-review.yml",
+  ".github/workflows/pages.yml",
+  ".github/workflows/specclaw-sync.yml",
+  "apps/mock/package.json",
+  "apps/mock/public/mock/index.html",
+  "apps/mock/tsconfig.json",
+  "apps/web/app/(app)/settings/ai/page.tsx",
+  "apps/web/app/(app)/settings/ai/usage/UsageTables.tsx",
+  "apps/web/app/(app)/settings/ai/usage/page.tsx",
+  "apps/web/app/(app)/settings/api/ApiTickets.tsx",
+  "apps/web/app/(app)/settings/api/Art.tsx",
+  "apps/web/app/(app)/settings/api/CredentialTable.tsx",
+  "apps/web/components/chat/FormConfirm.tsx",
+  "apps/web/tests/form-question-206.test.ts",
+  "apps/web/tests/start-choice-210.test.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "round": 4,
+ "since": "58fa545333",
+ "status": "not_run",
+ "system_chars": 46448,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797532103,
+ "ts_start": 1797531935
+}

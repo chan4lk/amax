@@ -1,19 +1,23 @@
 import { monthName, monthRange, type CardField, type CardForm } from "@amax/core";
 import type { FieldCheck } from "@amax/chat";
+import { followDates, startDates } from "./form-dates";
+import { isShown } from "./form-when";
+import { startOf } from "./form-start";
 
 export type Values = Record<string, string>;
 
 const onForm = (form: CardForm, field?: string) => Boolean(field) && form.fields.some((f) => f.name === field);
 
 export function refusalOf(form: CardForm, message?: string, field?: string): { check: FieldCheck; notice?: string } {
-  if (!message) return { check: {} };
-  return onForm(form, field) ? { check: { field, message } } : { check: {}, notice: message };
+  const warned = form.warn ? { warn: form.warn } : {};
+  if (!message) return { check: warned };
+  return onForm(form, field) ? { check: { field, message, ...warned } } : { check: warned, notice: message };
 }
 
-export function checkResultOf(result: FieldCheck): { check: FieldCheck; notice?: string; note?: string; verified: boolean } {
-  if (result.transient) return { check: {}, notice: result.message, verified: false };
+export function checkResultOf(result: FieldCheck, before?: FieldCheck): { check: FieldCheck; notice?: string; note?: string; verified: boolean } {
+  if (result.transient) return { check: before?.warn ? { warn: before.warn } : {}, notice: result.message, verified: false };
   if (result.message) return { check: result, verified: false };
-  return { check: {}, verified: true, ...(result.note ? { note: result.note } : {}) };
+  return { check: result.warn ? { warn: result.warn } : {}, verified: true, ...(result.note ? { note: result.note } : {}) };
 }
 
 export const generalOf = (form: CardForm, check: FieldCheck | null) => (check?.message && !onForm(form, check.field) ? check.message : undefined);
@@ -26,7 +30,7 @@ export const initialsOf = (text: string) => {
 };
 
 export const startValues = (form: CardForm, input: Record<string, unknown>): Values =>
-  Object.fromEntries(form.fields.map((f) => [f.name, String(input[f.name] ?? f.value ?? "")]));
+  startDates(form, Object.fromEntries(form.fields.map((f) => [f.name, String(startOf(f, input[f.name]) ?? "")])));
 
 export const startTyped = (form: CardForm, values: Values) => new Set(form.fields
   .filter((f) => f.kind === "text" && f.follow && values[f.name] && values[f.name] !== initialsOf(values[f.follow] ?? ""))
@@ -37,10 +41,10 @@ export function withValue(form: CardForm, values: Values, typed: Set<string>, na
   for (const f of form.fields) {
     if (f.kind === "text" && f.follow === name && !typed.has(f.name)) next[f.name] = initialsOf(value);
   }
-  return next;
+  return followDates(form, next, name);
 }
 
-const fill = (label: string, values: Values) => label.replace(/\{(\w+)\}/g, (_, k: string) => values[k] || "…");
+export const fill = (label: string, values: Values) => label.replace(/\{(\w+)\}/g, (_, k: string) => values[k] || "…");
 
 const shown = (form: CardForm, values: Values): Values => Object.fromEntries(Object.entries(values).map(([k, v]) => {
   const f = form.fields.find((x) => x.name === k);
@@ -72,4 +76,4 @@ const valueOf = (f: CardField, values: Values) => {
   return ticked(values[f.name]).filter((v) => shown.includes(v)).join(",");
 };
 
-export const edited = (form: CardForm, values: Values) => Object.fromEntries(form.fields.map((f) => [f.name, valueOf(f, values)]));
+export const edited = (form: CardForm, values: Values) => Object.fromEntries(form.fields.map((f) => [f.name, isShown(f, values) ? valueOf(f, values) : ""]));

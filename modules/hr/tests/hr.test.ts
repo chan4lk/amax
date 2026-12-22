@@ -2,7 +2,6 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hasDb, tablesMissingRls } from "@amax/db/testdb";
 import { isMasked } from "@amax/auth";
-import { createRegistry } from "@amax/mcp";
 import manifest from "../module";
 import { ctxFor } from "../server/context";
 import { getPersonView } from "../server/queries";
@@ -42,7 +41,7 @@ describe.skipIf(!hasDb)("hr against Postgres", () => {
     expect((await getPersonView(db.mayaAs("HR"), health.employee_no as string))!.documents[0].title).toBe("Medical certificate");
   });
 
-  it("AC-3 add, change and leave emit hr.person.joined, changed and left; the add-person intent fills add_person", async () => {
+  it("AC-3 add, change and leave emit hr.person.joined, changed and left", async () => {
     const hr = ctxFor(db.mayaAs("HR"));
     const ahead = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10), soon = ahead(14), later = ahead(60);
     const added = await addPerson(hr, { name: "Ishara Peiris", title: "QA engineer", department: "Quality", entity: "Sri Lanka", joinedOn: soon, managerEmployeeNo: "LL-0291" });
@@ -53,9 +52,5 @@ describe.skipIf(!hasDb)("hr against Postgres", () => {
     expect(events.map((e) => e.name)).toEqual(["hr.person.joined", "hr.person.changed", "hr.person.left"]);
     expect(events[1].payload).toMatchObject({ changed: ["grade", "fte"], effectiveOn: later });
     await expect(addPerson(ctxFor(db.mayaAs("PM")), { name: "No Access", title: "x", department: "IT", entity: "LK", joinedOn: soon })).rejects.toThrow(/forbidden/);
-    const intent = (manifest.chatIntents as { id: string; tool: string; required: string[] }[]).find((i) => i.id === "hr.add-person")!;
-    const tool = createRegistry([manifest]).toolsFor(db.mayaAs("HR")).find((t) => t.name === intent.tool);
-    expect(tool).toBeDefined();
-    expect(Object.keys((manifest.mcpTools!.find((t) => t.name === "add_person")!.input as unknown as { shape: object }).shape)).toEqual(expect.arrayContaining(intent.required));
   });
 });

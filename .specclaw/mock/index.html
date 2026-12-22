@@ -4259,6 +4259,912 @@ specclaw/074-audit-filters 9d02b11 → CON: applied
   <p class="lede">111: no screen change. HR works out each entity's today one way, in the database, for its writes and reads alike.</p>
 </section>
 
+<!-- ================= 205 People: Add person through chat (five steps) ================= -->
+<section data-change="205-people-add-person" id="205-people-add-person" data-roles="admin hr" data-title="People: Add person" data-nav="no" data-icon="user" data-parent="001-amax-foundation-people">
+  <style>
+    [id="205-people-add-person"] .s-step{margin:0 0 40px;padding-top:8px;border-top:2px dashed var(--line)}
+    [id="205-people-add-person"] .s-step>h2{font-size:18px;margin:14px 0 4px}
+    [id="205-people-add-person"] .s-step>.s-why{font-size:13px;margin:0 0 14px}
+    [id="205-people-add-person"] .s-frame{border:1px solid var(--line);border-radius:24px;padding:16px;background:var(--bg,transparent)}
+    [id="205-people-add-person"] .s-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    [id="205-people-add-person"] .s-search{flex:1;max-width:360px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+    [id="205-people-add-person"] .s-ask{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600}
+    [id="205-people-add-person"] .s-ask.on{outline:3px solid var(--violet,#7B61FF);outline-offset:2px}
+    [id="205-people-add-person"] .s-split{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+    [id="205-people-add-person"] .s-behind{opacity:.45;pointer-events:none}
+    [id="205-people-add-person"] .s-panel{border-radius:28px;background:var(--frame);box-shadow:0 20px 60px -24px rgba(40,30,110,.35),0 0 0 1px var(--line);padding:14px;font-size:13px}
+    [id="205-people-add-person"] .s-phead{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+    [id="205-people-add-person"] .s-phead b{flex:1}
+    [id="205-people-add-person"] .s-in{margin-top:12px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+    [id="205-people-add-person"] .s-chips{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+    [id="205-people-add-person"] .s-chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--sunken)}
+    [id="205-people-add-person"] .s-chip.on{outline:3px solid var(--violet,#7B61FF);outline-offset:1px}
+    [id="205-people-add-person"] .s-me{margin:0 0 10px auto;max-width:80%;padding:8px 12px;border-radius:14px;background:var(--violet-soft);width:fit-content}
+    [id="205-people-add-person"] .s-bot{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:var(--sunken)}
+    [id="205-people-add-person"] .s-card{border:1px solid var(--line);border-radius:16px;padding:12px}
+    [id="205-people-add-person"] .s-card h3{font-size:14px;margin:0 0 10px}
+    [id="205-people-add-person"] .s-f{margin:0 0 10px}
+    [id="205-people-add-person"] .s-f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+    [id="205-people-add-person"] .s-box{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:10px}
+    [id="205-people-add-person"] .s-list{display:block;border:1px solid var(--line);border-radius:10px;margin-top:4px;overflow:hidden}
+    [id="205-people-add-person"] .s-list span{display:block;padding:6px 10px}
+    [id="205-people-add-person"] .s-list .hi{background:var(--violet-soft)}
+    [id="205-people-add-person"] .s-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+    [id="205-people-add-person"] .s-pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+    [id="205-people-add-person"] .s-pill.on{background:var(--violet-soft);border-color:var(--violet,#7B61FF);font-weight:600}
+    [id="205-people-add-person"] .s-warn{display:block;font-size:12px;margin-top:3px}
+    [id="205-people-add-person"] .s-sum{width:100%;border-collapse:collapse;margin-bottom:12px}
+    [id="205-people-add-person"] .s-sum th{text-align:left;font-weight:500;color:var(--muted);padding:5px 8px 5px 0;width:42%;vertical-align:top}
+    [id="205-people-add-person"] .s-sum td{padding:5px 0;font-weight:600}
+    [id="205-people-add-person"] .s-sum tr+tr th,[id="205-people-add-person"] .s-sum tr+tr td{border-top:1px solid var(--line)}
+    [id="205-people-add-person"] .s-btns{display:flex;flex-wrap:wrap;gap:8px}
+    [id="205-people-add-person"] .r-due{background:rgba(245,158,11,.16)}
+    [id="205-people-add-person"] .r-over{background:rgba(239,68,68,.14)}
+    [id="205-people-add-person"] .r-new{box-shadow:inset 4px 0 0 var(--violet,#7B61FF)}
+    [id="205-people-add-person"] .s-flag{font-size:12px;font-weight:600;margin-left:6px;white-space:nowrap}
+    [id="205-people-add-person"] .s-up{font-size:12px;font-weight:600;color:#15803d;margin-left:6px}
+    @media (max-width:980px){[id="205-people-add-person"] .s-split{grid-template-columns:1fr}}
+  </style>
+
+  <h1>People: Add person through chat</h1>
+  <p class="lede">205: the flow in five screens. The People page keeps its layout; adding a person happens in the Ask amax chat: card, then summary, then Confirm. Nothing is saved before Confirm. Fictional data.</p>
+
+  <!-- ===== Step 1 ===== -->
+  <div class="s-step">
+    <h2>Step 1 · The People page</h2>
+    <p class="s-why muted">The page as it is today, with Directory renamed People management (the ten latest joiners). No chat, no card on the page.</p>
+    <div class="s-frame">
+      <div class="s-top"><span class="s-search">Search projects, people, anything</span><span class="s-ask">Ask amax</span></div>
+      <div class="row head">
+        <div><h1>People</h1><p class="lede">186 people in 2 entities. 3 probation reviews are due this month and 2 contracts end in January.</p></div>
+        <div class="actions"><select class="select" aria-label="Entity"><option>All entities</option><option>Sri Lanka</option><option>Australia</option></select><button class="btn primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add person</button></div>
+      </div>
+      <div class="tickets four">
+        <div class="ticket t-violet"><div class="k">Headcount</div><div class="v">186</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-people"/></svg><div class="p">173 Sri Lanka, 13 Australia</div></div>
+        <div class="ticket t-mint"><div class="k">Joiners and leavers, Q4</div><div class="v">5 / 0</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-briefcase"/></svg><div class="p">5 joined, 0 left</div></div>
+        <div class="ticket t-yellow"><div class="k">On probation</div><div class="v">11</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-calendar"/></svg><div class="p">3 reviews due this month</div></div>
+        <div class="ticket t-yellow"><div class="k">Documents missing</div><div class="v">7</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-payslip"/></svg><div class="p">Agent sent reminders</div></div>
+      </div>
+      <div class="cols even" style="margin-bottom:28px">
+        <div class="card">
+          <div class="card-head"><h2>People by department</h2><span class="muted" style="font-size:13px">186 people</span></div>
+          <svg class="chart viz" data-kind="hbars" data-labels="Engineering,Quality,Delivery,Sales,People and Culture,Finance,IT,Leadership" data-values="114,24,14,9,8,6,6,5" data-colors="#7B61FF" viewBox="0 0 520 230" role="img" aria-label="People by department"></svg>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Joiners and leavers</h2><span class="up">44 joined, 14 left: net +30 this year</span></div>
+          <svg class="chart viz" data-kind="gbars" data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec" data-series="Joiners|#2FCB8C|5,4,5,4,4,4,6,4,3,2,2,1;Leavers|#F48B9B|2,1,3,1,2,1,2,1,1,0,0,0" data-max="8" data-step="2" viewBox="0 0 520 210" role="img" aria-label="Joiners and leavers per month"></svg>
+          <div class="legend"><span><i style="width:12px;height:12px;border-radius:4px;background:#2FCB8C"></i>Joiners</span><span><i style="width:12px;height:12px;border-radius:4px;background:#F48B9B"></i>Leavers</span></div>
+        </div>
+      </div>
+      <div class="card flush">
+        <div class="card-head"><h2>People management</h2><div class="actions"><span class="muted" style="font-size:13px">10 latest joiners</span><button class="btn">See more</button></div></div>
+        <div class="scroll-x"><table class="tbl">
+          <thead><tr><th>Person</th><th>Role</th><th>Department</th><th>Entity</th><th>Manager</th><th>Status</th><th>Today</th></tr></thead>
+          <tbody>
+          <tr><td><span class="who"><span class="av sm a2">SJ</span>Sachini Jayasuriya</span></td><td>Associate engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip good">Joined, probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a1">OB</span>Oliver Bennett</span></td><td>Account manager</td><td>Sales</td><td>Australia</td><td>Sarah Chen</td><td><span class="chip good">Joined Nov 17</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a1">DW</span>Dinesh Wickrama</span></td><td>Software engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Joined Nov 10</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a3">RH</span>Ruwan Herath</span></td><td>QA engineer</td><td>Quality</td><td>Sri Lanka</td><td>Ayesha Rahman</td><td><span class="chip">On probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a4">KS</span>Kavindi Senanayake</span></td><td>Business analyst</td><td>Delivery</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Active</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a3">MR</span>Mohamed Rifkhan</span></td><td>Software engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip">On probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a2">CW</span>Chloe Walker</span></td><td>Delivery coordinator</td><td>Delivery</td><td>Australia</td><td>Sarah Chen</td><td><span class="chip good">Active</span></td><td class="muted">Working</td></tr>
+          <tr class="r-due"><td><span class="who"><span class="av sm a2">TW</span>Tharushi Wijesinghe</span></td><td>Associate engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip warn">Probation ends on Dec 20</span><span class="s-flag">⚠ Review due</span></td><td class="muted">Working</td></tr>
+          <tr class="r-over"><td><span class="who"><span class="av sm a4">IG</span>Ishara Gunawardena</span></td><td>QA engineer</td><td>Quality</td><td>Sri Lanka</td><td>Ayesha Rahman</td><td><span class="chip bad">Probation review overdue</span><span class="s-flag">⚠ Review overdue</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a1">PK</span>Pradeep Kumara</span></td><td>DevOps engineer</td><td>IT</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Active</span></td><td class="muted">Working</td></tr>
+          </tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Step 2 ===== -->
+  <div class="s-step">
+    <h2>Step 2 · Ask amax opens the chat with suggestions</h2>
+    <p class="s-why muted">Clicking <b>Ask amax</b> in the top bar opens the chat panel on the right. It shows only the suggestion chips. "Add a person" appears only for people who may add people (HR, Admin).</p>
+    <div class="s-frame">
+      <div class="s-top"><span class="s-search">Search projects, people, anything</span><span class="s-ask on">Ask amax</span></div>
+      <div class="s-split">
+        <div class="s-behind" aria-hidden="true">
+          <div class="row head"><div><h1>People</h1><p class="lede">186 people in 2 entities. 3 probation reviews are due this month and 2 contracts end in January.</p></div><div class="actions"><span class="btn primary">Add person</span></div></div>
+          <div class="tickets four">
+            <div class="ticket t-violet"><div class="k">Headcount</div><div class="v">186</div></div>
+            <div class="ticket t-mint"><div class="k">Joiners and leavers, Q4</div><div class="v">5 / 0</div></div>
+            <div class="ticket t-yellow"><div class="k">On probation</div><div class="v">11</div></div>
+            <div class="ticket t-yellow"><div class="k">Documents missing</div><div class="v">7</div></div>
+          </div>
+        </div>
+        <aside class="s-panel" aria-label="amax chat, step 2">
+          <div class="s-phead"><b>amax</b><span class="muted">People</span><span aria-hidden="true">✕</span></div>
+          <div class="s-chips">
+            <span class="s-chip">Add a person</span>
+            <span class="s-chip">Whose probation ends this month?</span>
+            <span class="s-chip">Show this quarter's joiners</span>
+            <span class="s-chip">Who reports to me?</span>
+          </div>
+          <div class="s-in">Type, or tap amax and talk</div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Step 3 ===== -->
+  <div class="s-step">
+    <h2>Step 3 · The Add person card in the chat</h2>
+    <p class="s-why muted">Clicking the <b>Add a person</b> chip, or the yellow <b>Add person</b> button on the page, shows one card with every field. Each error appears under its own field. <b>Add Nimal Perera</b> stays disabled until every required field is valid, and it does not save: it goes to the summary (Step 4).</p>
+    <div class="s-frame">
+      <div class="s-split">
+        <div class="s-behind" aria-hidden="true">
+          <div class="row head"><div><h1>People</h1><p class="lede">186 people in 2 entities.</p></div><div class="actions"><span class="btn primary">Add person</span></div></div>
+          <div class="tickets four">
+            <div class="ticket t-violet"><div class="k">Headcount</div><div class="v">186</div></div>
+            <div class="ticket t-mint"><div class="k">Joiners and leavers, Q4</div><div class="v">5 / 0</div></div>
+            <div class="ticket t-yellow"><div class="k">On probation</div><div class="v">11</div></div>
+            <div class="ticket t-yellow"><div class="k">Documents missing</div><div class="v">7</div></div>
+          </div>
+        </div>
+        <aside class="s-panel" aria-label="amax chat, step 3">
+          <div class="s-phead"><b>amax</b><span class="muted">People</span><span aria-hidden="true">✕</span></div>
+          <div class="s-me">Add a person</div>
+          <div class="s-card">
+            <h3>Add person</h3>
+            <div class="s-f"><span>Name</span><span class="s-box">Nimal Perera</span><span class="s-warn">⚠ Nimal Silva is already in People. Check this is someone new.</span></div>
+            <div class="s-f"><span>Role</span><span class="s-box">QA eng▏</span>
+              <span class="s-list"><span class="hi"><b>QA eng</b>ineer</span><span>Senior <b>QA eng</b>ineer</span><span>+ Add new role</span></span></div>
+            <div class="s-f"><span>Department</span><span class="s-box">Engineering</span>
+              <span class="s-list"><span class="hi"><b>Engineering</b></span><span>+ Add new department</span></span></div>
+            <div class="s-f"><span>Start date</span><span class="s-box">6 Dec 2026</span>
+              <span class="s-pills"><span class="s-pill on">Today</span><span class="s-pill">Next Monday</span><span class="s-pill">1st of next month</span></span></div>
+            <div class="s-f"><span>Contract type</span><span class="s-pills"><span class="s-pill">Permanent</span><span class="s-pill on">Probation</span></span></div>
+            <div class="s-f"><span>Probation end date</span><span class="s-box">6 Jun 2027</span>
+              <span class="s-pills"><span class="s-pill">3 months</span><span class="s-pill on">6 months</span><span class="s-pill">1 year</span></span></div>
+            <div class="s-f"><span>Reporting manager</span><span class="s-box">may▏</span>
+              <span class="s-list"><span class="hi"><b>Maya</b> Fernando · Delivery manager</span><span>Ra<b>may</b>a Silva · QA engineer</span></span></div>
+            <div class="s-f"><span>Working region</span><span class="s-pills"><span class="s-pill on">Sri Lanka</span><span class="s-pill">Australia</span></span></div>
+            <div class="s-f"><span>More details · Company email (optional)</span><span class="s-box">&nbsp;</span><span class="muted">Links their amax sign-in. You can add it later.</span></div>
+            <div class="s-btns"><span class="btn primary">Add Nimal Perera</span><span class="btn">Cancel</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Step 4 ===== -->
+  <div class="s-step">
+    <h2>Step 4 · The summary card</h2>
+    <p class="s-why muted">Clicking <b>Add Nimal Perera</b> shows every answer in a summary card. <b>Edit</b> goes back to the filled card (Step 3). <b>Cancel</b> adds nobody and changes no figure. Only <b>Confirm</b> creates the person.</p>
+    <div class="s-frame">
+      <div class="s-split">
+        <div class="s-behind" aria-hidden="true">
+          <div class="row head"><div><h1>People</h1><p class="lede">186 people in 2 entities.</p></div><div class="actions"><span class="btn primary">Add person</span></div></div>
+          <div class="tickets four">
+            <div class="ticket t-violet"><div class="k">Headcount</div><div class="v">186</div></div>
+            <div class="ticket t-mint"><div class="k">Joiners and leavers, Q4</div><div class="v">5 / 0</div></div>
+            <div class="ticket t-yellow"><div class="k">On probation</div><div class="v">11</div></div>
+            <div class="ticket t-yellow"><div class="k">Documents missing</div><div class="v">7</div></div>
+          </div>
+        </div>
+        <aside class="s-panel" aria-label="amax chat, step 4">
+          <div class="s-phead"><b>amax</b><span class="muted">People</span><span aria-hidden="true">✕</span></div>
+          <div class="s-bot">Check the details before I add Nimal Perera.</div>
+          <div class="s-card">
+            <h3>Add Nimal Perera?</h3>
+            <table class="s-sum">
+              <tr><th>Name</th><td>Nimal Perera</td></tr>
+              <tr><th>Role</th><td>QA engineer</td></tr>
+              <tr><th>Department</th><td>Engineering</td></tr>
+              <tr><th>Start date</th><td>6 Dec 2026 (today)</td></tr>
+              <tr><th>Contract type</th><td>Probation</td></tr>
+              <tr><th>Probation end date</th><td>6 Jun 2027 (6 months)</td></tr>
+              <tr><th>Reporting manager</th><td>Maya Fernando · Delivery manager</td></tr>
+              <tr><th>Working region</th><td>Sri Lanka</td></tr>
+            </table>
+            <div class="s-btns"><span class="btn">Edit</span><span class="btn">Cancel</span><span class="btn primary">Confirm</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Step 5 ===== -->
+  <div class="s-step">
+    <h2>Step 5 · After Confirm: amax says what changed, and the page updates</h2>
+    <p class="s-why muted">amax lists every figure that changed. Without a reload, the page's cards, charts and list show the new numbers, and Nimal Perera is at the top of People management. Leaver figures don't change.</p>
+    <div class="s-frame">
+      <div class="s-split">
+        <div>
+          <div class="row head">
+            <div><h1>People</h1><p class="lede">187 people in 2 entities. 3 probation reviews are due this month and 2 contracts end in January.</p></div>
+            <div class="actions"><select class="select" aria-label="Entity"><option>All entities</option><option>Sri Lanka</option><option>Australia</option></select><button class="btn primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add person</button></div>
+          </div>
+          <div class="tickets four">
+            <div class="ticket t-violet"><div class="k">Headcount</div><div class="v">187</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-people"/></svg><div class="p">174 Sri Lanka, 13 Australia</div></div>
+            <div class="ticket t-mint"><div class="k">Joiners and leavers, Q4</div><div class="v">6 / 0</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-briefcase"/></svg><div class="p">6 joined, 0 left</div></div>
+            <div class="ticket t-yellow"><div class="k">On probation</div><div class="v">12</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-calendar"/></svg><div class="p">3 reviews due this month</div></div>
+            <div class="ticket t-yellow"><div class="k">Documents missing</div><div class="v">7</div><svg class="art" viewBox="0 0 120 110" aria-hidden="true"><use href="#art-payslip"/></svg><div class="p">Agent sent reminders</div></div>
+          </div>
+        </div>
+        <aside class="s-panel" aria-label="amax chat, step 5">
+          <div class="s-phead"><b>amax</b><span class="muted">People</span><span aria-hidden="true">✕</span></div>
+          <div class="s-me">Confirm</div>
+          <div class="s-bot"><b>Nimal Perera added.</b> Headcount is now 187 (174 Sri Lanka, 13 Australia). Joiners this quarter: 6. On probation: 12. Engineering: 115. Joiners in December: 2.</div>
+        </aside>
+      </div>
+      <div class="cols even" style="margin:20px 0 28px">
+        <div class="card">
+          <div class="card-head"><h2>People by department</h2><span class="muted" style="font-size:13px">187 people</span></div>
+          <svg class="chart viz" data-kind="hbars" data-labels="Engineering,Quality,Delivery,Sales,People and Culture,Finance,IT,Leadership" data-values="115,24,14,9,8,6,6,5" data-colors="#7B61FF" viewBox="0 0 520 230" role="img" aria-label="People by department, Engineering now 115"></svg>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Joiners and leavers</h2><span class="up">45 joined, 14 left: net +31 this year</span></div>
+          <svg class="chart viz" data-kind="gbars" data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec" data-series="Joiners|#2FCB8C|5,4,5,4,4,4,6,4,3,2,2,2;Leavers|#F48B9B|2,1,3,1,2,1,2,1,1,0,0,0" data-max="8" data-step="2" viewBox="0 0 520 210" role="img" aria-label="Joiners and leavers per month, December joiners now 2"></svg>
+          <div class="legend"><span><i style="width:12px;height:12px;border-radius:4px;background:#2FCB8C"></i>Joiners</span><span><i style="width:12px;height:12px;border-radius:4px;background:#F48B9B"></i>Leavers</span></div>
+        </div>
+      </div>
+      <div class="card flush">
+        <div class="card-head"><h2>People management</h2><div class="actions"><span class="muted" style="font-size:13px">10 latest joiners</span><button class="btn">See more</button></div></div>
+        <div class="scroll-x"><table class="tbl">
+          <thead><tr><th>Person</th><th>Role</th><th>Department</th><th>Entity</th><th>Manager</th><th>Status</th><th>Today</th></tr></thead>
+          <tbody>
+          <tr class="r-new"><td><span class="who"><span class="av sm a3">NP</span>Nimal Perera</span><span class="s-up">New</span></td><td>QA engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Joined, probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a2">SJ</span>Sachini Jayasuriya</span></td><td>Associate engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip good">Joined, probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a1">OB</span>Oliver Bennett</span></td><td>Account manager</td><td>Sales</td><td>Australia</td><td>Sarah Chen</td><td><span class="chip good">Joined Nov 17</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a1">DW</span>Dinesh Wickrama</span></td><td>Software engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Joined Nov 10</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a3">RH</span>Ruwan Herath</span></td><td>QA engineer</td><td>Quality</td><td>Sri Lanka</td><td>Ayesha Rahman</td><td><span class="chip">On probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a4">KS</span>Kavindi Senanayake</span></td><td>Business analyst</td><td>Delivery</td><td>Sri Lanka</td><td>Maya Fernando</td><td><span class="chip good">Active</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a3">MR</span>Mohamed Rifkhan</span></td><td>Software engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip">On probation</span></td><td class="muted">Working</td></tr>
+          <tr><td><span class="who"><span class="av sm a2">CW</span>Chloe Walker</span></td><td>Delivery coordinator</td><td>Delivery</td><td>Australia</td><td>Sarah Chen</td><td><span class="chip good">Active</span></td><td class="muted">Working</td></tr>
+          <tr class="r-due"><td><span class="who"><span class="av sm a2">TW</span>Tharushi Wijesinghe</span></td><td>Associate engineer</td><td>Engineering</td><td>Sri Lanka</td><td>Nimal Silva</td><td><span class="chip warn">Probation ends on Dec 20</span><span class="s-flag">⚠ Review due</span></td><td class="muted">Working</td></tr>
+          <tr class="r-over"><td><span class="who"><span class="av sm a4">IG</span>Ishara Gunawardena</span></td><td>QA engineer</td><td>Quality</td><td>Sri Lanka</td><td>Ayesha Rahman</td><td><span class="chip bad">Probation review overdue</span><span class="s-flag">⚠ Review overdue</span></td><td class="muted">Working</td></tr>
+          </tbody></table></div>
+        <p class="muted" style="font-size:12px;padding:8px 16px;margin:0">Still ten rows: Nimal Perera's start date is the latest, so that row leads and Pradeep Kumara moves to See more.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-change="206-people-add-conversation" id="206-people-add-conversation" data-roles="admin hr" data-title="People: Add person, one question at a time" data-nav="no" data-icon="user" data-parent="001-amax-foundation-people">
+  <style>
+    [id="206-people-add-conversation"] .q-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
+    [id="206-people-add-conversation"] .q-panel{border-radius:28px;background:var(--frame);box-shadow:0 20px 60px -24px rgba(40,30,110,.35),0 0 0 1px var(--line);padding:14px;font-size:13px}
+    [id="206-people-add-conversation"] .q-panel h2{font-size:15px;margin:0 0 4px}
+    [id="206-people-add-conversation"] .q-why{font-size:12px;margin:0 0 12px}
+    [id="206-people-add-conversation"] .q-me{margin:0 0 10px auto;max-width:80%;padding:8px 12px;border-radius:14px;background:var(--violet-soft);width:fit-content}
+    [id="206-people-add-conversation"] .q-bot{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:var(--sunken)}
+    [id="206-people-add-conversation"] .q-step{font-size:11px;color:var(--muted);float:right}
+    [id="206-people-add-conversation"] .q-card{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+    [id="206-people-add-conversation"] .q-f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+    [id="206-people-add-conversation"] .q-box{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:10px}
+    [id="206-people-add-conversation"] .q-list{display:block;border:1px solid var(--line);border-radius:10px;margin-top:4px;overflow:hidden}
+    [id="206-people-add-conversation"] .q-list span{display:block;padding:6px 10px}
+    [id="206-people-add-conversation"] .q-list .hi{background:var(--violet-soft)}
+    [id="206-people-add-conversation"] .q-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    [id="206-people-add-conversation"] .q-pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+    [id="206-people-add-conversation"] .q-pill.on{background:var(--violet-soft);border-color:var(--violet,#7B61FF);font-weight:600}
+    [id="206-people-add-conversation"] .q-sum{width:100%;border-collapse:collapse;margin-bottom:10px}
+    [id="206-people-add-conversation"] .q-sum th{text-align:left;font-weight:500;color:var(--muted);padding:5px 8px 5px 0;width:42%}
+    [id="206-people-add-conversation"] .q-sum td{padding:5px 0;font-weight:600}
+    [id="206-people-add-conversation"] .q-btns{display:flex;flex-wrap:wrap;gap:8px}
+  </style>
+
+  <h1>People: Add person, one question at a time</h1>
+  <p class="lede">206: in the Ask amax chat on /hr, amax asks only for what it doesn't have, one question at a time. Each question uses the 205 card's own control and checks. Fictional data.</p>
+
+  <div class="q-row">
+    <div class="q-panel">
+      <h2>1 · A question with 205's typeahead</h2>
+      <p class="q-why muted">Same control and checks as the card's Department field.</p>
+      <div class="q-me">Add a person</div>
+      <div class="q-bot">Let's add them. I'll ask one thing at a time.</div>
+      <div class="q-card">
+        <span class="q-step">3 of 7</span>
+        <div class="q-f"><span>Which department are they joining?</span><span class="q-box">cul|</span>
+          <span class="q-list" role="listbox" aria-label="Departments"><span class="hi">People and Culture</span><span>+ Add new department</span></span></div>
+      </div>
+      <div class="q-pills"><span class="q-pill">Fill it all at once</span><span class="q-pill">Cancel</span></div>
+    </div>
+
+    <div class="q-panel">
+      <h2>2 · Probation end date</h2>
+      <p class="q-why muted">Asked only after Probation is picked. 205's chips, counted from the start date (Jan 5).</p>
+      <div class="q-me">Probation</div>
+      <div class="q-card">
+        <span class="q-step">5 of 7</span>
+        <div class="q-f"><span>When does their probation end?</span>
+          <div class="q-pills"><span class="q-pill">3 months · Apr 5</span><span class="q-pill on">6 months · Jul 5</span><span class="q-pill">1 year · Jan 5</span></div>
+          <span class="q-box" style="margin-top:8px">2027-07-05</span></div>
+      </div>
+      <div class="q-pills"><span class="q-pill">Fill it all at once</span><span class="q-pill">Cancel</span></div>
+    </div>
+
+    <div class="q-panel">
+      <h2>3 · The summary</h2>
+      <p class="q-why muted">205's summary. Only Confirm saves. Edit opens the 205 card.</p>
+      <div class="q-card">
+        <table class="q-sum">
+          <tr><th>Name</th><td>Nimal Perera</td></tr>
+          <tr><th>Role</th><td>QA engineer</td></tr>
+          <tr><th>Department</th><td>People and Culture</td></tr>
+          <tr><th>Start date</th><td>Jan 5, 2027</td></tr>
+          <tr><th>Contract type</th><td>Probation</td></tr>
+          <tr><th>Probation end date</th><td>Jul 5, 2027</td></tr>
+          <tr><th>Reporting manager</th><td>Maya Fernando · Delivery manager</td></tr>
+          <tr><th>Working region</th><td>Sri Lanka</td></tr>
+        </table>
+        <div class="q-btns"><button class="btn">Edit</button><button class="btn">Cancel</button><button class="btn primary">Confirm</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 209 Chat welcome ================= -->
+<section data-change="209-chat-welcome" id="209-chat-welcome" data-roles="all" data-title="Chat: a personal welcome" data-nav="no" data-icon="chat" data-parent="001-amax-foundation">
+  <style>
+    [id="209-chat-welcome"] .w9-row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+    [id="209-chat-welcome"] .w9-cap{font-size:12px;color:var(--muted);margin:0 0 8px;max-width:380px}
+    [id="209-chat-welcome"] .w9-cap b{color:var(--ink)}
+    [id="209-chat-welcome"] .w9{--w9-violet:#7B61FF;--w9-soft:#ECE8FF;--w9-frame:#FBFBFE;--w9-card:#FFFFFF;--w9-ink:#1D1B2E;--w9-ink2:#5D5A73;--w9-ink3:#6A6681;--w9-line:#ECEAF4;--w9-line2:#DEDBEC;--w9-glow:#F1EDFF;
+      width:380px;height:640px;display:flex;flex-direction:column;background:var(--w9-frame);color:var(--w9-ink);border-radius:28px;overflow:hidden;
+      box-shadow:0 30px 80px -24px rgba(40,30,110,.42),0 0 0 1px var(--w9-line);font-size:13px}
+    [id="209-chat-welcome"] .w9.dark{--w9-violet:#9C88FF;--w9-soft:#2C2650;--w9-frame:#161527;--w9-card:#1E1C33;--w9-ink:#F1F0FA;--w9-ink2:#B6B3CC;--w9-ink3:#8E8AA8;--w9-line:#2B2945;--w9-line2:#3A3757;--w9-glow:#221E3F}
+    [id="209-chat-welcome"] .w9.phone .w9-body{overflow-y:auto}
+    [id="209-chat-welcome"] .w9.phone{width:300px;height:760px;border-radius:30px;box-shadow:0 0 0 8px #1D1B2E,0 24px 60px -20px rgba(40,30,110,.5)}
+    [id="209-chat-welcome"] .w9-head{display:flex;align-items:center;gap:10px;padding:16px 16px 6px}
+    [id="209-chat-welcome"] .w9-head .face{width:34px;height:34px}
+    [id="209-chat-welcome"] .w9-head b{display:block;font-size:15px}
+    [id="209-chat-welcome"] .w9-head small{color:var(--w9-ink3);font-size:12px}
+    [id="209-chat-welcome"] .w9-ib{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--w9-card);box-shadow:0 0 0 1px var(--w9-line);color:var(--w9-ink2)}
+    [id="209-chat-welcome"] .w9-ib:first-of-type{margin-left:auto}
+    [id="209-chat-welcome"] .w9-ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    [id="209-chat-welcome"] .w9-body{flex:1;overflow:hidden;padding:4px 16px 0;display:flex;flex-direction:column}
+    [id="209-chat-welcome"] .w9-hero{position:relative;border-radius:22px;padding:16px 16px 14px;background:radial-gradient(120% 90% at 100% 0%,var(--w9-glow),transparent 60%),linear-gradient(180deg,var(--w9-soft) -40%,transparent 80%)}
+    [id="209-chat-welcome"] .w9-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--w9-soft);color:var(--w9-violet);font-weight:600;font-size:12px}
+    [id="209-chat-welcome"] .w9-pill svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+    [id="209-chat-welcome"] .w9-bot{position:absolute;right:8px;top:8px;width:92px;height:104px}
+    [id="209-chat-welcome"] .w9-hi{font-size:26px;line-height:1.15;font-weight:800;margin:12px 96px 4px 0;letter-spacing:-.01em}
+    [id="209-chat-welcome"] .w9-sub{font-size:16px;font-weight:700;color:var(--w9-violet);margin:0 0 8px}
+    [id="209-chat-welcome"] .w9-intro{color:var(--w9-ink2);margin:0;line-height:1.45}
+    [id="209-chat-welcome"] .w9-try{font-weight:700;font-size:13px;margin:14px 2px 8px}
+    [id="209-chat-welcome"] .w9-chips{display:flex;flex-wrap:wrap;gap:7px}
+    [id="209-chat-welcome"] .w9-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:var(--w9-card);border:1px solid var(--w9-line2);font-weight:600;font-size:12.5px;color:var(--w9-ink)}
+    [id="209-chat-welcome"] .w9-chip svg{width:15px;height:15px;stroke:var(--w9-violet);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    [id="209-chat-welcome"] .w9-chip.hover{border-color:var(--w9-violet);transform:translateY(-1px);box-shadow:0 6px 16px -8px rgba(91,68,214,.5)}
+    [id="209-chat-welcome"] .w9-chip.focus{outline:2px solid var(--w9-violet);outline-offset:2px}
+    [id="209-chat-welcome"] .w9-input{display:flex;align-items:center;gap:6px;margin:10px 16px 0;background:var(--w9-card);border-radius:23px;padding:5px 5px 5px 14px;box-shadow:0 0 0 1.5px var(--w9-line2);color:var(--w9-ink3)}
+    [id="209-chat-welcome"] .w9-input .ph{flex:1}
+    [id="209-chat-welcome"] .w9-send{flex:none;width:32px;height:32px;border-radius:50%;background:var(--w9-violet);display:grid;place-items:center}
+    [id="209-chat-welcome"] .w9-send svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linejoin:round}
+    [id="209-chat-welcome"] .w9-dock{display:flex;justify-content:center;align-items:center;gap:16px;padding:10px 0 14px}
+    [id="209-chat-welcome"] .w9-dock .r{width:30px;height:30px;border-radius:50%;background:var(--w9-card);box-shadow:0 0 0 1px var(--w9-line)}
+    [id="209-chat-welcome"] .w9-dock .t{width:46px;height:46px;border-radius:50%;background:var(--w9-card);box-shadow:0 0 0 1px var(--w9-line);padding:6px}
+    [id="209-chat-welcome"] .w9 .me{margin:0 0 10px auto;width:fit-content;max-width:80%;padding:8px 12px;border-radius:14px;background:var(--w9-soft)}
+    [id="209-chat-welcome"] .w9 .am{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:var(--w9-card);box-shadow:0 0 0 1px var(--w9-line)}
+    [id="209-chat-welcome"] .w9 .qc{border:1px solid var(--w9-line2);border-radius:16px;padding:12px;background:var(--w9-card)}
+    [id="209-chat-welcome"] .w9 .qc small{color:var(--w9-ink3)}
+    [id="209-chat-welcome"] .w9 .qc .box{margin-top:6px;border:2px solid var(--w9-violet);border-radius:10px;height:34px}
+    [id="209-chat-welcome"] .w9-notes{margin-top:20px;font-size:12.5px;max-width:900px}
+    [id="209-chat-welcome"] .w9-notes li{margin-bottom:4px}
+  </style>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="w9-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7BE3B4"/><stop offset="1" stop-color="#2FB5A0"/></linearGradient>
+      <symbol id="w9-mascot" viewBox="0 0 64 64">
+        <rect x="29" y="4" width="6" height="9" rx="3" fill="#2FB5A0"/><circle cx="32" cy="5" r="4" fill="#7B61FF"/>
+        <rect x="6" y="12" width="52" height="44" rx="22" fill="url(#w9-g)"/><rect x="13" y="22" width="38" height="22" rx="11" fill="#1D1B2E" opacity=".9"/>
+        <ellipse cx="24" cy="33" rx="4" ry="5" fill="#7BE3B4"/><ellipse cx="40" cy="33" rx="4" ry="5" fill="#7BE3B4"/>
+      </symbol>
+      <symbol id="w9-wave" viewBox="0 0 92 104">
+        <path d="M70 46 q14 -6 14 -22" stroke="#2FB5A0" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="84" cy="21" r="6" fill="#7BE3B4"/>
+        <path d="M80 8 l4 -6 M88 11 l6 -3" stroke="#F7D65A" stroke-width="3" stroke-linecap="round"/>
+        <rect x="41" y="8" width="6" height="11" rx="3" fill="#2FB5A0"/><circle cx="44" cy="8" r="5" fill="#7B61FF"/>
+        <rect x="12" y="18" width="64" height="54" rx="27" fill="url(#w9-g)"/><rect x="21" y="30" width="46" height="27" rx="13.5" fill="#1D1B2E" opacity=".92"/>
+        <path d="M30 44 q4 -6 8 0 M50 44 q4 -6 8 0" stroke="#7BE3B4" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M38 51 q6 4 12 0" stroke="#7BE3B4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="24" y="74" width="40" height="24" rx="12" fill="#ECE8FF"/><rect x="24" y="74" width="40" height="8" rx="4" fill="#7B61FF" opacity=".85"/>
+      </symbol>
+      <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"/></symbol>
+      <symbol id="i-add" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M19 8v6M16 11h6"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+      <symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 20v-6M12 20V8M18 20v-9"/></symbol>
+      <symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6M4 13l2 2M20 13l-2 2"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+      <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 7v5l3 2"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol>
+    </defs>
+  </svg>
+
+  <h1>Chat: a personal welcome</h1>
+  <p class="lede">209: an empty amax chat greets the signed-in person by first name, with a greeting that fits the time of day, the page's assistant name and that page's existing chips, restyled. Picked in the browser, never by AI. Fictional data.</p>
+
+  <div class="w9-row">
+    <div>
+      <p class="w9-cap"><b>Morning · desktop · light</b> — /hr, 09:12. Chips are exactly today's five, restyled.</p>
+      <div class="w9">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-people"/></svg>People assistant</span>
+            <p class="w9-hi">Good morning, Maya! <span aria-hidden="true">☀️</span></p>
+            <p class="w9-sub">Ready to make today productive?</p>
+            <p class="w9-intro">Your friendly People assistant. Ask me anything about your team, joiners, probation and more.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip"><svg><use href="#i-add"/></svg>Add a person</span>
+            <span class="w9-chip"><svg><use href="#i-cal"/></svg>Whose probation ends this month?</span>
+            <span class="w9-chip hover"><svg><use href="#i-bars"/></svg>Show this quarter's joiners</span>
+            <span class="w9-chip"><svg><use href="#i-team"/></svg>Who reports to me?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>Afternoon · desktop · light</b> — /hr, 14:40. Keyboard focus on the first chip.</p>
+      <div class="w9">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-people"/></svg>People assistant</span>
+            <p class="w9-hi">Hey Maya! <span aria-hidden="true">👋</span></p>
+            <p class="w9-sub">What shall we work on today?</p>
+            <p class="w9-intro">Your friendly People assistant. Ask me anything about your team, joiners, probation and more.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip focus"><svg><use href="#i-add"/></svg>Add a person</span>
+            <span class="w9-chip"><svg><use href="#i-cal"/></svg>Whose probation ends this month?</span>
+            <span class="w9-chip"><svg><use href="#i-bars"/></svg>Show this quarter's joiners</span>
+            <span class="w9-chip"><svg><use href="#i-team"/></svg>Who reports to me?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>Evening · desktop · dark</b> — /hr, 19:05.</p>
+      <div class="w9 dark">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-people"/></svg>People assistant</span>
+            <p class="w9-hi">Good evening, Maya! <span aria-hidden="true">🌙</span></p>
+            <p class="w9-sub">Let's wrap up the day together.</p>
+            <p class="w9-intro">Your friendly People assistant. Ask me anything about your team, joiners, probation and more.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip"><svg><use href="#i-add"/></svg>Add a person</span>
+            <span class="w9-chip"><svg><use href="#i-cal"/></svg>Whose probation ends this month?</span>
+            <span class="w9-chip"><svg><use href="#i-bars"/></svg>Show this quarter's joiners</span>
+            <span class="w9-chip"><svg><use href="#i-team"/></svg>Who reports to me?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>Reopen · desktop · light</b> — a second empty chat in the same browser session. A PM on /time: no "Add a person"; Time's chips (illustrative: whichever apply on that page) and a generic line.</p>
+      <div class="w9">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>Time</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-spark"/></svg>Time assistant</span>
+            <p class="w9-hi">Welcome back, Dinesh! <span aria-hidden="true">✨</span></p>
+            <p class="w9-sub">I'm ready when you are.</p>
+            <p class="w9-intro">Ask me anything about Time.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What did I log this week?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>Submit my week</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about Time…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>Afternoon · mobile · light</b> — full screen under 860 px; the same five chips wrap, the welcome scrolls and the input stays below it.</p>
+      <div class="w9 phone">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot" style="width:70px;height:80px"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-people"/></svg>People assistant</span>
+            <p class="w9-hi" style="font-size:22px;margin-right:70px">Good afternoon, Maya! <span aria-hidden="true">😊</span></p>
+            <p class="w9-sub" style="font-size:14px">How can I make your afternoon easier?</p>
+            <p class="w9-intro">Your friendly People assistant. Ask me anything about your team, joiners, probation and more.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip"><svg><use href="#i-add"/></svg>Add a person</span>
+            <span class="w9-chip"><svg><use href="#i-cal"/></svg>Whose probation ends this month?</span>
+            <span class="w9-chip"><svg><use href="#i-bars"/></svg>Show this quarter's joiners</span>
+            <span class="w9-chip"><svg><use href="#i-team"/></svg>Who reports to me?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>Reopen · mobile · dark</b> — no name on the account: "Hey there!".</p>
+      <div class="w9 phone dark">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body">
+          <div class="w9-hero"><svg class="w9-bot" style="width:70px;height:80px"><use href="#w9-wave"/></svg>
+            <span class="w9-pill"><svg><use href="#i-people"/></svg>People assistant</span>
+            <p class="w9-hi" style="font-size:22px;margin-right:70px">Hey there! <span aria-hidden="true">👋</span></p>
+            <p class="w9-sub" style="font-size:14px">Ready to get things done?</p>
+            <p class="w9-intro">Your friendly People assistant. Ask me anything about your team, joiners, probation and more.</p></div>
+          <p class="w9-try">Try asking me…</p>
+          <div class="w9-chips">
+            <span class="w9-chip"><svg><use href="#i-add"/></svg>Add a person</span>
+            <span class="w9-chip"><svg><use href="#i-cal"/></svg>Whose probation ends this month?</span>
+            <span class="w9-chip"><svg><use href="#i-bars"/></svg>Show this quarter's joiners</span>
+            <span class="w9-chip"><svg><use href="#i-team"/></svg>Who reports to me?</span>
+            <span class="w9-chip"><svg><use href="#i-spark"/></svg>What can you help me do here?</span>
+          </div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="w9-cap"><b>After tapping Add a person</b> — the welcome slides away and 206's question flow starts, unchanged.</p>
+      <div class="w9">
+        <div class="w9-head"><svg class="face"><use href="#w9-mascot"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="w9-ib"><svg><use href="#i-hist"/></svg></span><span class="w9-ib"><svg><use href="#i-x"/></svg></span></div>
+        <div class="w9-body" style="padding-top:10px">
+          <div class="me">Add a person</div>
+          <div class="am">Let's add them. I'll ask one thing at a time.</div>
+          <div class="qc"><small>1 of 7</small><p style="margin:6px 0 0;font-weight:700">What's their full name?</p><small>Name</small><div class="box"></div></div>
+        </div>
+        <div class="w9-input"><span class="ph">Ask amax anything about your people…</span><span class="w9-send"><svg><use href="#i-send"/></svg></span></div>
+        <div class="w9-dock"><span class="r"></span><span class="t"><svg width="34" height="34"><use href="#w9-mascot"/></svg></span><span class="r"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="w9-notes muted">
+    <li>Motion (off with reduced motion): the robot waves once when the panel opens, the greeting fades in, chips rise in one after another and lift slightly on hover.</li>
+    <li>The header keeps today's buttons: History and Close. The dock keeps Pick from the screen, the talk button and New conversation. No "+" and no microphone are added.</li>
+    <li>Emojis are decorative and hidden from screen readers; the greeting is read once.</li>
+  </ul>
+</section>
+
+<section data-change="210-people-add-conversation-polish" id="210-people-add-conversation-polish" data-roles="admin hr" data-title="People: Add person, polished conversation" data-nav="no" data-icon="user" data-parent="001-amax-foundation-people">
+  <style>
+    [id="210-people-add-conversation-polish"] .pc-row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+    [id="210-people-add-conversation-polish"] .pc-cap{font-size:12px;color:var(--muted);margin:0 0 8px;max-width:340px}
+    [id="210-people-add-conversation-polish"] .pc-cap b{color:var(--ink)}
+    [id="210-people-add-conversation-polish"] .pc{--v:#7B61FF;--vs:#ECE8FF;--vb:#F6F3FF;--fr:#FBFBFE;--cd:#FFFFFF;--ink:#1D1B2E;--i2:#5D5A73;--i3:#6A6681;--ln:#ECEAF4;--l2:#DEDBEC;--ok:#2E9E74;--oks:#E3F6EE;
+      width:340px;height:660px;display:flex;flex-direction:column;background:var(--fr);color:var(--ink);border-radius:26px;overflow:hidden;
+      box-shadow:0 30px 80px -24px rgba(40,30,110,.42),0 0 0 1px var(--ln);font-size:12.5px;line-height:1.4}
+    [id="210-people-add-conversation-polish"] .pc.dark{--v:#9C88FF;--vs:#2C2650;--vb:#221E3F;--fr:#161527;--cd:#1E1C33;--ink:#F1F0FA;--i2:#B6B3CC;--i3:#8E8AA8;--ln:#2B2945;--l2:#3A3757;--ok:#4CD9A0;--oks:#183A2E}
+    [id="210-people-add-conversation-polish"] .pc.phone{width:300px;height:700px;border-radius:30px;box-shadow:0 0 0 8px #1D1B2E,0 24px 60px -20px rgba(40,30,110,.5)}
+    [id="210-people-add-conversation-polish"] .pc svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    [id="210-people-add-conversation-polish"] .pc-head{display:flex;align-items:center;gap:9px;padding:14px 14px 6px}
+    [id="210-people-add-conversation-polish"] .pc-head .face{width:30px;height:30px}
+    [id="210-people-add-conversation-polish"] .pc-head b{display:block;font-size:14px}
+    [id="210-people-add-conversation-polish"] .pc-head small{color:var(--i3);font-size:11.5px}
+    [id="210-people-add-conversation-polish"] .pc-ib{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--cd);box-shadow:0 0 0 1px var(--ln);color:var(--i2)}
+    [id="210-people-add-conversation-polish"] .pc-ib:first-of-type{margin-left:auto}
+    [id="210-people-add-conversation-polish"] .pc-body{flex:1;overflow:hidden;padding:4px 14px 0;display:flex;flex-direction:column;gap:8px}
+    [id="210-people-add-conversation-polish"] .pc.phone .pc-body{overflow-y:auto}
+    [id="210-people-add-conversation-polish"] .me{margin-left:auto;max-width:80%;padding:7px 12px;border-radius:14px 14px 4px 14px;background:var(--v);color:#fff;font-weight:600}
+    [id="210-people-add-conversation-polish"] .am{display:flex;gap:7px;align-items:flex-start}
+    [id="210-people-add-conversation-polish"] .am .av{width:24px;height:24px;flex:none;margin-top:2px}
+    [id="210-people-add-conversation-polish"] .am .bub{padding:7px 11px;border-radius:4px 14px 14px 14px;background:var(--cd);box-shadow:0 0 0 1px var(--ln);max-width:86%}
+    [id="210-people-add-conversation-polish"] .am .bub b{font-weight:700}
+    [id="210-people-add-conversation-polish"] .step{display:block;font-size:11px;color:var(--v);font-weight:700;margin-bottom:1px}
+    [id="210-people-add-conversation-polish"] .opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--cd);border:1.5px solid var(--l2)}
+    [id="210-people-add-conversation-polish"] .opt.big{align-items:flex-start;padding:12px}
+    [id="210-people-add-conversation-polish"] .opt.on{border-color:var(--v);background:var(--vb);box-shadow:0 6px 18px -10px rgba(91,68,214,.55)}
+    [id="210-people-add-conversation-polish"] .opt.off{opacity:.62}
+    [id="210-people-add-conversation-polish"] .opt.focus{outline:2px solid var(--v);outline-offset:2px}
+    [id="210-people-add-conversation-polish"] .opt b{display:block;font-size:13px}
+    [id="210-people-add-conversation-polish"] .opt small{display:block;color:var(--i2);font-size:11.5px;line-height:1.35;font-weight:400}
+    [id="210-people-add-conversation-polish"] .opt .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--vs);color:var(--v);flex:none}
+    [id="210-people-add-conversation-polish"] .radio{width:16px;height:16px;border-radius:50%;border:2px solid var(--l2);flex:none;margin-top:2px}
+    [id="210-people-add-conversation-polish"] .on .radio{border-color:var(--v);background:radial-gradient(circle,var(--v) 45%,transparent 50%)}
+    [id="210-people-add-conversation-polish"] .soon{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--vs);color:var(--v);white-space:nowrap}
+    [id="210-people-add-conversation-polish"] .pills{display:flex;flex-wrap:wrap;gap:6px}
+    [id="210-people-add-conversation-polish"] .pill{padding:6px 12px;border-radius:999px;border:1.5px solid var(--l2);background:var(--cd);font-weight:600}
+    [id="210-people-add-conversation-polish"] .pill.on{border-color:var(--v);background:var(--vb);color:var(--v)}
+    [id="210-people-add-conversation-polish"] .pick{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:12px;border:1.5px solid var(--l2);background:var(--cd);color:var(--i3)}
+    [id="210-people-add-conversation-polish"] .pick.typed{color:var(--ink);border-color:var(--v)}
+    [id="210-people-add-conversation-polish"] .sugg{border:1px solid var(--ln);border-radius:12px;background:var(--cd);overflow:hidden}
+    [id="210-people-add-conversation-polish"] .sugg div{padding:6px 11px}
+    [id="210-people-add-conversation-polish"] .sugg div.hi{background:var(--vb);color:var(--v);font-weight:600}
+    [id="210-people-add-conversation-polish"] .calc{font-size:12px;color:var(--i2)}
+    [id="210-people-add-conversation-polish"] .calc b{color:var(--ink)}
+    [id="210-people-add-conversation-polish"] .acts{display:flex;align-items:center;gap:12px;margin-top:2px}
+    [id="210-people-add-conversation-polish"] .go{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:12px;background:var(--v);color:#fff;font-weight:700}
+    [id="210-people-add-conversation-polish"] .quiet{color:var(--i2);text-decoration:underline;text-underline-offset:2px}
+    [id="210-people-add-conversation-polish"] .sum{border-radius:16px;background:var(--cd);box-shadow:0 0 0 1px var(--ln);padding:12px}
+    [id="210-people-add-conversation-polish"] .sum h4{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13.5px}
+    [id="210-people-add-conversation-polish"] .sum dl{margin:0;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center}
+    [id="210-people-add-conversation-polish"] .sum dt{color:var(--i2)}
+    [id="210-people-add-conversation-polish"] .sum dd{margin:0;font-weight:600}
+    [id="210-people-add-conversation-polish"] .tick{width:16px;height:16px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:800}
+    [id="210-people-add-conversation-polish"] .dash{color:var(--i3)}
+    [id="210-people-add-conversation-polish"] .warn{margin:8px 0 0;padding:6px 9px;border-radius:10px;background:#FFF4DB;color:#6B4A00}
+    [id="210-people-add-conversation-polish"] .dark .warn{background:#3A2F12;color:#F2D366}
+    [id="210-people-add-conversation-polish"] .sumacts{display:flex;gap:8px;margin-top:10px}
+    [id="210-people-add-conversation-polish"] .edit{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--l2);font-weight:600}
+    [id="210-people-add-conversation-polish"] .sumacts .go{margin-left:0;flex:1;justify-content:center}
+    [id="210-people-add-conversation-polish"] .nothing{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px;color:var(--v);font-size:11.5px}
+    [id="210-people-add-conversation-polish"] .done{text-align:center;padding:4px 6px 0}
+    [id="210-people-add-conversation-polish"] .done .bot{width:112px;height:112px}
+    [id="210-people-add-conversation-polish"] .done h3{font-size:26px;margin:4px 0 2px}
+    [id="210-people-add-conversation-polish"] .done h3 .ck{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--ok);color:#fff;font-size:15px;vertical-align:3px}
+    [id="210-people-add-conversation-polish"] .done p{color:var(--i2);margin:0 0 6px}
+    [id="210-people-add-conversation-polish"] .done .who{font-size:15px;color:var(--ink);font-weight:700;margin:0}
+    [id="210-people-add-conversation-polish"] .wide{display:flex;justify-content:center;align-items:center;gap:6px;padding:9px;border-radius:12px;font-weight:700;margin-top:8px}
+    [id="210-people-add-conversation-polish"] .wide.v{background:var(--vs);color:var(--v);border:1.5px solid var(--v)}
+    [id="210-people-add-conversation-polish"] .wide.w{background:var(--cd);border:1.5px solid var(--l2)}
+    [id="210-people-add-conversation-polish"] .hero{position:relative;border-radius:20px;padding:14px;background:radial-gradient(120% 90% at 100% 0%,var(--vb),transparent 60%),linear-gradient(180deg,var(--vs) -40%,transparent 80%)}
+    [id="210-people-add-conversation-polish"] .hero .bot{position:absolute;right:6px;top:4px;width:76px;height:86px}
+    [id="210-people-add-conversation-polish"] .hero h3{font-size:19px;line-height:1.2;color:var(--v);margin:6px 80px 6px 0}
+    [id="210-people-add-conversation-polish"] .hero p{margin:0 70px 0 0;color:var(--i2)}
+    [id="210-people-add-conversation-polish"] .pc-input{display:flex;align-items:center;gap:6px;margin:8px 14px 0;background:var(--cd);border-radius:22px;padding:5px 5px 5px 13px;box-shadow:0 0 0 1.5px var(--l2);color:var(--i3)}
+    [id="210-people-add-conversation-polish"] .pc-input span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    [id="210-people-add-conversation-polish"] .send{width:30px;height:30px;border-radius:50%;background:var(--v);display:grid;place-items:center;color:#fff}
+    [id="210-people-add-conversation-polish"] .pc-dock{display:flex;justify-content:center;gap:14px;padding:9px 0 12px}
+    [id="210-people-add-conversation-polish"] .pc-dock span{width:28px;height:28px;border-radius:50%;background:var(--cd);box-shadow:0 0 0 1px var(--ln)}
+    [id="210-people-add-conversation-polish"] .pc-dock span.t{width:42px;height:42px;padding:5px}
+    [id="210-people-add-conversation-polish"] .pc-notes{margin-top:20px;font-size:12.5px;max-width:980px}
+    [id="210-people-add-conversation-polish"] .pc-notes li{margin-bottom:4px}
+    [id="210-people-add-conversation-polish"] .pc-notes table{border-collapse:collapse;margin:6px 0 12px}
+    [id="210-people-add-conversation-polish"] .pc-notes td,[id="210-people-add-conversation-polish"] .pc-notes th{border:1px solid var(--line,#ddd);padding:4px 8px;text-align:left;vertical-align:top}
+  </style>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="pc-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7BE3B4"/><stop offset="1" stop-color="#2FB5A0"/></linearGradient>
+      <symbol id="pc-face" viewBox="0 0 64 64">
+        <rect x="29" y="4" width="6" height="9" rx="3" fill="#2FB5A0"/><circle cx="32" cy="5" r="4" fill="#7B61FF"/>
+        <rect x="6" y="12" width="52" height="44" rx="22" fill="url(#pc-g)"/><rect x="13" y="22" width="38" height="22" rx="11" fill="#1D1B2E" opacity=".9"/>
+        <ellipse cx="24" cy="33" rx="4" ry="5" fill="#7BE3B4"/><ellipse cx="40" cy="33" rx="4" ry="5" fill="#7BE3B4"/>
+      </symbol>
+      <symbol id="pc-bot" viewBox="0 0 92 104">
+        <path d="M70 46 q14 -6 14 -22" stroke="#2FB5A0" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="84" cy="21" r="6" fill="#7BE3B4"/>
+        <rect x="41" y="8" width="6" height="11" rx="3" fill="#2FB5A0"/><circle cx="44" cy="8" r="5" fill="#7B61FF"/>
+        <rect x="12" y="18" width="64" height="54" rx="27" fill="url(#pc-g)"/><rect x="21" y="30" width="46" height="27" rx="13.5" fill="#1D1B2E" opacity=".92"/>
+        <path d="M30 44 q4 -6 8 0 M50 44 q4 -6 8 0" stroke="#7BE3B4" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M38 51 q6 4 12 0" stroke="#7BE3B4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="24" y="74" width="40" height="24" rx="12" fill="#ECE8FF"/><rect x="24" y="74" width="40" height="8" rx="4" fill="#7B61FF" opacity=".85"/>
+      </symbol>
+      <symbol id="pc-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/></symbol>
+      <symbol id="pc-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></symbol>
+      <symbol id="pc-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+      <symbol id="pc-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+      <symbol id="pc-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+      <symbol id="pc-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></symbol>
+      <symbol id="pc-add" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M19 8v6M16 11h6"/></symbol>
+      <symbol id="pc-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="pc-out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+      <symbol id="pc-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+      <symbol id="pc-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 7v5l3 2"/></symbol>
+      <symbol id="pc-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="pc-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol>
+    </defs>
+  </svg>
+
+  <h1>People: Add person, polished conversation</h1>
+  <p class="lede">210: the same Add person flow as 205 and 206 (same fields, order, checks and single write on Confirm), shown as an amax chat conversation in the style of the reference image. Upload is shown as Coming soon. Fictional people; the dates assume the local today is Saturday 12 Dec 2026 and are worked out at run time, never fixed.</p>
+
+  <div class="pc-row">
+    <!-- 1. Start -->
+    <div>
+      <p class="pc-cap"><b>1 · Start</b> — Add a person (chip, page button or welcome chip). Upload is visible but disabled, with Coming soon. Keyboard focus is on Enter details manually.</p>
+      <div class="pc">
+        <div class="pc-head"><svg class="face"><use href="#pc-face"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="pc-ib"><svg class="i"><use href="#pc-hist"/></svg></span><span class="pc-ib"><svg class="i"><use href="#pc-x"/></svg></span></div>
+        <div class="pc-body">
+          <div class="me">Add a person</div>
+          <div class="hero"><svg class="bot"><use href="#pc-bot"/></svg>
+            <h3>How would you like to add a new person?</h3>
+            <p>I can add a new employee for you. We'll go step by step, and nothing is saved until you confirm.</p></div>
+          <div class="opt big off" aria-disabled="true"><span class="ic"><svg class="i"><use href="#pc-doc"/></svg></span><span><b>Upload a document</b><small>I'll read it and fill in the details for you.</small></span><span class="soon">Coming soon</span></div>
+          <div class="opt big focus"><span class="ic"><svg class="i"><use href="#pc-pen"/></svg></span><span><b>Enter details manually</b><small>I'll ask a few simple questions, one by one.</small></span></div>
+        </div>
+        <div class="pc-input"><span>Ask amax anything about your people…</span><span class="send"><svg class="i"><use href="#pc-send"/></svg></span></div>
+        <div class="pc-dock"><span></span><span class="t"><svg width="32" height="32"><use href="#pc-face"/></svg></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- 2. Questions as bubbles -->
+    <div>
+      <p class="pc-cap"><b>2 · One question at a time</b> — questions are amax bubbles, answers are your bubbles. No "Confirm · Add to HR" heading. Department keeps 205's typeahead and "+ Add new department".</p>
+      <div class="pc">
+        <div class="pc-head"><svg class="face"><use href="#pc-face"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="pc-ib"><svg class="i"><use href="#pc-hist"/></svg></span><span class="pc-ib"><svg class="i"><use href="#pc-x"/></svg></span></div>
+        <div class="pc-body">
+          <div class="me">Enter details manually</div>
+          <div class="am"><svg class="av"><use href="#pc-face"/></svg><div class="bub">Let's add them. I'll ask one thing at a time.</div></div>
+          <div class="am"><svg class="av"><use href="#pc-face"/></svg><div class="bub"><span class="step">1 of 7</span>What's their full name?</div></div>
+          <div class="me">Nimal Perera</div>
+          <div class="am"><svg class="av"><use href="#pc-face"/></svg><div class="bub"><span class="step">2 of 7</span>What's their role?</div></div>
+          <div class="me">Software Engineer</div>
+          <div class="am"><svg class="av"><use href="#pc-face"/></svg><div class="bub"><span class="step">3 of 7</span>Which department are they joining?</div></div>
+          <div class="pick typed">Engi<span>▾</span></div>
+          <div class="sugg"><div class="hi">Engineering</div><div>+ Add new department</div></div>
+          <div class="acts"><span class="quiet">Fill it all at once</span><span class="quiet">Cancel</span><span class="go">Continue <svg class="i"><use href="#pc-arrow"/></svg></span></div>
+        </div>
+        <div class="pc-input"><span>Ask amax anything about your people…</span><span class="send"><svg class="i"><use href="#pc-send"/></svg></span></div>
+        <div class="pc-dock"><span></span><span class="t"><svg width="32" height="32"><use href="#pc-face"/></svg></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- 3. Start date -->
+    <div>
+      <p class="pc-cap"><b>3 · Start date</b> — each option shows its worked-out date. The date picker stays for any other day. 205's date checks are unchanged.</p>
+      <div class="pc">
+        <div class="pc-head"><svg class="face"><use href="#pc-face"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="pc-ib"><svg class="i"><use href="#pc-hist"/></svg></span><span class="pc-ib"><svg class="i"><use href="#pc-x"/></svg></span></div>
+        <div class="pc-body">
+          <div class="me">Engineering</div>
+          <div class="am"><svg class="av"><use href="#pc-face"/></svg><div class="bub"><span class="step">4 of 7</span>When do they start?</div></div>
+          <div class="opt"><span class="ic"><svg class="i"><use href="#pc-cal"/></svg></span><span><b>Today</b><small>(12 Dec 2026)</small></span></div>
+          <div class="opt on"><span class="radio"></span><span><b>Next Monday</b><small>(14 Dec 2026)</small></span></div>
+          <div class="opt"><span class="ic"><svg class="i"><use href="#pc-cal"/></svg></span><span><b>1st of next month</b><small>(01 Jan 2027)</small></span></div>
+          <span class="calc">Or choose a specific date</span>
+          <div class="pick">dd/mm/yyyy<svg class="i"><use href="#pc-cal"/></svg></div>
+          <div class="acts"><span class="quiet">Fill it all at once</span><span class="quiet">Cancel</span><span class="go">Continue <svg class="i"><use href="#pc-arrow"/></svg></span></div>
+        </div>
+        <div class="pc-input"><span>Ask amax anything about your people…</span><span class="send"><svg class="i"><use href="#pc-send"/></svg></span></div>
+        <div class="pc-dock"><span></span><span class="t"><svg width="32" height="32"><use href="#pc-face"/></svg></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- 4. Contract type -->
+    <div>
+      <p class="pc-cap"><b>4 · Contract type</b> — two large option cards, as radio buttons. Permanent asks no probation question.</p>
+      <div class="pc">
+        <div class="pc-head"><svg class="face"><use href="#pc-face"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="pc-ib"><svg class="i"><use href="#pc-hist"/></svg></span><span class="pc-ib"><svg class="i"><use href="#pc-x"/></svg></span></div>
+        <div class="pc-body">
+          <div class="me">Next Monday (14 Dec 2026)</div>
+          <div class="am"><svg class="av"><use href="#pc-face"/></svg><div class="bub"><span class="step">5 of 7</span>What contract type should they be on?</div></div>
+          <div class="opt big"><span class="radio"></span><span class="ic"><svg class="i"><use href="#pc-shield"/></svg></span><span><b>Permanent</b><small>A regular, ongoing role.</small></span></div>
+          <div class="opt big on"><span class="radio"></span><span class="ic"><svg class="i"><use href="#pc-clock"/></svg></span><span><b>Probation</b><small>A trial period before permanent employment.</small></span></div>
+          <div class="acts"><span class="quiet">Fill it all at once</span><span class="quiet">Cancel</span><span class="go">Continue <svg class="i"><use href="#pc-arrow"/></svg></span></div>
+        </div>
+        <div class="pc-input"><span>Ask amax anything about your people…</span><span class="send"><svg class="i"><use href="#pc-send"/></svg></span></div>
+        <div class="pc-dock"><span></span><span class="t"><svg width="32" height="32"><use href="#pc-face"/></svg></span><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pc-row" style="margin-top:22px">
+    <!-- 5. Probation length -->
+    <div>
+      <p class="pc-cap"><b>5 · Probation length</b> — only after Probation. The end date is worked out from the start date with 205's rule and shown. "Other (custom)" opens the date picker for an end date.</p>
+      <div class="pc">
+        <div class="pc-head"><svg class="face"><use href="#pc-face"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="pc-ib"><svg class="i"><use href="#pc-hist"/></svg></span><span class="pc-ib"><svg class="i"><use href="#pc-x"/></svg></span></div>
+        <div class="pc-body">
+          <div class="me">Probation</div>
+          <div class="am"><svg class="av"><use href="#pc-face"/></svg><div class="bub"><span class="step">6 of 8</span>How long should the probation be?</div></div>
+          <div class="pills"><span class="pill">3 months</span><span class="pill on">6 months</span><span class="pill">1 year</span><span class="pill"><svg class="i" style="width:13px;height:13px;vertical-align:-2px"><use href="#pc-cal"/></svg> Other (custom)</span></div>
+          <span class="calc">Probation ends on <b>14 Jun 2027</b></span>
+          <div class="acts"><span class="quiet">Fill it all at once</span><span class="quiet">Cancel</span><span class="go">Continue <svg class="i"><use href="#pc-arrow"/></svg></span></div>
+          <p class="calc" style="margin-top:6px">Then: <b>7 of 8</b> Who will they report to? (205's "Name · Title" picker) and <b>8 of 8</b> Which region will they work in? (Sri Lanka / Australia, as allowed).</p>
+        </div>
+        <div class="pc-input"><span>Ask amax anything about your people…</span><span class="send"><svg class="i"><use href="#pc-send"/></svg></span></div>
+        <div class="pc-dock"><span></span><span class="t"><svg width="32" height="32"><use href="#pc-face"/></svg></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- 6. Summary -->
+    <div>
+      <p class="pc-cap"><b>6 · Summary</b> — every answer with a green tick. Edit opens 205's full card. Add person is the only step that saves; Cancel stays as a quiet link.</p>
+      <div class="pc">
+        <div class="pc-head"><svg class="face"><use href="#pc-face"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="pc-ib"><svg class="i"><use href="#pc-hist"/></svg></span><span class="pc-ib"><svg class="i"><use href="#pc-x"/></svg></span></div>
+        <div class="pc-body">
+          <div class="am"><svg class="av"><use href="#pc-face"/></svg><div class="bub">Here's a summary of the details. Please check and confirm to add them to HR.</div></div>
+          <div class="sum">
+            <h4><svg class="i"><use href="#pc-user"/></svg>Add Nimal Perera?</h4>
+            <dl>
+              <dt>Name</dt><dd>Nimal Perera</dd><span class="tick">✓</span>
+              <dt>Role</dt><dd>Software Engineer</dd><span class="tick">✓</span>
+              <dt>Department</dt><dd>Engineering</dd><span class="tick">✓</span>
+              <dt>Start date</dt><dd>14 Dec 2026</dd><span class="tick">✓</span>
+              <dt>Contract type</dt><dd>Probation (6 months)</dd><span class="tick">✓</span>
+              <dt>Probation ends</dt><dd>14 Jun 2027</dd><span class="tick">✓</span>
+              <dt>Reporting manager</dt><dd>Maya Fernando</dd><span class="tick">✓</span>
+              <dt>Working region</dt><dd>Sri Lanka</dd><span class="tick">✓</span>
+              <dt>Company email</dt><dd class="dash">Not given</dd><span></span>
+            </dl>
+            <p class="warn">⚠ Someone named Nimal Perera is already in People. Check it isn't the same person.</p>
+            <div class="sumacts"><span class="edit"><svg class="i"><use href="#pc-pen"/></svg>Edit</span><span class="go">✓ Add person</span></div>
+            <div class="acts" style="justify-content:center;margin-top:6px"><span class="quiet">Cancel</span></div>
+          </div>
+          <p class="nothing"><svg class="i"><use href="#pc-info"/></svg>Nothing is saved until you confirm.</p>
+        </div>
+        <div class="pc-input"><span>Ask amax anything about your people…</span><span class="send"><svg class="i"><use href="#pc-send"/></svg></span></div>
+        <div class="pc-dock"><span></span><span class="t"><svg width="32" height="32"><use href="#pc-face"/></svg></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- 7. Success -->
+    <div>
+      <p class="pc-cap"><b>7 · Done</b> — shown only after the server confirms the add. 205's done line appears once (here the joining-soon line), with no repeated date.</p>
+      <div class="pc">
+        <div class="pc-head"><svg class="face"><use href="#pc-face"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="pc-ib"><svg class="i"><use href="#pc-hist"/></svg></span><span class="pc-ib"><svg class="i"><use href="#pc-x"/></svg></span></div>
+        <div class="pc-body">
+          <div class="done">
+            <svg class="bot"><use href="#pc-bot"/></svg>
+            <h3>Done! <span class="ck" aria-hidden="true">✓</span></h3>
+            <p class="who">Nimal Perera</p>
+            <p class="calc">Nimal Perera joins on Dec 14. They're shown as joining soon and will be counted in Headcount from that date.</p>
+            <div class="wide v">View their profile <svg class="i"><use href="#pc-out"/></svg></div>
+            <div class="wide w"><svg class="i"><use href="#pc-add"/></svg>Add another person</div>
+          </div>
+        </div>
+        <div class="pc-input"><span>Ask amax anything about your people…</span><span class="send"><svg class="i"><use href="#pc-send"/></svg></span></div>
+        <div class="pc-dock"><span></span><span class="t"><svg width="32" height="32"><use href="#pc-face"/></svg></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- dark + phone -->
+    <div>
+      <p class="pc-cap"><b>Dark · phone</b> — the contract question at 390 px wide, in dark. Same cards, full width.</p>
+      <div class="pc dark phone">
+        <div class="pc-head"><svg class="face"><use href="#pc-face"/></svg><div><b>amax</b><small>People</small></div>
+          <span class="pc-ib"><svg class="i"><use href="#pc-hist"/></svg></span><span class="pc-ib"><svg class="i"><use href="#pc-x"/></svg></span></div>
+        <div class="pc-body">
+          <div class="am"><svg class="av"><use href="#pc-face"/></svg><div class="bub"><span class="step">4 of 7</span>When do they start?</div></div>
+          <div class="me">Next Monday (14 Dec 2026)</div>
+          <div class="am"><svg class="av"><use href="#pc-face"/></svg><div class="bub"><span class="step">5 of 7</span>What contract type should they be on?</div></div>
+          <div class="opt big on"><span class="radio"></span><span class="ic"><svg class="i"><use href="#pc-shield"/></svg></span><span><b>Permanent</b><small>A regular, ongoing role.</small></span></div>
+          <div class="opt big"><span class="radio"></span><span class="ic"><svg class="i"><use href="#pc-clock"/></svg></span><span><b>Probation</b><small>A trial period before permanent employment.</small></span></div>
+          <div class="acts"><span class="quiet">Fill it all at once</span><span class="quiet">Cancel</span><span class="go">Continue <svg class="i"><use href="#pc-arrow"/></svg></span></div>
+        </div>
+        <div class="pc-input"><span>Ask amax anything about your people…</span><span class="send"><svg class="i"><use href="#pc-send"/></svg></span></div>
+        <div class="pc-dock"><span></span><span class="t"><svg width="32" height="32"><use href="#pc-face"/></svg></span><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pc-notes">
+    <ul>
+      <li>Fields, order, checks, the same-name warning, permissions and the single <code>add_person</code> write on Confirm are 205's and 206's, unchanged. The step count is 206's: 7, or 8 with Probation.</li>
+      <li>"Upload a document" is not a working control: it is marked disabled for keyboards and screen readers, and says Coming soon.</li>
+      <li>Motion (bubbles fading in, the selected card's lift) is off with reduced motion. Light and dark, desktop and phone.</li>
+    </ul>
+    <p><b>Parts 207 (Start probation) can reuse:</b></p>
+    <table>
+      <tr><th>Part</th><th>In 210</th><th>In 207, later</th></tr>
+      <tr><td>Question bubble + answer bubble</td><td>Every step</td><td>Every step</td></tr>
+      <tr><td>Option cards (radio, icon, description)</td><td>Start choice, contract type</td><td>"Yes, change to probation / No, something else"</td></tr>
+      <tr><td>Date options with worked-out dates + picker</td><td>Start date</td><td>Probation start date</td></tr>
+      <tr><td>Length pills + worked-out end date</td><td>Probation length</td><td>Probation length</td></tr>
+      <tr><td>Summary with ticks, Edit and the action button</td><td>Add person</td><td>"Update employment details" with before → after</td></tr>
+      <tr><td>Done screen with two actions</td><td>View their profile / Add another person</td><td>View their profile / Make another change</td></tr>
+    </table>
+  </div>
+</section>
+
 <!-- ================= 108 Connect GitHub ================= -->
 <section data-change="108-connect-github" id="108-connect-github" data-roles="all" data-title="Git accounts" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
   <h1>Git accounts</h1>

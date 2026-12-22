@@ -1,0 +1,108 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 1
+ },
+ "escalated": [],
+ "files": [
+  "apps/web/components/chat/form-start.ts",
+  "apps/web/components/chat/form-values.ts",
+  "apps/web/tests/review-round3-210.test.ts",
+  "modules/hr/server/add-person-card.ts",
+  "modules/hr/server/region-check.ts",
+  "modules/hr/tests/add-person-region-210.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/hr/tests/add-person-region-210.test.ts",
+   "fp": "a8e32f07904b",
+   "in_delta": true,
+   "line": 17,
+   "message": "The refusal table covers only names that match no entity (India, Atlantis, XX). The ambiguous case named in the previous finding, where two entities share a country, is tested for how the card starts (review-round3-210.test.ts:65) but not for refuseAdd at edit and confirm. The code handles it today, because entityOf throws EntityLookupError for both 'none' and 'many'. Fix: insert a second LK entity in this suite, then assert that refuseAdd with 'Sri Lanka' rejects with field 'entity' and PICK_REGION, and that it resolves with { draft: true }.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B2",
+   "scenario": "If entityNamed or EntityLookupError is later narrowed to the 'none' case, 'Sri Lanka' with two LK entities would no longer be refused on the region field at edit and confirm, and every test in this file would still pass.",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "apps/web/components/chat/form-start.ts",
+   "fp": "2a6322e782ee",
+   "in_delta": true,
+   "line": 4,
+   "message": "[design] Instance fix: the rule that an unlisted value is not an answer applies only to `chips`. A `pick` field with neither `free` nor `add` is the same kind of closed choice, but line 4 returns the model's raw text for it. `managerEmployeeNo` on the same add-person card is such a field. FormPick itself treats unlisted typed text there as empty, so the start rule and the typing rule disagree. `missingRequired` sees a non-empty value, and `refuseAdd` never checks the manager. Fix: in `startOf`, also start a `pick` that has no `free` and no `add` as empty (or its listed default) when the given value is not an option. Leave `title` (free) and `department` (add) alone. Add `startValues` rows for a closed pick, a free pick and an add pick.",
+   "original_severity": "major",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "The user says 'Add Nimal, reporting to Priya' and the model sends managerEmployeeNo: \"Priya\". The manager question opens already filled with 'Priya', required passes, and the edit check passes. On confirm, `personByNo` throws 'no person Priya', so the write fails with an error tied to no field, instead of the person being asked to pick a manager.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/hr/server/add-person-options.ts",
+   "fp": "7861b4626c87",
+   "in_delta": false,
+   "line": 17,
+   "message": "[design] The ambiguous-region fix now starts the field empty so the person picks, but the choices can't be told apart. `regionsOf` labels each entity with `countryName(country, name)`, which returns only the country name for a known country, so two entities in one country get identical chips. The review step shows the same label, so a wrong pick is not visible there either. Fix: when more than one offered region has the same country label, use the entity's name in the label. Extend the two-entity test to assert that the option labels are distinct.",
+   "original_severity": "major",
+   "pass": "design",
+   "pre_existing": true,
+   "rule": "B1",
+   "scenario": "A tenant has two LK entities and the model sends entity: \"Sri Lanka\". The region starts empty and the card shows two chips, both labelled 'Sri Lanka'. The person guesses, the review line reads 'Sri Lanka', and the person can be added to the wrong legal entity, with that entity's employee number series and currency.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "d87ccd780c3b85710994a2e4f9b3dcbd7978b1a1",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "fe01736d4092831b534452d4d549b225da247863",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/components/chat/FormChips.tsx",
+  "apps/web/lib/admin/privacy.ts",
+  "apps/web/lib/page-context.ts",
+  "apps/web/lib/take-action.ts",
+  "apps/web/tests/card-chips-106.test.ts",
+  "modules/delivery/server/pin-offers.ts",
+  "modules/delivery/server/push.ts",
+  "modules/delivery/server/services.ts",
+  "modules/delivery/tests/board-a4.test.ts",
+  "modules/delivery/tests/commits-104.test.ts",
+  "modules/delivery/tests/owner-render-118.test.ts",
+  "modules/delivery/tests/release-card-124.test.ts",
+  "modules/delivery/tests/release-tracking-123-writes.test.ts",
+  "modules/delivery/tests/releases.test.ts",
+  "modules/hr/server/people-lists.ts",
+  "modules/inbox-agent/server/graph.ts",
+  "modules/inbox-agent/server/reader.ts",
+  "modules/inbox-agent/server/sandbox.ts",
+  "modules/inbox-agent/server/scan.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 62643,
+ "round": 6,
+ "since": "d87ccd780c",
+ "status": "open",
+ "system_chars": 46409,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797533972,
+ "ts_start": 1797533733
+}
