@@ -20,11 +20,10 @@ describe("157 Agent activity on the Overview", () => {
     expect(items.map((i) => i.id)).toEqual(ids);
   });
 
-  it("AC-10 the running badge counts enabled agent jobs, and is 0 for a viewer who can't read them", async () => {
-    const job = (title: string, enabled: boolean) => ({ title, enabled, nextRunAt: null, timezone: null });
-    const jobs = async () => [job("Nudges", true), job("Paused", false), job("Inbox scan", true)];
-    expect((await runningAgents(admin, "suggestions:read", jobs))?.map((j) => j.title)).toEqual(["Nudges", "Inbox scan"]);
-    expect(await runningAgents(viewer("Nobody"), "suggestions:read", jobs)).toEqual([]);
+  it("AC-10 (207 AC-3) the running badge gets the runs read, and none for a viewer who can't read agent jobs", async () => {
+    const runs = async () => [{ id: "r1", title: "Inbox scan", shown: "running" as const, startedAt: "2026-12-15T10:02:00Z", actsForName: null }];
+    expect((await runningAgents(admin, "suggestions:read", runs))?.map((r) => r.title)).toEqual(["Inbox scan"]);
+    expect(await runningAgents(viewer("Nobody"), "suggestions:read", runs)).toEqual([]);
   });
 
   it("AC-11 a failed feed is named, not shown as no activity; a failed job count is unavailable, not zero; no readable feed hides the card", async () => {

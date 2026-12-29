@@ -4,7 +4,7 @@ export const MAX_PASSES = 5;
 
 export function reviewScope(changeMd) {
   const header = (changeMd ?? "").split(/^## /m)[0];
-  const match = /\*\*Review:\*\*[ \t]*`?(change|module-end|covered-by)`?(?:[ \t]+`?(\d{3}-[\w-]+)`?)?/.exec(header);
+  const match = /\*\*Review:\*\*[ \t]*`?(change|module-end|covered-by)`?(?:[ \t]+`?(\d{3,6}-[\w-]{1,100})(?![\w-])`?)?/.exec(header);
   return match ? { scope: match[1], by: match[1] === "covered-by" ? match[2] ?? null : null } : { scope: "change", by: null };
 }
 

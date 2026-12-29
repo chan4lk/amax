@@ -77,44 +77,61 @@ test("068 AC-1 to AC-9 the Overview leads with tickets, the hours chart and deci
   }
 });
 
-test("159 AC-6, AC-7 and AC-11 'N running' lists the jobs that are on and leads to the Agent jobs card", async ({ page }) => {
-  await page.goto("/signin");
-  await page.getByLabel("Demo user (fixtures only)").fill("maya@lumenlabs.test");
-  await page.getByRole("button", { name: "Sign in as demo user" }).click();
-  const link = page.getByRole("link", { name: /^\d+ running agent jobs: see which$/ });
-  await expect(page.getByRole("heading", { name: "Agent activity" })).toBeVisible();
-  test.skip((await link.count()) === 0, "no agent job is on in this database (the scheduler hasn't made any yet)");
-  const n = Number((await link.textContent())!.match(/^\d+/)![0]);
-  await link.focus();
-  const tip = page.getByRole("tooltip");
-  await expect(tip).toBeVisible();
-  await expect(tip.locator("li")).toHaveCount(Math.min(n, 5));
-  // Review round 1 (WCAG 1.4.13): Escape hides the list and keeps focus; the pointer can move from the badge onto it.
-  await link.press("Escape");
-  await expect(tip).toBeHidden();
-  await expect(link).toBeFocused();
-  await link.blur();
-  await link.hover();
-  await expect(tip).toBeVisible();
-  await tip.hover();
-  await expect(tip).toBeVisible();
-  // Review round 2: a list opened by hovering closes on Escape with focus elsewhere on the page.
-  await page.keyboard.press("Escape");
-  await expect(tip).toBeHidden();
-  await page.mouse.move(0, 0);
-  // Round 3: hovered while focus sits on another control (Ask amax in the top bar): Escape closes it, focus stays put.
-  const other = page.getByRole("button", { name: "Ask amax" });
-  await other.focus();
-  await link.hover();
-  await expect(tip).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(tip).toBeHidden();
-  await expect(other).toBeFocused();
-  await page.mouse.move(0, 0);
-  await link.focus();
-  await link.press("Enter");
-  await expect(page).toHaveURL(/\/suggestions#agent-jobs$/);
-  await expect(page.locator("#agent-jobs").getByRole("heading", { name: "Agent jobs" })).toBeVisible();
+test("207 AC-3 to AC-7 the badge is empty with only schedules on, then counts a running and a stalled run and links to them", async ({ page }) => {
+  // A run launched on Temporal, and a Postgres one with no wake time: no tick claims either, so none can finish or revive them.
+  const db = postgres(Object.assign(new URL(process.env.DATABASE_MIGRATE_URL ?? "postgres://amax:amax@127.0.0.1:5440/amax"), { pathname: `/${process.env.E2E_DB ?? "amax_e2e"}` }).toString(), { max: 1, onnotice: () => {} });
+  const [tenant] = await db`select tenant_id as id from auth.user where email = 'maya@lumenlabs.test'`;
+  const add = (engine: "temporal" | "postgres", lock: string | null) => db`insert into workflows.run (tenant_id, workflow, engine, status, started_by, launched_at, locked_until, wake_at)
+    values (${tenant.id}, 'e2e.badge-207', ${engine}, 'running', 'e2e', now(), now() - ${lock}::interval, null) returning id`;
+  const clear = () => db`delete from workflows.run where workflow = 'e2e.badge-207'`;
+  try {
+    await clear();
+    await page.goto("/signin");
+    await page.getByLabel("Demo user (fixtures only)").fill("maya@lumenlabs.test");
+    await page.getByRole("button", { name: "Sign in as demo user" }).click();
+    await expect(page.getByRole("heading", { name: "Agent activity" })).toBeVisible();
+    const running = page.getByRole("link", { name: /^\d+ running agent runs?: see which$/ });
+    const stalled = page.getByRole("link", { name: /^\d+ stalled agent runs?: see which$/ });
+    await expect.poll(async () => { await page.reload(); await expect(page.getByRole("heading", { name: "Agent activity" })).toBeVisible(); return running.count(); }).toBe(0);
+
+    await add("temporal", null);
+    const [stuck] = await add("postgres", "11 minutes");
+    await page.reload();
+    await expect(running).toBeVisible();
+    await expect(stalled).toBeVisible();
+
+    // WCAG 1.4.13 (159): Escape hides the list and keeps focus; the pointer can move onto it.
+    const tip = page.getByRole("group", { name: "Stalled" });
+    await stalled.focus();
+    await expect(tip).toBeVisible();
+    await stalled.press("Escape");
+    await expect(tip).toBeHidden();
+    await expect(stalled).toBeFocused();
+    // From a link in the list, Escape gives focus back to the badge, since the link is hidden with the list.
+    await stalled.blur();
+    await stalled.focus();
+    await expect(tip).toBeVisible();
+    await tip.getByRole("link").first().focus();
+    await page.keyboard.press("Escape");
+    await expect(tip).toBeHidden();
+    await expect(stalled).toBeFocused();
+    await stalled.blur();
+    await stalled.hover();
+    await tip.hover();
+    await expect(tip).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+
+    await tip.locator(`a[href$="#run-${stuck.id}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/settings/workflows\\?run=${stuck.id}#run-${stuck.id}$`));
+    const row = page.locator(`[id="run-${stuck.id}"]`);
+    await expect(row).toContainText("Stalled");
+    await expect(row.getByRole("button", { name: /^Ask to cancel/ })).toBeVisible();
+    await expect(page.locator("table", { has: row }).locator("tbody tr").first()).toContainText("Stalled");
+  } finally {
+    await clear();
+    await db.end();
+  }
 });
 
 test("160 AC-1, AC-2, AC-3, AC-5, AC-7 and AC-8 the top contributor by Shipped and by Time", async ({ page }) => {

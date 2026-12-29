@@ -4,7 +4,7 @@ import { can } from "@amax/auth";
 import { AUDIT_READ, auditView } from "@amax/mcp/audit-tools";
 import { PinButton } from "@amax/ui";
 import { getDb } from "../../../../lib/server";
-import { getViewer } from "../../../../lib/viewer";
+import { pageViewer } from "../../../../lib/page-viewer";
 import { AuditTickets } from "./AuditTickets";
 import { EventTable } from "./EventTable";
 import { TraceTimeline } from "./TraceTimeline";
@@ -25,7 +25,7 @@ const Search = z.object({
 const DAYS = [["1", "Today"], ["7", "Last 7 days"], ["30", "Last 30 days"], ["all", "All time"]] as const;
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | string[]>> }) {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   if (!viewer || !getDb() || !can(viewer, AUDIT_READ)) notFound();
   const q = Search.parse(Object.fromEntries(Object.entries(await searchParams).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])));
   const days = q.days ?? "7";

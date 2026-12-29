@@ -334,7 +334,7 @@ test("081 amendment 4 the board leads with Repo sync when a push was refused, th
 test("081 amendment 4 the proposal page: facts, stepper, a folded task list, and Withdraw through chat", async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, "maya@lumenlabs.test", "/delivery/proposals/CON-014");
-  await expect(page.locator(".dv-facts dt")).toHaveText(["Project", "Owner", "Made by hand", "Updated"]);
+  await expect(page.locator(".dv-facts dt")).toHaveText(["Project", "Owner", "Made by hand", "Type", "Updated"]);
   await expect(page.locator(".dv-steps")).toHaveAttribute("aria-label", "CON-014 stage: Building");
   await expect(page.locator('.dv-steps li[aria-current="step"]')).toContainText("Building");
   await expect(page.getByText(/hand-made series/)).toHaveCount(0);

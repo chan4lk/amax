@@ -1,0 +1,108 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 2,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/sync/follow-ups.ts",
+  "modules/delivery/sync/review-findings.ts",
+  "modules/delivery/sync/review-limits.ts",
+  "modules/delivery/tests/review-findings-209.test.ts",
+  "modules/delivery/tests/review-limits-209.test.ts",
+  "plugins/amax/scripts/read-specclaw.mjs"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/sync/review-findings.ts",
+   "fp": "d6a06d4f1cfd",
+   "in_delta": true,
+   "line": 62,
+   "message": "This is still an instance fix. When the header is broken, readReview now raises the note, but it still returns `review: { scope: \"change\", coveredBy: null }`. specclaw.ts:116 spreads that into the record, and storeReview (server/findings-sync.ts:22 and :50) persists it. A header that couldn't be read is therefore still stored and audited as a `change` scope, and any previously stored covered-by link is overwritten. The note itself promises that the change's findings are 'left as they are'. The plugin copy in plugins/amax/scripts/read-specclaw.mjs:169 does the same. Fix: when `broken`, return `review: undefined`, so planReview returns null and the stored scope and cover stay untouched. Add a test that runs the real sync or store path on a proposal that already has a stored covered-by. It should check that a later push with a broken header leaves review_scope and review_covered_by unchanged. The current AC4 row only checks the note text.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B3",
+   "scenario": "AFX-210 is stored with review_scope='covered-by' and review_covered_by='207-running'. Someone edits its change.md header to `**Review:** covered-by 207-` followed by 'a'\u00d7101, or to a bare `**Review:** covered-by`. On sync, readReview returns review {scope:'change', coveredBy:null} with the note 'its Review header can't be read\u2026'. storeReview sets review_scope='change' and review_covered_by=null, and writes a delivery.finding.sync audit row for the rescope. The card now shows the change as reviewed under its own scope, even though the note says nothing was changed.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "scripts/review-gate/evidence.mjs",
+   "fp": "4f5b198b47ad",
+   "in_delta": false,
+   "line": 7,
+   "message": "The CI review gate still has its own parser for the Review header: `\\d{3}-[\\w-]+`, with no length cap, no `(?![\\w-])` lookahead, and no broken state. The sync reader uses COVERED_BY (`\\d{3,6}-[\\w-]{1,100}` plus a lookahead) and now marks a covered-by header without a valid name as broken. The two copies disagree on the same change.md, so amax shows one review scope while CI judges the change by another. Fix: make the gate use the same COVERED_BY pattern and the same broken rule, from one shared source, and add a table test that runs both parsers over the same headers.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": true,
+   "rule": "B4",
+   "scenario": "Case 1: a header of `**Review:** covered-by 2071-search`. The reader stores scope covered-by with cover '2071-search'. The gate's `\\d{3}-` doesn't match, so `by` is null and CI fails with 'covered-by names no change'. Case 2: a header of `**Review:** covered-by 207-` followed by 'a'\u00d7101. The reader marks the header unreadable, but the gate accepts a 105-character cover name and judges the change by it.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/sync/review-findings.ts",
+   "fp": "e7db7efd8277",
+   "in_delta": true,
+   "line": 16,
+   "message": "The round-3 fix decides whether a covered-by name is valid using a new copy of the rule (`COVERED_BY` = `\\d{3,6}-[\\w-]{1,100}` plus a `(?![\\w-])` lookahead). The CI review gate still decides the same header with its own regex in `scripts/review-gate/evidence.mjs:7` (`\\d{3}-[\\w-]+`, with no upper bound and no lookahead). The two copies now disagree on which headers are broken. So the 'treat a malformed covered-by as unreadable' fix only holds on the sync side. The gate, which is the one that actually judges the change, still reads those headers another way. Fix: put the covered-by name pattern and the header parse in one place. Have evidence.mjs's `reviewScope` and `reviewLine` use the same pattern, or use the same limits in both. Then add a single variant table, run through both parsers, that expects them to agree.",
+   "original_severity": "major",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "(1) change.md has `**Review:** covered-by 207-` followed by 101 'a's. Sync reports 'its Review header can't be read' and leaves the old findings, but the gate takes it as covered-by that long name and judges it by that cover. (2) `**Review:** covered-by 1234-foo`. Sync stores scope covered-by with coveredBy '1234-foo' and the card shows it as covered, but the gate fails it with 'covered-by names no change'.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "bb68bdd8738a6f7c2963b920f7e16a667407e4f4",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "a0d9fa5a54d04d8bcf312576accd5e3b9a916d57",
+ "impact": [
+  "apps/mock/app/globals.css",
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/layout.tsx",
+  "apps/web/app/(app)/overview.css",
+  "apps/web/app/(app)/page.tsx",
+  "apps/web/app/(app)/settings/audit/AuditTickets.tsx",
+  "apps/web/app/(app)/settings/audit/audit.css",
+  "apps/web/app/(app)/settings/backups/backups.css",
+  "apps/web/app/api/delivery/releases/[id]/note/route.ts",
+  "modules/compliance/ui/Incidents.tsx",
+  "modules/hr/ui/DocumentsCard.tsx",
+  "modules/presales/ui/TasksRisks.tsx",
+  "modules/recruitment/sign.ts",
+  "modules/time/server/bulk-card.ts",
+  "modules/time/server/bulk.ts",
+  "modules/time/ui/MyPage.tsx",
+  "modules/time/ui/ReviewRequest.tsx",
+  "modules/time/ui/SheetPage.tsx",
+  "modules/time/ui/Timesheets.tsx",
+  "modules/time/ui/parts.tsx"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 70649,
+ "round": 4,
+ "since": "f5a12ccd",
+ "status": "open",
+ "system_chars": 44278,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797396580,
+ "ts_start": 1797396433
+}

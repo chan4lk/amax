@@ -1,5 +1,9 @@
 import { Suspense } from "react";
-import { agentJobs, READ as AGENT_JOBS_READ } from "@amax/agents/server";
+import { can } from "@amax/auth";
+import { listRunningAgents, READ as AGENT_JOBS_READ } from "@amax/agents/server";
+import { WORKFLOWS_ADMIN } from "@amax/workflows/server";
+import { SchedulerNotice } from "../../components/workflows/SchedulerNotice";
+import { readScheduler } from "../../lib/scheduler";
 import { Card, EmptyState } from "@amax/ui";
 import { ActivityFeed } from "../../components/overview/ActivityFeed";
 import { OverviewRefresh } from "../../components/overview/OverviewRefresh";
@@ -10,7 +14,8 @@ import { WaitingTable } from "../../components/overview/WaitingTable";
 import { agentActivity, runningAgents, type AgentActivity } from "../../lib/agent-activity";
 import { gatherOverview, type OverviewData } from "../../lib/overview";
 import { installed } from "../../lib/registry";
-import { getViewer } from "../../lib/viewer";
+import { getDb } from "../../lib/server";
+import { pageViewer } from "../../lib/page-viewer";
 import "./overview.css";
 
 export const metadata = { title: "Overview" };
@@ -32,12 +37,13 @@ export default function OverviewPage({ searchParams }: Params) {
 }
 
 async function OverviewBody({ searchParams }: Params) {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   const raw = await searchParams;
   const query = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
-  const [activity, data, running] = viewer
-    ? await Promise.all([agentActivity(viewer, installed), gatherOverview(viewer, query), runningAgents(viewer, AGENT_JOBS_READ, agentJobs)])
-    : [NO_ACTIVITY, EMPTY, []];
+  const admin = viewer ? can(viewer, WORKFLOWS_ADMIN) : false;
+  const [activity, data, running, scheduler] = viewer
+    ? await Promise.all([agentActivity(viewer, installed), gatherOverview(viewer, query), runningAgents(viewer, AGENT_JOBS_READ, listRunningAgents), admin ? readScheduler(getDb()) : null])
+    : [NO_ACTIVITY, EMPTY, [], null];
   const side = data.panels.filter((p) => p.slot === "aside");
   const main = data.panels.filter((p) => p.slot === "main");
   const blank = !activity.readable && !data.tickets.length && !data.panels.length && !data.waiting.length;
@@ -45,6 +51,7 @@ async function OverviewBody({ searchParams }: Params) {
     <>
       <p className="lede">{data.ledes.length ? data.ledes.join(" ") : "Agents keep the records here: hours, proposals, releases and the decisions waiting on you."}</p>
       {data.failed.length > 0 && <div className="card overview-failed" role="status">Couldn&apos;t load {data.failed.join(", ")}. Those blocks are left out rather than shown as zero.</div>}
+      <SchedulerNotice status={scheduler} />
       {blank ? (
         <Card>
           <EmptyState icon="home" title="Nothing to show yet" hint="Activity shows here once agents, pipelines or people record work. Until then, open any installed module from the rail." />
@@ -55,7 +62,7 @@ async function OverviewBody({ searchParams }: Params) {
             <StatTickets tickets={data.tickets} />
             {main.map((p) => <Panel key={p.key} panel={p} />)}
             {viewer && <WaitingTable items={data.waiting} groups={data.groups} now={Date.now()} viewerId={viewer.userId} />}
-            {activity.readable && <ActivityFeed activity={activity} running={running} />}
+            {activity.readable && <ActivityFeed activity={activity} running={running} canOpen={admin} />}
           </div>
           {side.length > 0 && <aside className="stack">{side.map((p) => <Panel key={p.key} panel={p} />)}</aside>}
         </div>

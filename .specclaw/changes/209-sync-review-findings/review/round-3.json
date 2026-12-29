@@ -1,0 +1,108 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 2
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/server/review-input.ts",
+  "modules/delivery/sync/finding-text.ts",
+  "modules/delivery/sync/review-findings.ts",
+  "modules/delivery/sync/review-limits.ts",
+  "modules/delivery/tests/review-findings-209.test.ts",
+  "plugins/amax/scripts/read-specclaw.mjs"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/sync/review-findings.ts",
+   "fp": "4e6b3075276a",
+   "in_delta": true,
+   "line": 21,
+   "message": "This is an instance fix. Capping COVERED_BY and adding the `(?![\\w-])` lookahead stops the sync call from being rejected. But a covered-by header whose name breaks the shared limit now makes the optional capture group fail without any error. reviewLine then falls back to the default `{ scope: \"change\", coveredBy: null }`, and readReview returns `reviewUnreadable: null`. The malformed header is quietly read as a different, valid scope and no review note is raised. The previous finding asked for exactly this case to be treated as reviewUnreadable. The new AC1 table row (`covered-by 207-a\u00d7101` \u2192 \"change\") makes the permissive fallback the expected result. Fix: when the header says `covered-by` and no name within the limits follows it, mark the record reviewUnreadable (for example \"its Review header\") and keep coveredBy null. Do not report it as a `change` scope. Do the same when `covered-by` has no name at all. Change the test row to expect the unreadable note.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B6",
+   "scenario": "change.md header `**Review:** covered-by 207-` + 'a'\u00d7101 \u2192 readReview returns review.scope \"change\", coveredBy null, reviewUnreadable null. amax then shows the change as reviewed under its own scope, with no note that the header couldn't be read.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/sync/review-limits.ts",
+   "fp": "b2efd5c1194a",
+   "in_delta": true,
+   "line": 4,
+   "message": "SEVERITIES lists the severities a second time. follow-ups.ts already has its own `Severity` union (line 1) and its own `/\\b(blocker|major|minor)\\b/` regex (line 12). If a severity is added in one place and not the others, the copies disagree. Derive `Severity` and the follow-ups regex from SEVERITIES.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/sync/review-limits.ts",
+   "fp": "d9a55916b3f4",
+   "in_delta": true,
+   "line": 14,
+   "message": "The shared limits are now one set of numbers, but the reader's final check still re-implements `ReviewInput`'s rules by hand. `fits` plus the findings-count check in `readReview` cover only `fp`, `severity`, `class`, `file` and the number of findings. Two differences remain. (1) Zod's `.max()` counts Unicode code points, but `fits`/`upTo` compare `.length`, which counts UTF-16 units. A value of up to the limit in code points that is longer in UTF-16 units passes the server but fails the reader. (2) `rounds` (`ran.length`) is never checked against `LIMITS.round`, so a review the server would reject can still pass the reader. Fix: compare by code points (`[...s].length`) or make zod count the same way. Check `rounds` too. Add one table-driven test that feeds the same inputs to `asRound`/`fits` and to `ReviewInput.safeParse` and asserts they agree, so the two copies can't drift.",
+   "original_severity": "minor",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "A finding whose `class` is 25 emoji (50 UTF-16 units, 25 code points) \u2192 `fits` returns false \u2192 readReview reports 'its review files can't be read' and freezes that change's findings, though the server's `ReviewInput` would accept it.",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "bb68bdd8738a6f7c2963b920f7e16a667407e4f4",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "f5a12ccd87ee5e2a70429cd34bf72b231e3e8dbb",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/overview.css",
+  "apps/web/app/(app)/settings/api/LimitTable.tsx",
+  "apps/web/app/(app)/settings/audit/AuditTickets.tsx",
+  "apps/web/app/(app)/settings/audit/format.ts",
+  "apps/web/app/(app)/settings/retention/RetentionTickets.tsx",
+  "apps/web/components/overview/OverviewSkeleton.tsx",
+  "apps/web/components/overview/RunningBadge.tsx",
+  "apps/web/components/overview/StatTickets.tsx",
+  "apps/web/components/overview/WaitingGroup.tsx",
+  "apps/web/components/overview/WaitingTable.tsx",
+  "apps/web/lib/admin/api.ts",
+  "apps/web/lib/admin/backups.ts",
+  "apps/web/lib/admin/privacy.ts",
+  "apps/web/lib/admin/secrets.ts",
+  "apps/web/lib/admin/status.ts",
+  "apps/web/lib/admin/workflows.ts",
+  "apps/web/lib/platform-workflows.ts",
+  "apps/web/playwright.auth.config.ts",
+  "apps/web/proxy.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 366136,
+ "round": 3,
+ "since": "bf77ec31",
+ "status": "open",
+ "system_chars": 44319,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797396158,
+ "ts_start": 1797396026
+}

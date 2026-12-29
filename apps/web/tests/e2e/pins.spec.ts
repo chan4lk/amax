@@ -22,7 +22,8 @@ test("AC5 every card and row on time, allocations, HR and delivery screens has a
   const release = await page.locator('a[href^="/delivery/releases/"]').first().getAttribute("href");
   for (const path of [...pages, release!]) {
     await page.goto(path);
-    await expect(page.locator("main .card").first()).toBeVisible();
+    await expect(page.locator("main .card:not([aria-busy])").first()).toBeVisible();
+    await expect(page.locator("main [aria-busy=true]")).toHaveCount(0);
     expect([path, await unpinned(page)]).toEqual([path, []]);
   }
 });

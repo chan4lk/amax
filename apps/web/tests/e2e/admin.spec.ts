@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import postgres from "postgres";
 import { ADMINS } from "./admins";
 
 async function signIn(page: Page, email: string, to: string) {
@@ -21,7 +22,15 @@ const unpinned = (page: Page) => page.locator("main").evaluate((root) =>
 
 test.beforeEach(async ({ page }) => page.setViewportSize({ width: 1440, height: 900 }));
 
+// 214: nothing ticks the scheduler here, and the hub leads with a stopped one (207), so record a tick first.
+async function recordTick() {
+  const db = postgres(Object.assign(new URL(process.env.DATABASE_MIGRATE_URL ?? "postgres://amax:amax@127.0.0.1:5440/amax"), { pathname: `/${process.env.E2E_DB ?? "amax_e2e"}` }).toString(), { max: 1, onnotice: () => {} });
+  await db`insert into core.scheduler_tick (id, ticked_at) values (true, now()) on conflict (id) do update set ticked_at = now()`;
+  await db.end();
+}
+
 for (const who of ADMINS) test(`047 AC1 the Settings hub lists every admin screen with a live status; the nav and profile menu link to it, as ${who.role} (055)`, async ({ page }) => {
+  await recordTick();
   await signIn(page, who.email, "/settings");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
   const cards = page.locator(".app-card h2");

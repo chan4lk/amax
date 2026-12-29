@@ -5,7 +5,7 @@ import { PinButton } from "@amax/ui";
 import { AskButton } from "../../../../components/settings/AskButton";
 import { ctxFor } from "../../../../lib/admin/tool";
 import { getDb } from "../../../../lib/server";
-import { getViewer } from "../../../../lib/viewer";
+import { pageViewer } from "../../../../lib/page-viewer";
 import { Sprite } from "./Art";
 import { BackupTickets } from "./BackupTickets";
 import { DrillTable } from "./DrillTable";
@@ -23,7 +23,7 @@ const DRILLS = { label: "Restore drills", tool: "list_restore_drills", args: {} 
 
 // 034 AC-6: Admin only. Every change (a drill now, an export, its approval, offboarding) happens in chat.
 export default async function BackupsPage() {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   if (!viewer || !getDb() || !can(viewer, BACKUP_READ)) notFound();
   const s = await backupOverview(ctxFor(viewer, "ui"));
   return (

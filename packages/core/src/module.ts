@@ -245,9 +245,9 @@ export type StatutoryMinimum = { country: string; class: Sensitivity | "personal
 /**
  * One line of the Overview's Agent activity feed (008 AC-4). `by` names who did it, e.g. "Claude for
  * Nimal" or "specclaw"; `agent` marks an agent or service acting (shown in the agent colour). `pin`
- * resolves through the module's read tool to this line.
+ * resolves through the module's read tool to this line. `runId` is the workflow run it was written in, if any (207).
  */
-export type ActivityItem = { id: string; at: string; by: string; agent: boolean; text: string; detail: string | null; pin: { label: string; tool: string; args: Record<string, unknown> } };
+export type ActivityItem = { id: string; at: string; by: string; agent: boolean; text: string; detail: string | null; pin: { label: string; tool: string; args: Record<string, unknown> }; runId?: string | null };
 
 /** A webhook 035 verified and deduplicated (008), handed to every module that takes its provider. */
 export type InboundEvent = { tenantId: string; provider: string; eventId: string; headers: Headers; payload: unknown };

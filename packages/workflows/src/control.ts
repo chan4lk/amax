@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
+import { SHOWN_LABEL, type ShownStatus } from "@amax/core";
 import { defineService, type ServiceContext } from "@amax/core/server";
 import type { RunAction } from "./engine";
 import type { RunStatus } from "./types";
+import { runShown } from "./views";
 
 const ACTIVE: RunStatus[] = ["running", "sleeping", "waiting"];
 const FROM: Record<RunAction, RunStatus[]> = { pause: ACTIVE, resume: ["paused"], cancel: [...ACTIVE, "paused"], retry: ["failed"] };
@@ -17,6 +19,16 @@ const SET: Record<RunAction, ReturnType<typeof sql>> = {
 };
 const AFTER: Record<RunAction, RunStatus> = { pause: "paused", resume: "running", cancel: "cancelled", retry: "running" };
 const PAST: Record<RunAction, string> = { pause: "paused", resume: "resumed", cancel: "cancelled", retry: "retried" };
+
+/**
+ * Why a run can't take an action now, or null when it can: the one rule for the confirm card and the service. A stalled
+ * run is retried only on Postgres (207 AC-8); on Temporal it was never launched, and the next tick launches it.
+ */
+export function runRefusal(action: RunAction, run: { status: RunStatus; shown: ShownStatus; engine: string }): string | null {
+  if (FROM[action].includes(run.status)) return null;
+  if (action === "retry" && run.shown === "stalled") return run.engine === "postgres" ? null : "can't retry a stalled run that hasn't launched on Temporal yet: the scheduler launches it at its next tick";
+  return `can't ${action} a ${SHOWN_LABEL[run.shown].toLowerCase()} run`;
+}
 
 /** The permission behind every admin control (Admin holds it; grant it to other roles to delegate). */
 export const WORKFLOWS_ADMIN = "workflows:admin";
@@ -35,16 +47,21 @@ export const runServices = Object.fromEntries((Object.keys(FROM) as RunAction[])
   resource: "workflows.run",
   input: z.object({ runId: z.uuid() }),
   async run(tx, { runId }, ctx) {
-    const [row] = await tx.execute(sql`select id, engine, status, workflow from workflows.run where id = ${runId} for update`);
+    const [row] = await tx.execute(sql`select r.id, r.engine, r.status, r.workflow, ${runShown} as shown from workflows.run r where r.id = ${runId} for update`);
     if (!row) throw new Error(`run ${runId} not found`);
-    const run = { ...(row as unknown as ControlledRun), tenantId: ctx.tenantId };
-    if (!FROM[action].includes(run.status)) throw new Error(`can't ${action} a ${run.status} run`);
+    const { shown, ...found } = row as unknown as ControlledRun & { shown: ShownStatus };
+    const run = { ...found, tenantId: ctx.tenantId };
+    // 207 AC-8: a stalled run is retried too. The row lock makes this check and a worker's claim take turns: if the
+    // worker got it first the run is executing again and the retry is refused; if not, clearing the lease shuts it out.
+    const refusal = runRefusal(action, { ...run, shown });
+    if (refusal) throw new Error(refusal);
+    const stalled = shown === "stalled";
     if (action === "retry") await tx.execute(sql`delete from workflows.step where run_id = ${runId} and status in ('failed', 'retrying', 'started')`);
     await tx.execute(sql`update workflows.run set ${SET[action]}, lease = null, locked_until = null, updated_at = now() where id = ${runId}`);
     return {
       result: run,
       resourceId: runId,
-      before: { status: run.status },
+      before: { status: run.status, ...(stalled ? { stalled } : {}) },
       after: { status: AFTER[action], workflow: run.workflow },
       events: [{ name: `workflows.run.${PAST[action]}`, payload: { runId, workflow: run.workflow, status: AFTER[action] } }],
     };

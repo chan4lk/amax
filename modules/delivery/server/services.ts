@@ -3,7 +3,7 @@ import { z } from "zod";
 import { textArray, uuidArray, type Tx } from "@amax/db";
 import { assertCan, viewerOf } from "@amax/auth";
 import { appendAudit, defineService, type Emitted, type ServiceContext } from "@amax/core/server";
-import { EVENTS, PHASES, releaseHref, type Phase, type ProposalPhaseChanged, type ProposalRekeyed, type ReleaseDeployed } from "../contracts";
+import { EVENTS, PHASES, PROPOSAL_TYPES, releaseHref, type Phase, type ProposalPhaseChanged, type ProposalRekeyed, type ReleaseDeployed } from "../contracts";
 import { ensureEnvironments } from "./project-create";
 import { TaskInput, writeTasks } from "./tasks";
 import { notOnProject, ownerChanged, ownerFor, ownerFromRepo, ownerFrozen } from "./owner";
@@ -11,6 +11,8 @@ import { agentFirstRefusal, agentFirstRepo } from "./agent-first";
 import { invalid, notFound } from "./refusal";
 import { isWithdrawn, withdrawnIn } from "./readiness";
 import { liveProdDeployments } from "./in-prod";
+import { ReviewInput } from "./review-input";
+import { storeReview } from "./findings-sync";
 import { commitTime, knownTime, repoInstant, repoPhasesInMeta, repoTime, resolveRepoPhases, storedPhasesFor } from "./repo-time";
 import { Day, Keys, ReleaseName, CategoryInput, Tracking, Version, type ReleaseStatus } from "./release-status";
 import { candidates, moveRefusal, notReleasable, heldElsewhere, shippedElsewhere } from "./release-proposals";
@@ -275,6 +277,10 @@ export const SyncInput = z.object({
     ownerEmail: z.string().max(320).nullable().optional(),
     // 094 AC-1: when the repo says the change was written; null or absent keeps amax's own created date.
     createdAt: repoTime,
+    // 206 AC-3: the change's Type line; absent (an older plugin) keeps the stored type, and a new row is a feature.
+    type: z.enum(PROPOSAL_TYPES).optional(),
+    // 209 AC-3: what the change's review found; absent keeps the stored findings.
+    review: ReviewInput.optional(),
   });
 export type SyncInput = z.infer<typeof SyncInput>;
 
@@ -295,13 +301,19 @@ export const syncProposal = defineService({
       await ensureEnvironments(tx, ctx.tenantId, project.id as string);
     }
     scoped(ctx, "delivery:proposal:sync", project.id as string);
-    return upsertSpecProposal(tx, input, ctx, project);
+    const out = await upsertSpecProposal(tx, input, ctx, project);
+    await storeReview(tx, ctx, input.key, input.review, { sha: typeof input.meta.sha === "string" ? input.meta.sha : null, committedAt: input.committedAt });
+    return out;
   },
 });
 
-/** 062: moves the stale mark forward (never back) on the matched proposals: the commit their spec was last read at. */
+/**
+ * 062: moves the stale mark forward (never back) on the matched proposals: the commit their spec was last read at.
+ * 205: and stamps when this sync ran (synced_at), the time a release note compares with its last deployment.
+ */
 export const markSyncedRows = (tx: Tx, where: ReturnType<typeof sql>, committedAt: string) =>
-  tx.execute(sql`update delivery.proposal set synced_commit_at = greatest(coalesce(synced_commit_at, ${committedAt}::timestamptz), ${committedAt}::timestamptz) where ${where}`);
+  tx.execute(sql`update delivery.proposal set synced_commit_at = greatest(coalesce(synced_commit_at, ${committedAt}::timestamptz), ${committedAt}::timestamptz),
+    synced_at = now() where ${where}`);
 
 // 062: a self-sync that found a proposal unchanged still read it at this commit, so its mark moves too,
 // as one audited write per sync run.
@@ -310,11 +322,13 @@ export const markSynced = defineService({
   name: "delivery.proposal.mark",
   action: "delivery:proposal:sync",
   resource: "delivery.project",
-  input: z.object({ projectKey: z.string(), keys: z.array(z.string()), committedAt: commitTime }),
+  input: z.object({ projectKey: z.string(), keys: z.array(z.string()), reviewed: z.array(z.string()).default([]), committedAt: commitTime }),
   async run(tx, input, ctx) {
     const project = await projectByKey(tx, input.projectKey);
     scoped(ctx, "delivery:proposal:sync", project.id as string);
     await markSyncedRows(tx, sql`project_id = ${project.id} and key = any(${textArray(input.keys)})`, input.committedAt);
+    if (input.reviewed.length) await tx.execute(sql`update delivery.proposal set review_synced_at = now() where project_id = ${project.id} and review_synced_at is not null
+      and review_commit_at <= ${input.committedAt}::timestamptz and key = any(${textArray(input.reviewed)})`);
     return { result: { marked: input.keys.length }, resourceId: project.id as string, after: { keys: input.keys.length, committedAt: input.committedAt } };
   },
 });
@@ -362,14 +376,18 @@ export async function upsertSpecProposal(tx: Tx, input: SyncInput, ctx: ServiceC
     // 092 AC-1: decided on the row as locked (`found` above is read `for update`), so an owner a person sets while this
     // sync runs stands, and the audit's before matches it. 094 AC-6: the one rule, ownerFrozen (owner.ts), on that row.
     const personSet = sql`${ownerFrozen(before, input.ownerEmail)}`;
-    const [row] = await tx.execute(sql`insert into delivery.proposal (tenant_id, project_id, key, title, phase, tasks_done, tasks_total, agent, source, source_ref, released_at, meta, owner_user_id, owner_name, created_at, updated_at)
+    const type = input.type ?? null;
+    const [row] = await tx.execute(sql`insert into delivery.proposal (tenant_id, project_id, key, title, phase, tasks_done, tasks_total, agent, source, source_ref, released_at, meta, owner_user_id, owner_name, type, created_at, updated_at)
       values (${ctx.tenantId}, ${project.id}, ${input.key}, ${input.title}, ${input.phase}, ${input.tasksDone}, ${input.tasksTotal}, 'specclaw', ${input.source}, ${input.sourceRef},
-              ${knownTime(repoInstant(input.releasedAt))}, ${meta}::jsonb, ${owner?.id ?? null}, ${owner?.name ?? null}, coalesce(${createdAt}::timestamptz, now()), now())
+              ${knownTime(repoInstant(input.releasedAt))}, ${meta}::jsonb, ${owner?.id ?? null}, ${owner?.name ?? null}, coalesce(${type}::text, 'feature'), coalesce(${createdAt}::timestamptz, now()), now())
       on conflict (tenant_id, key) do update set title = excluded.title,
         -- 094 AC-1: a spec proposal is always made by a sync, so the repo's created date replaces the sync's.
         created_at = coalesce(${createdAt}::timestamptz, delivery.proposal.created_at),
         owner_name = case when ${personSet} then delivery.proposal.owner_name else excluded.owner_name end,
         owner_user_id = case when ${personSet} then delivery.proposal.owner_user_id else excluded.owner_user_id end,
+        -- 206 AC-5: a type a person set stands, whatever the Type line says; an unknown one (an older plugin) stays too.
+        -- Review round 1: released work keeps the type it shipped as, as it keeps its phase (lifecycle.ts says the same).
+        type = case when delivery.proposal.type_set_by_person or delivery.proposal.phase = 'released' or ${type}::text is null then delivery.proposal.type else excluded.type end,
         phase = case when delivery.proposal.phase = 'released' then 'released' else excluded.phase end, tasks_done = excluded.tasks_done, tasks_total = excluded.tasks_total,
         source_ref = excluded.source_ref, released_at = coalesce(delivery.proposal.released_at, excluded.released_at), meta = excluded.meta, updated_at = now()
         where delivery.proposal.source = excluded.source
@@ -386,8 +404,8 @@ export async function upsertSpecProposal(tx: Tx, input: SyncInput, ctx: ServiceC
       result: { key: input.key, created: !before, phaseChanged: events.some((e) => e.name === EVENTS.proposalPhaseChanged) },
       resourceId: row.id as string,
       // 091 review round 1: the owner too, so a sync that changes or clears it is on record (rule 4).
-      before: before ? { phase: before.phase, tasksDone: before.tasks_done, title: before.title, owner: (before.owner_name as string | null) ?? null, ownerUserId: (before.owner_user_id as string | null) ?? null, createdAt: isoOf(before.created_at), taskDates: datesBefore } : null,
-      after: { phase: row.phase, tasksDone: input.tasksDone, title: input.title, sha: input.meta.sha, owner: (row.owner_name as string | null) ?? null, ownerUserId: (row.owner_user_id as string | null) ?? null, createdAt: isoOf(row.created_at), taskDates: datesAfter, ...(rekeyed ? { rekeyed } : {}) },
+      before: before ? { phase: before.phase, tasksDone: before.tasks_done, title: before.title, owner: (before.owner_name as string | null) ?? null, ownerUserId: (before.owner_user_id as string | null) ?? null, type: before.type, createdAt: isoOf(before.created_at), taskDates: datesBefore } : null,
+      after: { phase: row.phase, tasksDone: input.tasksDone, title: input.title, sha: input.meta.sha, owner: (row.owner_name as string | null) ?? null, ownerUserId: (row.owner_user_id as string | null) ?? null, type: row.type, createdAt: isoOf(row.created_at), taskDates: datesAfter, ...(rekeyed ? { rekeyed } : {}) },
       events,
     };
 }
@@ -399,13 +417,16 @@ export async function upsertSpecProposal(tx: Tx, input: SyncInput, ctx: ServiceC
 const envByName = async (tx: Tx, projectId: unknown, name: string) =>
   (await tx.execute(sql`select * from delivery.environment where project_id = ${projectId} and lower(name) = lower(${name})`))[0];
 
+/** 205 AC-6: an environment's address, http or https; null clears it. The migration checks the same. */
+export const EnvUrl = z.string().trim().max(500).regex(/^https?:\/\/\S+$/i, "an http or https address").nullable();
+
 // Add, rename, reorder or mark Prod. Marking one Prod unmarks the others; isProd false leaves none.
 export const upsertEnvironment = defineService({
   scoped: true,
   name: "delivery.environment.upsert",
   action: "delivery:release:create",
   resource: "delivery.environment",
-  input: z.object({ projectKey: z.string(), name: z.string().min(1).max(40), rename: z.string().min(1).max(40).optional(), position: z.number().int().min(1).optional(), isProd: z.boolean().optional() }),
+  input: z.object({ projectKey: z.string(), name: z.string().min(1).max(40), rename: z.string().min(1).max(40).optional(), position: z.number().int().min(1).optional(), isProd: z.boolean().optional(), url: EnvUrl.optional() }),
   async run(tx, input, ctx) {
     const project = await projectByKey(tx, input.projectKey);
     scoped(ctx, "delivery:release:create", project.id as string);
@@ -418,10 +439,12 @@ export const upsertEnvironment = defineService({
     if (input.isProd) await tx.execute(sql`update delivery.environment set is_prod = false where project_id = ${project.id}`);
     let row;
     if (before) {
-      [row] = await tx.execute(sql`update delivery.environment set name = ${input.rename ?? before.name}, is_prod = ${input.isProd ?? before.is_prod} where id = ${before.id} returning *`);
+      [row] = await tx.execute(sql`update delivery.environment set name = ${input.rename ?? before.name}, is_prod = ${input.isProd ?? before.is_prod},
+        url = ${input.url === undefined ? before.url : input.url} where id = ${before.id} returning *`);
     } else {
       const [{ n }] = await tx.execute(sql`select coalesce(max(position), 0) + 1 as n from delivery.environment where project_id = ${project.id}`);
-      [row] = await tx.execute(sql`insert into delivery.environment (tenant_id, project_id, name, position, is_prod) values (${ctx.tenantId}, ${project.id}, ${input.rename ?? input.name}, ${n}, ${input.isProd ?? false}) returning *`);
+      [row] = await tx.execute(sql`insert into delivery.environment (tenant_id, project_id, name, position, is_prod, url)
+        values (${ctx.tenantId}, ${project.id}, ${input.rename ?? input.name}, ${n}, ${input.isProd ?? false}, ${input.url ?? null}) returning *`);
     }
     if (input.position) {
       // Move to the requested slot and close the gaps, keeping the others in order.
@@ -433,7 +456,7 @@ export const upsertEnvironment = defineService({
     // Pins name the environment by its id (059), so a rename needs nothing more.
     // Releases this change completed are audited with it: the environment change is why they completed.
     const { events, completed } = await completeReached(tx, project, by(ctx));
-    return { result: { name: row.name as string, ...(completed.length ? { completed } : {}) }, resourceId: row.id as string, before: before ? { name: before.name, isProd: before.is_prod } : null,
+    return { result: { name: row.name as string, ...(completed.length ? { completed } : {}) }, resourceId: row.id as string, before: before ? { name: before.name, isProd: before.is_prod, url: before.url ?? null } : null,
       after: { ...input, completed }, events };
   },
 });

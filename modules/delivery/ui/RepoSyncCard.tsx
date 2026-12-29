@@ -5,8 +5,11 @@ import { AskButton } from "./AskButton";
 import { groupSkips } from "./skips";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
+const findingsOnly = (p: PushRow) => p.findings > 0 && !(p.created || p.updated || p.unchanged || p.withdrawn);
+const counts = (p: PushRow) => findingsOnly(p) ? [] : [`${p.created} created`, `${p.updated} updated`, p.withdrawn ? `${p.withdrawn} withdrawn` : "", `${p.unchanged} unchanged`];
+// 212 AC-3: a findings batch's row says only what it stored.
 const result = (p: PushRow) => p.outcome === "refused" ? p.reason ?? "refused"
-  : [`${p.created} created`, `${p.updated} updated`, p.withdrawn ? `${p.withdrawn} withdrawn` : "", `${p.unchanged} unchanged`, p.skipped.length ? `${p.skipped.length} skipped` : ""].filter(Boolean).join(" · ");
+  : [...counts(p), p.findings ? `findings on ${p.findings} ${p.findings === 1 ? "change" : "changes"}` : "", p.skipped.length ? `${p.skipped.length} skipped` : ""].filter(Boolean).join(" · ");
 // 089 AC-7: an applied push with skips a person must act on (a duplicate change number) says so; the skip lines follow.
 const outcomeChip = (p: PushRow) => p.outcome === "refused" ? <span className="chip warn">Refused</span>
   : p.needsReview ? <span className="chip warn">Needs you</span> : <span className="chip good">Applied</span>;

@@ -14,13 +14,13 @@ let readSpecclaw: (dir: string) => { dir: string }[];
 const ENV = { AMAX_URL: "https://amax.example/", AMAX_SYNC_API_KEY: "key-123", AMAX_SYNC_ACT_FOR: "6f1c2c1e-0000-4000-8000-000000000001" };
 const ok = (over: object = {}) => ({ outcome: "applied", created: 1, updated: 0, withdrawn: 0, unchanged: 0, ignored: 0, skipped: [], needsReview: false, ...over });
 
-function repo(mainDirs: string[], branch?: { name: string; dirs: string[] }) {
+function repo(mainDirs: string[], branch?: { name: string; dirs: string[] }, headers: Record<string, string> = {}) {
   const root = mkdtempSync(join(tmpdir(), "specclaw-ci-"));
   const git = (...a: string[]) => execFileSync("git", a, { cwd: root, encoding: "utf8" }).trim();
   const write = (dirs: string[]) => {
     mkdirSync(join(root, ".specclaw"), { recursive: true });
     writeFileSync(join(root, ".specclaw/config.yaml"), "amax:\n  project: FLT\n");
-    for (const d of dirs) { mkdirSync(join(root, ".specclaw/changes", d), { recursive: true }); writeFileSync(join(root, ".specclaw/changes", d, "change.md"), `# ${d}\n\n**Change:** ${d}\n\n\n`); }
+    for (const d of dirs) { mkdirSync(join(root, ".specclaw/changes", d), { recursive: true }); writeFileSync(join(root, ".specclaw/changes", d, "change.md"), `# ${d}\n\n**Change:** ${d}${headers[d] ? ` · ${headers[d]}` : ""}\n\n\n`); }
     git("add", "-A");
     git("commit", "-qm", "fixture");
   };
@@ -57,6 +57,42 @@ const collect = (): Out & { out: object } => {
 beforeAll(async () => {
   ({ run } = await import(pathToFileURL(join(repoRoot, "scripts/specclaw-sync-ci.mjs")).href));
   ({ readSpecclaw } = await import(pathToFileURL(join(repoRoot, "plugins/amax/scripts/read-specclaw.mjs")).href));
+});
+
+describe("206 CI carries each change's type", () => {
+  it("AC-3 a Type: fix change pushes as a fix, one with no Type line as a feature, and an unknown value is a warning", async () => {
+    const { calls, fetchImpl } = fakeAmax(() => ({ body: { result: ok() } }));
+    const o = collect();
+    const root = repo(["101-export", "102-crash", "103-odd"], undefined, { "102-crash": "**Type:** fix", "103-odd": "**Type:** bug" });
+    expect(await run({ env: ENV, root, fetchImpl, out: o.out })).toBe(0);
+    expect((calls[0].args.records as { dir: string; type: string }[]).map((r) => [r.dir, r.type])).toEqual([["101-export", "feature"], ["102-crash", "fix"], ["103-odd", "feature"]]);
+    expect(o.warnings).toEqual(['103-odd: Type "bug" isn\'t feature or fix, so it syncs as a feature']);
+  });
+});
+
+describe("209 CI carries each change's review findings", () => {
+  it("AC-3 a push too large for one request sends every change first, still whole, then every finding in batches; 211 AC-3 the log counts each change once; 212 AC-3, AC-4 batches are reviewOnly and their skips are warned", async () => {
+    const withFindings = (a: Record<string, unknown>) => (a.records as { review?: { findings?: unknown[] } }[]).filter((r) => r.review?.findings).length;
+    const { calls, fetchImpl } = fakeAmax((a) => ({ body: { result: ok({ created: withFindings(a) ? 0 : 3, findings: withFindings(a), skipped: ["FLT-101: released comes from Prod deployments", ...(withFindings(a) ? ["FLT-103: key held by 103-other"] : [])] }) } }));
+    const dirs = ["101-export", "102-import", "103-search"];
+    const root = repo(dirs);
+    const finding = (dir: string, i: number) => ({ fp: `${dir}-${i}`, severity: "major", class: "other", file: "src/a.ts", message: `${i} ${"word ".repeat(55)}` });
+    for (const d of dirs) {
+      mkdirSync(join(root, ".specclaw/changes", d, "review"));
+      writeFileSync(join(root, ".specclaw/changes", d, "review/round-1.json"), JSON.stringify({ round: 1, status: "open", findings: Array.from({ length: 900 }, (_, i) => finding(d, i)) }));
+    }
+    execFileSync("git", ["add", "-A"], { cwd: root });
+    execFileSync("git", ["commit", "-qm", "reviews"], { cwd: root });
+    const o = collect();
+    expect(await run({ env: ENV, root, fetchImpl, out: o.out })).toBe(0);
+    const sent = calls.map((c) => c.args.records as { dir: string; review?: { findings?: unknown[] } }[]);
+    expect(calls.map((c) => [c.args.withdrawMissing, c.args.reviewOnly])).toEqual([[true, undefined], ...sent.slice(1).map(() => [false, true])]);
+    expect(sent[0].map((r) => [r.dir, r.review])).toEqual(dirs.map((d) => [d, { scope: "change", coveredBy: null }]));
+    expect(sent.slice(1).flat().map((r) => [r.dir, r.review!.findings!.length])).toEqual(dirs.map((d) => [d, 900]));
+    expect(Math.max(...calls.map((c) => JSON.stringify(c.args.records).length))).toBeLessThanOrEqual(1_000_000);
+    expect(o.warnings).toEqual(["FLT-101: released comes from Prod deployments", "FLT-103: key held by 103-other"]);
+    expect(o.lines.filter((l) => /created|findings/.test(l))).toEqual(["  3 created · 0 updated · 0 withdrawn · 0 unchanged · 1 skipped", "  findings: 3 changes"]);
+  });
 });
 
 describe("089 CI specclaw sync through sync_specclaw", () => {

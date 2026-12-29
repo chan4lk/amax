@@ -1,0 +1,10 @@
+{
+  "change": "205-release-note-scope-template",
+  "phase": "verify",
+  "branch": "",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-09T10:04:21Z"},
+    "tasks": {"status":"done","at":"2026-12-09T10:07:01Z"},
+    "verify": {"status":"done","at":"2026-12-09T11:49:37Z"}
+  }
+}

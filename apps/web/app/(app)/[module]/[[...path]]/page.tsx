@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { can } from "@amax/auth";
 import { findRoute, settingsEntries, installed } from "../../../../lib/registry";
-import { getViewer } from "../../../../lib/viewer";
+import { pageViewer } from "../../../../lib/page-viewer";
 
 type Params = { params: Promise<{ module: string; path?: string[] }>; searchParams?: Promise<Record<string, string | string[]>> };
 
@@ -15,7 +15,7 @@ export default async function ModulePage({ params, searchParams }: Params) {
   const found = findRoute(module, path);
   if (!found) notFound();
   // Screens a role may not open don't exist for it, same as the hidden nav entry.
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   if (viewer && !can(viewer, `${module}:read`)) notFound();
   const Screen = found.route.component;
   const sp = Object.fromEntries(Object.entries((await searchParams) ?? {}).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));

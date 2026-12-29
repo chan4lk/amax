@@ -39,5 +39,5 @@ export async function adminDb() {
     const [u] = await withTenant(app, T, (tx) => tx.execute(sql`select id from auth.user where email = ${`${key}@lumenlabs.test`}`));
     return (await withTenant(app, T, (tx) => viewerForUser(tx, T, u.id as string)))!;
   };
-  return { t, app, registry, engine, as };
+  return { t, app, registry, engine, workflows, as };
 }

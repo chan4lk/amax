@@ -470,3 +470,8 @@ a.quiet:hover,a.quiet:focus-visible{text-decoration:underline;text-underline-off
 .rel-export{margin-left:auto;display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;font-size:12.5px}
 .rel-why{flex-basis:100%;margin:0;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
 .rel-voided{margin:0 0 20px;padding:10px 14px;border-radius:12px;background:var(--chip-warn-bg);color:var(--ink);font-size:13.5px}
+.dv-findings .card-head{justify-content:flex-start}
+.dv-findings>p{margin:0}
+.dv-findings>.dv-findings-note{padding:0 28px 14px}
+.dv-findings td:first-child{min-width:260px}
+@media (max-width:600px){.dv-findings td:first-child{min-width:0}}

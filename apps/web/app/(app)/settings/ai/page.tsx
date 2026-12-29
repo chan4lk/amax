@@ -9,7 +9,7 @@ import { PinButton } from "@amax/ui";
 import { AskButton } from "../../../../components/settings/AskButton";
 import { PinnedTicket as Ticket } from "../../../../components/settings/PinnedTicket";
 import { getDb } from "../../../../lib/server";
-import { getViewer } from "../../../../lib/viewer";
+import { pageViewer } from "../../../../lib/page-viewer";
 import "../settings.css";
 
 export const metadata = { title: "AI and data" };
@@ -33,7 +33,7 @@ const missing = SENSITIVITY_CLASSES.filter((c) => !CLASS_ROWS.some((r) => r.cls 
 if (missing.length) throw new Error(`AI and data screen has no row for ${missing.join(", ")}`);
 
 export default async function AiSettingsPage() {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   if (!viewer || !can(viewer, "ai:policy:manage")) notFound();
   const env = loadEnv();
   const s = await aiStats(getDb()!, viewer.tenantId);

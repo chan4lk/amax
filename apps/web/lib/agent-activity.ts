@@ -5,9 +5,8 @@ import { logError } from "@amax/core/server";
 export const AGENT_ACTIVITY_LIMIT = 10;
 
 type Feed = { id: string; title?: string; activity?: (viewer: never, limit: number, opts?: { agentOnly?: boolean }) => Promise<ActivityItem[]> };
-type Job = { enabled: boolean; title: string; nextRunAt: string | null; timezone: string | null };
-/** 159 AC-7: a job that is on, as the badge lists it. */
-export type RunningJob = Pick<Job, "title" | "nextRunAt" | "timezone">;
+/** 207: a run as the badge lists it: executing, or stalled. */
+export type ListedRun = { id: string; title: string; shown: "running" | "stalled"; startedAt: string; actsForName: string | null };
 
 /** What the Agent activity card shows: the lines, the feeds that failed, and whether the viewer may read any feed. */
 export type AgentActivity = { items: ActivityItem[]; failed: string[]; readable: boolean };
@@ -24,15 +23,14 @@ export async function agentActivity(viewer: Viewer, modules: readonly Feed[], li
   return { items, failed, readable: feeds.length > 0 };
 }
 
-// 157 AC-10, AC-11: the "N running" badge counts the agent jobs switched on. A viewer who can't read them gets no
-// badge (none); a failed read gives null, which the card shows as unavailable rather than as none running. 159 AC-7: the
-// jobs themselves, so the badge's list and its count come from the same read.
-export async function runningAgents(viewer: Viewer, permission: string, jobs: (v: Viewer) => Promise<Job[]>): Promise<RunningJob[] | null> {
+// 207 AC-3, AC-5: the runs that are executing or stalled, not the schedules switched on. A viewer who can't read agent jobs
+// gets no badge (none); a failed read gives null, which the card shows as unavailable rather than as none running (157).
+export async function runningAgents(viewer: Viewer, permission: string, runs: (v: Viewer) => Promise<ListedRun[]>): Promise<ListedRun[] | null> {
   if (!can(viewer, permission)) return [];
   try {
-    return (await jobs(viewer)).filter((j) => j.enabled).map(({ title, nextRunAt, timezone }) => ({ title, nextRunAt, timezone }));
+    return await runs(viewer);
   } catch (e) {
-    logError("overview.agent-jobs", e);
+    logError("overview.running-agents", e);
     return null;
   }
 }

@@ -3,6 +3,8 @@ import { CronExpressionParser } from "cron-parser";
 import { sql } from "drizzle-orm";
 import { withTenant, type Db, type Tx } from "@amax/db";
 import type { EventHandlerDef, JobDef, ModuleManifest } from "./module";
+import { logError } from "./log";
+import { recordTick } from "./scheduler-status";
 import { traceStepIn } from "./trace";
 import { withTrace, type Trace } from "./trace-context";
 
@@ -50,6 +52,8 @@ export async function runDueJobs(db: Db, registry: JobRegistry, opts: { leaseSec
   const batch = opts.batch ?? 50;
   const result: TickResult = { jobs: 0, jobsFailed: 0, events: 0, eventsFailed: 0, scheduled: 0 };
 
+  // 207: only the scheduler notice reads it, so a failure to record it never stops the jobs.
+  await recordTick(db).catch((e: unknown) => logError("scheduler.tick", e));
   for (const j of registry.jobs.values()) {
     if (!j.cron) continue;
     const [{ n }] = await db.execute(sql`select core.ensure_schedule(${j.name}, ${j.cron}, ${nextRun(j.cron).toISOString()}) as n`);

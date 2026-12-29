@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { withTenant, type Tx } from "@amax/db";
 import { can, type Viewer } from "@amax/auth";
 import type { ActivityItem } from "@amax/core";
-import { ForbiddenError, getRuntime, type ServiceContext } from "@amax/core/server";
+import { currentRunId, ForbiddenError, getRuntime, type ServiceContext } from "@amax/core/server";
 
 // 008 AC-4: one feed line per thing ingestion recorded, written in the same transaction as the write
 // it describes. Who did it stays an id; the label is built from today's names when it is read.
@@ -14,8 +14,8 @@ export const forUserOf = (ctx: ServiceContext) => (ctx.actor.kind === "user" ? n
 
 export async function recordActivity(tx: Tx, ctx: ServiceContext, line: { projectId?: string | null; text: string; detail?: string | null }) {
   const forUser = forUserOf(ctx);
-  await tx.execute(sql`insert into delivery.activity (tenant_id, actor_id, actor_kind, for_user_id, project_id, text, detail)
-    values (${ctx.tenantId}, ${ctx.actor.id}, ${ctx.actor.kind}, ${forUser}, ${line.projectId ?? null}, ${line.text}, ${line.detail ?? null})`);
+  await tx.execute(sql`insert into delivery.activity (tenant_id, actor_id, actor_kind, for_user_id, project_id, text, detail, run_id)
+    values (${ctx.tenantId}, ${ctx.actor.id}, ${ctx.actor.kind}, ${forUser}, ${line.projectId ?? null}, ${line.text}, ${line.detail ?? null}, ${currentRunId()})`);
 }
 
 // An agent's id is "agent:<name>"; Claude is the assistant's name, other agents (specclaw) keep theirs.
@@ -45,7 +45,7 @@ const agentOnlySql = sql`a.actor_kind in (${sql.join(AGENT_KINDS.map((k) => sql`
 const item = (r: Record<string, unknown>): ActivityItem => {
   const by = byLine(r as never);
   return {
-    id: r.id as string, at: new Date(r.at as string).toISOString(), by, agent: isAgent(r.actor_kind as string), text: r.text as string, detail: (r.detail as string | null) ?? null,
+    id: r.id as string, at: new Date(r.at as string).toISOString(), by, agent: isAgent(r.actor_kind as string), text: r.text as string, detail: (r.detail as string | null) ?? null, runId: (r.run_id as string | null) ?? null,
     pin: { label: `${by} ${r.text as string}`.slice(0, 80), tool: "get_activity", args: { id: r.id as string } },
   };
 };

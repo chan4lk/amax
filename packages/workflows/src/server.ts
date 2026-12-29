@@ -1,6 +1,6 @@
 export { signalHandlers } from "./bridge";
 export { setWorkflowEngine } from "./host";
-export { controlRun, runServices, setScheduleEnabled, WORKFLOWS_ADMIN } from "./control";
+export { controlRun, runRefusal, runServices, setScheduleEnabled, WORKFLOWS_ADMIN } from "./control";
 export { setEntityZone } from "./zone";
 export type { RunAction, SignalOptions, StartOptions, WorkflowEngine, WorkflowTickResult } from "./engine";
 export { engineConfig, engineFromEnv, type EngineConfig } from "./config";
@@ -8,4 +8,4 @@ export { createPostgresEngine } from "./pg/engine";
 export { workflowRegistry, type WorkflowRegistry } from "./registry";
 export { pruneRunsJob, workflowsRetention } from "./retention";
 export { ENTITY_ZONES, syncSchedules } from "./schedules";
-export { getRun, LATEST_RUNS, listRuns, listSchedules, type CanSee, type Masked, type RunView, type ScheduleView, type StepView } from "./views";
+export { getRun, LATEST_RUNS, listExecuting, listRuns, listSchedules, type CanSee, type ExecutingRun, type Masked, type RunView, type ScheduleView, type StepView } from "./views";

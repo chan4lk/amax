@@ -6,7 +6,7 @@ import { rateLimits } from "@amax/core/server";
 import { PinButton } from "@amax/ui";
 import { AskButton } from "../../../../components/settings/AskButton";
 import { getDb } from "../../../../lib/server";
-import { getViewer } from "../../../../lib/viewer";
+import { pageViewer } from "../../../../lib/page-viewer";
 import { ApiTickets } from "./ApiTickets";
 import { Sprite } from "./Art";
 import { CredentialTable } from "./CredentialTable";
@@ -24,7 +24,7 @@ const HOOKS = { label: "Outgoing webhooks", tool: "list_webhooks", args: {} };
 const OVERVIEW = { label: "API and webhooks this week", tool: "get_api_overview", args: {} };
 
 async function load() {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   const db = getDb();
   if (!viewer || !db || !canEver(viewer, "api:credential:read") || !canEver(viewer, "api:webhook:read")) notFound();
   const [rows, stats] = await Promise.all([listCredentialViews(db, viewer.tenantId), apiStats(db, viewer.tenantId)]);

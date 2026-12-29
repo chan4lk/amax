@@ -48,7 +48,7 @@ describe.skipIf(!hasDb)("126 the release status engine (Postgres)", () => {
 
   it("AC-1 AC-3 failed, testing, rolled-back and other environments don't complete; once completed, nothing reopens it", async () => {
     await pin("2026-12-05");
-    await create("f1", { category: "uat" });
+    await create("f1", { category: "uat", targetDate: new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10) });
     for (const [env, s] of [["UAT", "failed"], ["UAT", "testing"], ["UAT", "rolled-back"], ["Dev", "deployed"]] as const) await deploy("f1", env, s);
     expect(await status("f1")).toBe("in_progress");
     await deploy("f1", "UAT");

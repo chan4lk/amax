@@ -1,0 +1,78 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/README.md",
+  "modules/delivery/server/findings-sync.ts",
+  "modules/delivery/server/push.ts",
+  "modules/delivery/sync/import.ts",
+  "modules/delivery/tests/findings-batch-212.test.ts",
+  "modules/delivery/tests/findings-count-212.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/server/push.ts",
+   "fp": "6faeca0d47f9",
+   "in_delta": true,
+   "line": 147,
+   "message": "The findings batch's preview still decides for itself whether the main batch would create the proposal, and it does not match the main batch. The preview's `taken` check counts any proposal row on the key as held. But `upsertSpecProposal` (services.ts:355-358) refuses a key only when the row on it has a non-null source or is released. A hand-made, unreleased proposal (source null) is moved to the hand-made series, and the spec proposal is created. The preview also ignores the main batch's `refusal()`: on a branch, a change with no stored row whose phase is `released` is skipped (push.ts:92), yet the preview counts it. So this is still a second copy of the main batch's create rule, and only the named cases were fixed (B1). Fix: take the decision from the main batch's own rule instead of re-deriving it. Either pass in the keys the main batch's preview would create, or run both previews in one rolled-back transaction so `storeReview` decides. Add both variants to the table in findings-batch-212.test.ts: a hand-made proposal with source null, and a branch push of a new change in phase `released`.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "(1) FLT-622 is a hand-made proposal (source null, phase building), and the push has no specclaw row for 622. The preview of the reviewOnly batch reports findings 0 because `taken` is true. On apply, the main batch moves the hand-made proposal aside and creates FLT-622, and the findings batch reports findings 1. (2) A push from ref specclaw/700-x has record 700 in phase released and no stored row. The preview of the findings batch reports findings 1. On apply, the main batch skipped it as 'released comes from Prod deployments', and the findings batch skips it with 'review not stored', so findings is 0.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "b7f5d182655e8c6f030131cb29f4113bb5abe056",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "c9018d96bee27af1f15fd1ef7a3451fc4916deb5",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/settings/api/page.tsx",
+  "apps/web/app/actions/chat.ts",
+  "apps/web/lib/admin/api.ts",
+  "apps/web/lib/admin/secrets.ts",
+  "apps/web/tests/add-card-confirm-110.test.ts",
+  "apps/web/tests/admin/workflows-208.test.ts",
+  "apps/web/tests/e2e/delivery.spec.ts",
+  "modules/compliance/server/evidence.ts",
+  "modules/delivery/contracts.ts",
+  "modules/delivery/db/migrations/0035_sync_push_findings.sql",
+  "modules/delivery/mcp.ts",
+  "modules/delivery/server/findings-plan.ts",
+  "modules/delivery/server/owner.ts",
+  "modules/delivery/server/proposal-detail.ts",
+  "modules/delivery/server/proposal-hours.ts",
+  "modules/delivery/server/queries.ts",
+  "modules/delivery/server/readiness.ts",
+  "modules/delivery/server/release-edit-card.ts",
+  "modules/delivery/server/release-note.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 75456,
+ "round": 4,
+ "since": "b7f5d18265",
+ "status": "open",
+ "system_chars": 44278,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797492847,
+ "ts_start": 1797492709
+}

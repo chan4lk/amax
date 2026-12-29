@@ -24,6 +24,8 @@ describe.skipIf(!hasDb)("158 a release note exports as Word, for PROD and UAT (P
     db = await releaseDb();
     id = async (version) => (await getRelease(db.sahan, "RTK", version))!.id;
     const p = await db.proposal("RTK");
+    // 205: the note lists features only for a project with a sync source.
+    await db.t.owner`update delivery.project set repo_url = 'github.com/example/rtk' where key = 'RTK'`;
     await db.t.owner`update delivery.proposal set title = ${TITLE} where key = ${p}`;
     await createRelease(db.admin(), { ...OPEN, category: "prod", projectKey: "RTK", version: "v1.0.0", proposalKeys: [p] });
     await recordDeployment(db.admin(), { projectKey: "RTK", version: "v1.0.0", environment: "UAT" });
@@ -51,9 +53,9 @@ describe.skipIf(!hasDb)("158 a release note exports as Word, for PROD and UAT (P
     expect(words).toContain(`${db.sahan.name}`);
     expect(xml).toContain(ESCAPED);
     expect(words.replace(ESCAPED, "")).not.toMatch(/\{[#/]?\w+\}|V1\.0|&lt;(Date|Project Name)&gt;/);
-    expect(words).toMatch(new RegExp(`Deployed to ${env === "prod" ? "Prod" : "UAT"} on \\d+ \\w+ \\d{4} by `));
+    expect(words).toMatch(new RegExp(`Pipeline run${env === "prod" ? "Prod" : "UAT"}\\d+ \\w+ \\d{4}`));
     expect(words).toContain(env === "prod" ? "Production Release Note" : "UAT Release Note");
-    expect(words).toContain(`${env.toUpperCase()} URL: 3. Features`);
+    expect(words).toContain("3. New features");
   });
 
   it.each([

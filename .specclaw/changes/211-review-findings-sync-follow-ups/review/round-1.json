@@ -1,0 +1,91 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 2,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/README.md",
+  "modules/delivery/server/push.ts",
+  "modules/delivery/sync/review-findings.ts",
+  "modules/delivery/tests/findings-sync-209.test.ts",
+  "modules/delivery/tests/findings-sync-211.test.ts",
+  "modules/delivery/tests/release-engine-126.test.ts",
+  "modules/delivery/tests/review-findings-209.test.ts",
+  "packages/testing/tests/specclaw-sync-ci.test.ts",
+  "plugins/amax/scripts/read-specclaw.mjs",
+  "plugins/amax/skills/sync-specclaw/SKILL.md",
+  "scripts/specclaw-sync-ci.mjs"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/server/push.ts",
+   "fp": "f47f0190a8d4",
+   "in_delta": true,
+   "line": 227,
+   "message": "A push whose only change is findings now counts them in `counts.findings` and not in `updated`. `listed` still writes a `delivery.sync_push` row for it. `pushRow` has no `findings` column, though, so the stored row and the Repo sync card both say 0 created, 0 updated, 0 withdrawn and 0 unchanged. The same goes for `get_sync_push` and its pin. A push that did change something reads like a push that changed nothing. Before this diff the row said '1 updated'. Fix: add a `findings` column to `delivery.sync_push` in a new delivery migration, have `pushRow` write it, and show it in `repo-sync.ts` and `get_sync_push`. Add a test that reads the stored row back after a push that changes only findings.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B3",
+   "scenario": "Store FLT-402 with round 1 and finding a open. Push round 2 with a resolved, and no other change. The answer is outcome 'applied' with findings 1. The sync_push row and the Repo sync card show '0 created \u00b7 0 updated \u00b7 0 withdrawn \u00b7 0 unchanged' and do not mention findings.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/server/push.ts",
+   "fp": "f80c4fca78c5",
+   "in_delta": true,
+   "line": 157,
+   "message": "211 AC-3 says each change is counted once in `findings`, even when the push is split. That is not true when a change's `**Review:**` scope or cover changes together with its findings. `planReview` sets `changed` for a scope or cover change on its own (`rescoped`), even with no findings attached. The records batch of a split push still sends `review: { scope, coveredBy }`, so the first batch stores the new scope and adds 1 to `findings`. The review batch then sends the new findings for the same change and adds 1 again. CI (`scripts/specclaw-sync-ci.mjs`, `findings += r.findings`) and the SKILL.md preview step both add the batches together, so one change counts twice. The 211 AC3 test does not catch this: its records variant sends the scope already stored, and it adds up two independent dry runs instead of applying the batches in order. Fix: when a record's review has no `findings`, still store a scope change but do not add it to `findings`, or count a change only in the batch that carries its findings. Add a test case where the scope moves from change to covered-by and the findings change in the same split push.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "A push over 1 MB. In it, change 103 moves from '**Review:** change' to 'covered-by 209-x' and gets round 2 with new findings. Batch 1 returns findings 1 (the rescope) and the review batch returns findings 1 (the new findings). The CI log says 'findings: 2 changes' for one change.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "head": "a5a133f538b75ab9f05af675026c42eaffd9d55c",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/components/chat/ConfirmCard.tsx",
+  "apps/web/lib/admin/secrets.ts",
+  "apps/web/lib/admin/workflows.ts",
+  "apps/web/tests/chat-history-action.test.ts",
+  "modules/delivery/mcp.ts",
+  "modules/delivery/server/findings-sync.ts",
+  "modules/hr/tests/records.test.ts",
+  "modules/insights/fixtures/data.ts",
+  "modules/insights/ui/SpareMonths.tsx",
+  "modules/keyflow/server/plan.ts",
+  "modules/keyflow/server/sync.ts",
+  "modules/keyflow/tests/fake.ts",
+  "modules/onboarding/fixtures/data.ts",
+  "modules/onboarding/tests/onboarding.test.ts",
+  "modules/reports/server/export-data.ts",
+  "modules/reports/server/export-plan.ts",
+  "modules/reports/server/export-types.ts",
+  "modules/reports/ui/Band.tsx",
+  "modules/time/server/remind-missing.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 81772,
+ "round": 1,
+ "since": null,
+ "status": "open",
+ "system_chars": 44161,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797406729,
+ "ts_start": 1797406593
+}

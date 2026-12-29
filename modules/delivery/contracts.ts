@@ -8,6 +8,9 @@ import { withdrawnIn } from "./server/readiness";
 
 export const PHASES = ["proposed", "planned", "building", "verified", "released"] as const;
 export type Phase = (typeof PHASES)[number];
+/** 206 AC-1: what a proposal is to a customer. A spec change's **Type:** line sets it; a missing line is a feature. */
+export const PROPOSAL_TYPES = ["feature", "fix"] as const;
+export type ProposalType = (typeof PROPOSAL_TYPES)[number];
 
 /** A release's page. A re-tag changes it, so tag_release returns the old and new page as `moved` (057). */
 export const releaseHref = (r: { projectKey: string; version: string }) => `/delivery/releases/${r.projectKey}/${encodeURIComponent(r.version)}`;

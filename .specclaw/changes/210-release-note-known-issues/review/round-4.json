@@ -1,0 +1,94 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 2
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/README.md",
+  "modules/delivery/server/deployment-status.ts",
+  "modules/delivery/server/finding-wording.ts",
+  "modules/delivery/server/known-issues.ts",
+  "modules/delivery/server/release-note.ts",
+  "modules/delivery/tests/finding-wording-210.test.ts",
+  "modules/delivery/tests/known-issues-210.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/tests/known-issues-210.test.ts",
+   "fp": "e754bcafbee1",
+   "in_delta": true,
+   "line": 17,
+   "message": "Carrying is now decided in code (`liveDeployment` plus `categoriesOf(...).some(c => c !== \"dev\")`), but the tests only show one carried case: an earlier release with a live UAT deployment (v1.0.0). No earlier release whose only live deployment is to the Prod environment (`is_prod`, under a name other than UAT) is tested as carried. If `isProd` were dropped from the `categoriesOf` call, or the filter were narrowed to `uat`, the tests would stay green and Prod-only releases would stop carrying. Fix: add a carried row with a Prod-only deployment, plus one with Prod that was voided. Separately, `c !== \"dev\"` says 'UAT or Prod' indirectly. `NOTE_ENVS.includes(c)` would state it directly and keep it in step with the note's own categories.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B2",
+   "scenario": "Earlier release v0.5.0 is deployed only to an environment marked is_prod and named 'Production'. A regression that ignores isProd drops its open findings from the v2.0.0 known issues, and no test fails.",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/server/finding-wording.ts",
+   "fp": "aa3c55519521",
+   "in_delta": true,
+   "line": 22,
+   "message": "The new per-word path check lets a dotted token through only when it is a bare number (`^\\d+(?:\\.\\d+)*$`). Ordinary customer figures that have a decimal point plus a unit or symbol are now refused as 'names a file or path': `2.5%`, `$1.50`, `1,234.56`, `v1.2`. The old PATH regex required a letter after the dot, so `2.5%`, `$1.50` and `1,234.56` were accepted before; this is a regression. It fails closed, so no wrong text reaches a note, but a valid write is refused with a misleading reason. Fix: widen the numeric exception to allow currency and percent symbols, thousands separators and a leading v (e.g. `^[$\u20ac\u00a3]?v?\\d[\\d,]*(?:\\.\\d+)*%?$`), and add these cases to ALLOWED.",
+   "original_severity": "minor",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "word_finding with 'Exports above 2.5% of the limit fail.' \u2192 refused with 'the wording names a file or path'",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "5c5850c55a951e2435d90ae5da181030d46f8cca",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "76c5223346342b24e5c33ca461e6d9fb7bc2e34e",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(public)/welcome/sections.css",
+  "apps/web/components/chat/History.tsx",
+  "apps/web/components/chat/form-values.ts",
+  "apps/web/components/marketing/Footer.tsx",
+  "apps/web/tests/card-chips-106.test.ts",
+  "apps/web/tests/e2e/known-issues.spec.ts",
+  "apps/web/tests/e2e/release-note.spec.ts",
+  "apps/web/tests/marketing-areas.test.ts",
+  "modules/allocations/ui/Header.tsx",
+  "modules/delivery/mcp.ts",
+  "modules/delivery/server/portfolio.ts",
+  "modules/delivery/server/push.ts",
+  "modules/delivery/server/repo-time.ts",
+  "modules/delivery/server/services.ts",
+  "modules/delivery/sync/type-line.ts",
+  "modules/delivery/templates/build.mjs",
+  "modules/delivery/ui/BoardBand.tsx",
+  "modules/helpdesk/ui/HelpdeskPage.tsx",
+  "modules/presales/ui/StageSteps.tsx"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 79011,
+ "round": 4,
+ "since": "0eac924cf5",
+ "status": "clean",
+ "system_chars": 44279,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797509657,
+ "ts_start": 1797509508
+}

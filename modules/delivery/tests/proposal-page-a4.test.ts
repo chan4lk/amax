@@ -24,9 +24,9 @@ describe.skipIf(!hasDb)("081 amendment 4: the proposal page (Postgres)", () => {
     expect(actions).not.toMatch(/Edit CON-017|Move CON-017|Add a task to CON-017/);
     expect(p).toMatch(/<ol class="dv-steps" aria-label="CON-017 stage: Proposed">/);
     expect(p).toMatch(/<li class="current" aria-current="step">/);
-    // The facts: project, owner, made and updated, each a label over its name or date, and no phase chip.
+    // The facts: project, owner, made, type (206 AC-7) and updated, each a label over its name or date, and no phase chip.
     const facts = p.slice(p.indexOf('<dl class="dv-facts">'), p.indexOf("</dl>"));
-    expect([...facts.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1])).toEqual(["Project", "Owner", "Made by hand", "Updated"]);
+    expect([...facts.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1])).toEqual(["Project", "Owner", "Made by hand", "Type", "Updated"]);
     expect(facts).toMatch(/<dt>Made by hand<\/dt><dd><b><time dateTime="[^"]+">[A-Z][a-z]{2} \d{1,2}<\/time><\/b>/);
     expect(facts).not.toMatch(/Proposed|Building|chip agent/);
     // Suggestions (when any) and every card come after the stepper.

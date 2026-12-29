@@ -5,7 +5,7 @@ one skill under `skills/`.
 
 | Skill | What it does |
 |---|---|
-| `/amax:sync-specclaw` | Pushes this repo's specclaw change status (phase, tasks, PR, verdict) to the amax project's proposals |
+| `/amax:sync-specclaw` | Pushes this repo's specclaw change status (phase, tasks, PR, verdict, review findings) to the amax project's proposals |
 
 ## Install
 
@@ -52,11 +52,22 @@ What amax accepts:
 - **When:** never a proposal from a commit older than the one it was last pushed from. A commit time in
   the future is refused. Pushes to one project run one at a time, and each push applies all of its
   changes or none of them.
-- **How much:** at most 200 changes per call, inside amax's per-caller rate limit. A push with nothing
+- **How much:** at most 200 changes per call (over 1 MB, the review findings go in further calls after the changes), inside amax's per-caller rate limit. A push with nothing
   new returns `unchanged`. It adds no row to the Repo sync card, and one audit entry records the commit
   it was read at.
 - **Owner:** a proposal's owner is the person the repo names: an `**Owner:** <email>` line in the change's header, else
   whoever added its `change.md`, matched to someone on the project in amax. Never just whoever pushed.
+- **Type (206):** a proposal is a feature or a fix, from a `**Type:** feature` or `**Type:** fix` line in the change's
+  header (any case, markup around the word ignored). A missing line is a feature, and so is any other value, which the
+  sync names in a note. A type a person sets in amax (chat's `update_proposal`) stands: later syncs keep it. Release
+  notes list fixes under Bug fixes and everything else under New features.
+- **Review findings (209):** the reader sends each change's review findings from `review/round-<n>.json` and
+  `follow-ups.md`: a fingerprint, severity, class, file, rounds, state and the first sentence or two of the text (300
+  characters at most), never the scenario. Ticked in `follow-ups.md` is resolved; unticked there, or in the last round that
+  ran, is open; anything else is resolved. It also sends the `**Review:**` line. amax stores each finding once, never
+  deletes one, and keeps one that a person closed in amax closed. A change with no review files sends no findings, so the
+  stored ones stay; a round file that can't be read does the same and is named in a note. Findings sync even when
+  nothing else changed, and on Released changes.
 - **Duplicates:** two change folders with the same number are both skipped ("two changes numbered 074: …") and
   the push is flagged for a person. Renumber one of them; CI refuses a PR that adds a reused number.
 - **Hours (104):** the reader also sends each change's commits (those whose subject names it, `specclaw(<NNN-slug>)`

@@ -16,6 +16,7 @@ import { initials, needViewer, SignInFirst, Stk } from "./parts";
 import { ProjectHeader } from "./ProjectHeader";
 import { projectLede } from "../server/header";
 import { BoardBand } from "./BoardBand";
+import { prNumber } from "../server/pull-request";
 
 const LANE_LABEL: Record<Phase, string> = { proposed: "Proposed", planned: "Planned", building: "Building", verified: "Verified", released: "Released to Prod" };
 
@@ -27,7 +28,7 @@ function SpecFacts({ p }: { p: ProposalRow }) {
     <div className="foot" style={{ marginTop: 8 }}>
       {m.lane && <span className="chip">{m.lane}</span>}
       {status && status !== "done" && <span className={`chip ${m.status === "ready" ? "good" : m.status === "claimed" ? "agent" : "warn"}`}>{status}</span>}
-      {m.pr && <a href={m.pr} rel="noreferrer">PR {m.pr.split("/").at(-1)}</a>}
+      {m.pr && <a href={m.pr} rel="noreferrer">PR {prNumber(m.pr)}</a>}
     </div>
   );
 }

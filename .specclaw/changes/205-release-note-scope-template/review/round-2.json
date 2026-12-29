@@ -1,0 +1,111 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 2,
+  "minor": 1
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/db/migrations/0031_proposal_synced_at.sql",
+  "modules/delivery/pins.ts",
+  "modules/delivery/server/release-note-scope.ts",
+  "modules/delivery/server/release-note.ts",
+  "modules/delivery/server/services.ts",
+  "modules/delivery/server/write-cards.ts",
+  "modules/delivery/tests/release-note-scope-205.test.ts",
+  "modules/delivery/ui/ReleaseNoteScope.tsx",
+  "modules/delivery/ui/ReleasePage.tsx"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/tests/release-note-scope-205.test.ts",
+   "fp": "b43757431400",
+   "in_delta": true,
+   "line": 96,
+   "message": "The B4 fix depends on `markSyncedRows` stamping `synced_at = now()`. Every sync path (syncProposal/upsertSpecProposal, markSynced, and the push's unchanged rows) relies on that stamp. But the AC-4 cases only ever set `synced_at` by hand (`update delivery.proposal set synced_at = ...`), and the setup sets `synced_commit_at` by hand too. No test runs a real sync and then checks `lastSyncAt`/`staleSync`. So the table checks only how `greatest()` and `staleSync` compare times, not that a sync records its time. Fix: add a table-driven case for each real path. Run sync_proposal, markSynced, and an applied sync_specclaw push that changes some proposals and leaves others unchanged, each after the release's deployment. Assert `staleSync` is false and `lastSyncAt` is at or after the deployment. Add one case where the sync runs before the deployment and assert `staleSync` is true.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B2",
+   "scenario": "Delete `synced_at = now()` from markSyncedRows (services.ts:308) \u2192 every 205 test stays green, while in production every file sync and push of unchanged proposals leaves synced_at null. The release page then warns 'Synced before the last deployment: the latest sync was at an unknown time' even right after a sync.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/tests/release-note-scope-205.test.ts",
+   "fp": "b3c9110fb550",
+   "in_delta": true,
+   "line": 50,
+   "message": "The 'linked repo that never synced' case sets `repo_url` with owner SQL instead of linking the repo through `link_project_repo`. It also gives LNK no deployment, so it never checks that a never-synced project with a deployment shows no stale warning, only the no-sync line. Link the repo through the tool and record a deployment.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B2",
+   "scenario": "",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/pins.ts",
+   "fp": "fca8f720aa03",
+   "in_delta": true,
+   "line": 24,
+   "message": "This is an instance fix. The 'Verified, not in any release' card now pins through get_release_note, but that tool's pin spec is `{ id: \"releaseId\", of: pinOf.note }`. When the pin is reopened, pinOf.note replaces its label with `noteLabel(n)` (\"prod release note \u00b7 RTK v2.0.0\"), so the pin becomes the whole PROD note and no longer the card's list. R3 also says a list is a `pin: \"view\"`. The unattributed list belongs to the project: it is the project's verified proposals that sit in no release. It isn't a record keyed on this release. Keying it on a releaseId ties it to a record it doesn't belong to. The label written by hand (`\u00b7 verified, not in any release`) is also a second label that the registry rewrites. Fix: give the list a read tool, or a read tool mode, whose pin is `view` and whose result is `unattributedOf` for the project (for example list_unattributed_proposals by projectKey), and pin the card through it.",
+   "original_severity": "major",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "R3",
+   "scenario": "Pin the card on RTK v2.0.0, then reopen the conversation. The pin reads \"prod release note \u00b7 RTK v2.0.0\" (stable-pins relabels it from the record), not the unattributed list. On a Dev or UAT release, the same card pins a PROD note that the tool refuses (offered false), under a PROD label.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "a3ea7b3038a5c3c82aab16da6bfe5dde8350d6dc",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "3806eee336e15bfc3bc5b45d4cd6f7a435e751e0",
+ "impact": [
+  "apps/mock/app/page.tsx",
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(public)/welcome/page.tsx",
+  "apps/web/app/robots.ts",
+  "apps/web/app/sitemap.ts",
+  "apps/web/components/marketing/Statement.tsx",
+  "apps/web/components/marketing/copy.ts",
+  "apps/web/tests/e2e/delivery.spec.ts",
+  "apps/web/tests/e2e/releases.spec.ts",
+  "modules/delivery/db/migrations/0002_release_management.sql",
+  "modules/delivery/mcp.ts",
+  "modules/delivery/server/completed.ts",
+  "modules/delivery/server/overview.ts",
+  "modules/delivery/tests/stable-pins.test.ts",
+  "modules/delivery/ui/BoardBand.tsx",
+  "modules/delivery/ui/ProjectPage.tsx",
+  "modules/delivery/ui/ProposalActions.tsx",
+  "modules/delivery/ui/ProposalPage.tsx",
+  "modules/delivery/ui/ProposalsPage.tsx",
+  "modules/delivery/ui/ReleaseTable.tsx"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 78693,
+ "round": 2,
+ "since": "a3ea7b30",
+ "status": "open",
+ "system_chars": 44216,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796813947,
+ "ts_start": 1796813774
+}

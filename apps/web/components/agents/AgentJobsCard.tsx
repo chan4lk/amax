@@ -13,13 +13,14 @@ const runs = (j: ScheduleView) => {
   return `${j.lastRunAt ? `Last ran ${at(j.lastRunAt)}` : "Not run yet"}${next}`;
 };
 
-// 006 AC-4: recurring agent jobs that make suggestions, switched on and off in chat (workflows:admin). 159 AC-6, AC-8: the
-// Overview's "N running" links here (#agent-jobs), and the jobs that are on come first.
+// 006 AC-4: recurring agent jobs that make suggestions, switched on and off in chat (workflows:admin). 159 AC-8: the jobs
+// that are on come first. 207 AC-10: how many are on shows here, not on the Overview.
 export function AgentJobsCard({ jobs: all, canSwitch }: { jobs: ScheduleView[]; canSwitch: boolean }) {
   const jobs = [...all.filter((j) => j.enabled), ...all.filter((j) => !j.enabled)];
+  const on = jobs.filter((j) => j.enabled).length;
   return (
     <div className="card flush pinnable" id="agent-jobs">
-      <div className="card-head"><h2>Agent jobs</h2><PinButton inline pin={{ label: "Agent jobs", tool: "list_agent_jobs", args: {} }} /><span className="muted note">{jobs.filter((j) => j.enabled).length} of {jobs.length} on</span></div>
+      <div className="card-head"><h2>Agent jobs</h2><PinButton inline pin={{ label: "Agent jobs", tool: "list_agent_jobs", args: {} }} /><span className="muted note">{on} job{on === 1 ? "" : "s"} on</span></div>
       {jobs.length === 0 ? <EmptyState icon="clock" title="No agent jobs yet" hint="Jobs appear once the scheduler has run." /> : (
         <div className="scroll-x"><table className="tbl">
           <caption className="sr">Agent jobs</caption>

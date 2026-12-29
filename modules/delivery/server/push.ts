@@ -3,8 +3,8 @@ import { z } from "zod";
 import { setTenant, textArray, type Tx } from "@amax/db";
 import { assertCan, can, viewerOf, type Viewer } from "@amax/auth";
 import { appendAudit, defineService, ForbiddenError, getRuntime, type Emitted, type ServiceContext, type Source } from "@amax/core/server";
-import { PHASES, type Phase } from "../contracts";
-import { desired, fingerprint, storedSpecRows, type Task, repoDatesStale } from "../sync/import";
+import { PHASES, PROPOSAL_TYPES, type Phase } from "../contracts";
+import { desired, fingerprint, storedSpecRows, type Task, repoDatesStale, repoTypeStale } from "../sync/import";
 import { normaliseRepo, RepoUrl } from "../sync/repo-url";
 import { forUserOf } from "./activity";
 import { ctxFor } from "./context";
@@ -21,6 +21,8 @@ import { planWithdrawals } from "../sync/withdraw";
 import { commitTime, repoPhaseTimes, repoTime, storedPhasesFor } from "./repo-time";
 import { draftSyncTime } from "./sync-time";
 import { FULL_SHA } from "./ledger";
+import { ReviewInput } from "./review-input";
+import { storeReview } from "./findings-sync";
 
 // 062: sync_specclaw, a repo's specclaw state pushed from a developer's machine. amax decides what it
 // accepts: the project's linked repo only, a person on the project (delivery:proposal:push, not the
@@ -42,6 +44,10 @@ export const SpecRecordInput = z.object({
   waiting: z.array(text(8)).max(50), updatedAt: text(40).nullable(), releasedAt: text(40).nullable(), source: text(300), unreadable: z.boolean(),
   duplicate: z.boolean().default(false),
   owner: z.string().max(320).nullable().default(null), author: z.string().max(320).nullable().optional(),
+  // 206 AC-3: the change's Type line. Absent from an older plugin, so the stored type stays as it is.
+  type: z.enum(PROPOSAL_TYPES).optional(),
+  // 209 AC-3: what the change's review found. Absent from an older plugin, so the stored findings stay.
+  review: ReviewInput.optional(),
   // 094 AC-1, AC-3: the repo's dates. Absent from an older plugin (or in the future), so amax keeps the ones it has.
   createdAt: repoTime, phaseTimes: repoPhaseTimes,
   // 104 AC-2: the change's commits, for hours; absent from an older plugin, which drafts nothing.
@@ -59,6 +65,8 @@ export const PushInput = z.object({
   withdrawMissing: z.boolean().default(false),
   // 089 review round 2: a person confirms a held mass withdrawal by sending the count the hold named.
   confirmWithdraw: z.number().int().min(1).max(10_000).optional(),
+  // 212 AC-3: a findings batch of a split push. It stores each change's review only, never the proposal.
+  reviewOnly: z.boolean().default(false),
 });
 
 /** Why a record wasn't written. `released` always, and `back` and `stale` on a branch, are standing: they
@@ -66,7 +74,7 @@ export const PushInput = z.object({
 type Code = "released" | "back" | "stale" | "unreadable" | "held" | "nomatch" | "duplicate";
 // 104 AC-4, AC-5: `drafted` timesheet suggestions from the changes' commits; `unlinked` commits whose author has no verified git identity;
 // `unverified` commits by someone other than the pusher, which only a service credential (CI) may draft (review round 1).
-type Counts = { created: number; updated: number; unchanged: number; withdrawn: number; ignored: number; skipped: string[]; needsReview: boolean; drafted: number; unlinked: number; unverified: number };
+type Counts = { created: number; updated: number; unchanged: number; withdrawn: number; ignored: number; skipped: string[]; needsReview: boolean; drafted: number; unlinked: number; unverified: number; findings: number };
 export type PushResult = Counts & { outcome: "preview" | "applied" | "unchanged" | "refused"; projectKey: string; reason: string | null };
 
 const Plan = PushInput.omit({ dryRun: true }).extend({ projectId: z.string().uuid() });
@@ -74,6 +82,7 @@ type Plan = z.infer<typeof Plan>;
 type Stored = Record<string, unknown>;
 
 class RepoRefused extends Error {}
+const FOLLOWS = new Set<Code>(["released", "back"]);
 
 /** What a push may not do to one proposal; null when it may go ahead. */
 function refusal(d: { phase: Phase }, cur: Stored | undefined, committedAt: string, onDefault: boolean): [Code, string] | null {
@@ -92,7 +101,7 @@ const unchanged = (cur: Stored, d: Parameters<typeof fingerprint>[0] & { phase: 
   fingerprint({ title: cur.title as string, phase: cur.phase === "released" ? d.phase : (cur.phase as string), tasksDone: Number(cur.tasks_done), tasksTotal: Number(cur.tasks_total), tasks: cur.tasks as Task[], meta: cur.meta as Stored }) === fingerprint(d);
 
 /** The push's writes in `tx`; the caller commits them (apply) or rolls them back (preview). */
-async function applyPush(tx: Tx, p: Plan, ctx: ServiceContext) {
+async function applyPush(tx: Tx, p: Plan, ctx: ServiceContext, dry = false) {
   const [project] = await tx.execute(sql`select * from delivery.project where id = ${p.projectId} for update`);
   // Checked on the locked row, so a relink can't slip between this check and the writes.
   if (!project.repo_url) throw new RepoRefused(`${p.projectKey} has no linked repo: ask its PM to link ${p.repoUrl}`);
@@ -101,11 +110,12 @@ async function applyPush(tx: Tx, p: Plan, ctx: ServiceContext) {
   const own = p.ref.split("/").at(-1);
   const mine = p.records.filter((x) => onDefault || x.dir === own);
   const byKey = new Map((await storedSpecRows(tx, p.projectKey)).map((e) => [e.key as string, e as Stored]));
-  const counts: Counts = { created: 0, updated: 0, unchanged: 0, withdrawn: 0, ignored: p.records.length - mine.length, skipped: [], needsReview: false, drafted: 0, unlinked: 0, unverified: 0 };
+  const counts: Counts = { created: 0, updated: 0, unchanged: 0, withdrawn: 0, ignored: p.records.length - mine.length, skipped: [], needsReview: false, drafted: 0, unlinked: 0, unverified: 0, findings: 0 };
   const dupes = duplicateNumbers(p.records);
   const skip = (key: string, [code, text]: [Code, string]) => {
     counts.skipped.push(`${key}: ${text}`);
-    if (!(code === "released" || (!onDefault && (code === "back" || code === "stale")))) counts.needsReview = true;
+    // 212 review round 1: a findings batch repeats the main batch's skips, which that batch's row already shows.
+    if (!p.reviewOnly && !(code === "released" || (!onDefault && (code === "back" || code === "stale")))) counts.needsReview = true;
   };
   // A branch that names none of the changes (detached HEAD, another default branch) syncs nothing: say so.
   if (!onDefault && !mine.length) skip(p.ref, ["nomatch", `not the default branch (${String(project.repo_default_ref)}) and no change is named ${own}`]);
@@ -131,20 +141,40 @@ async function applyPush(tx: Tx, p: Plan, ctx: ServiceContext) {
       if (!counts.skipped.includes(`${key}: ${text}`)) skip(key, [code, text]);
       continue;
     }
+    // 212 AC-3: a findings batch stores only the review. Its preview has no proposal for a change the (rolled-back) main
+    // batch would create, so there it runs the main batch's own path for that change and keeps only the findings count.
+    if (p.reviewOnly && (cur || !dry)) {
+      if (!cur) skip(key, ["held", "review not stored: no proposal for it yet"]);
+      else if ((await storeReview(tx, ctx, key, r.review, { sha: p.sha, committedAt: p.committedAt })) === "findings") counts.findings++;
+      continue;
+    }
     if (r.commits?.length) timed.push({ key, commits: r.commits });
     const prior = (cur?.meta ?? {}) as Stored;
     const base = desired(p.projectKey, { ...r, source: `${p.ref}@${p.sha}` }, p.sha, (cur?.tasks as Task[] | undefined) ?? [], { repoPhases: storedPhasesFor(cur) });
     // A change's branch may not have its PR link or verdict yet; main's word on them stands.
     const d = onDefault ? base : { ...base, meta: { ...base.meta, pr: base.meta.pr ?? prior.pr ?? null, verdict: base.meta.verdict ?? prior.verdict ?? null } };
     const why = refusal(d, cur, p.committedAt, onDefault);
-    if (why) { skip(key, why); continue; }
+    const reviewed = () => storeReview(tx, ctx, key, r.review, { sha: p.sha, committedAt: p.committedAt });
+    if (why) {
+      skip(key, why);
+      // 209 AC-3, 211 AC-1: work amax holds at a later phase keeps everything else, but its findings still follow the repo.
+      if (FOLLOWS.has(why[0]) && (await reviewed()) === "findings") counts.findings++;
+      continue;
+    }
     // 091 AC-7: unchanged files, but the owner the repo names may resolve differently now (a git identity linked since).
     const ownerEmail = ownerEmailOf(r);
-    if (cur && unchanged(cur, d) && !repoDatesStale(cur, d) && !(await repoOwnerStale(tx, ctx.tenantId, cur, ownerEmail))) { counts.unchanged++; same.push(key); continue; }
+    if (cur && unchanged(cur, d) && !repoDatesStale(cur, d) && !repoTypeStale(cur, d) && !(await repoOwnerStale(tx, ctx.tenantId, cur, ownerEmail))) {
+      // 212 AC-2: a moved finding is counted as findings; a scope or covered-by move alone as updated.
+      const change = await reviewed();
+      counts[change === "findings" ? "findings" : change === "scope" ? "updated" : "unchanged"]++;
+      same.push(key);
+      continue;
+    }
     try {
       const out = await upsertSpecProposal(tx, { projectKey: p.projectKey, project: { name: project.name as string, client: project.client as string }, source: "specclaw", sourceRef: r.dir, committedAt: p.committedAt, ...d, ownerEmail }, ctx, project);
       await appendAudit(tx, ctx, { action: "delivery.proposal.sync", resource: "delivery.proposal", resourceId: out.resourceId, before: out.before, after: out.after });
       events.push(...out.events);
+      if ((await reviewed()) === "findings") counts.findings++;
     } catch (e) {
       if (!(e instanceof KeyTakenError)) throw e;
       if (timed.at(-1)?.key === key) timed.pop();
@@ -154,6 +184,7 @@ async function applyPush(tx: Tx, p: Plan, ctx: ServiceContext) {
     if (cur) counts.updated++;
     else counts.created++;
   }
+  if (p.reviewOnly) Object.assign(counts, { created: 0, updated: 0, unchanged: 0 });
   // 104 AC-4 to AC-8: hours from the commits, as drafts for their authors; only for days that have ended, each person's
   // day in their own zone, "now" by Delivery's clock (a pinned tenant's today).
   if (timed.length) {
@@ -167,7 +198,7 @@ async function applyPush(tx: Tx, p: Plan, ctx: ServiceContext) {
     events.push(...time.events);
   }
   // 089 AC-6: only a push from the default branch that carries every change may withdraw, by the shared rule.
-  const plan = onDefault && p.withdrawMissing
+  const plan = onDefault && p.withdrawMissing && !p.reviewOnly
     ? planWithdrawals(byKey, { named: new Set(p.records.map((r) => `${p.projectKey}-${r.number}`)), refs: new Set([String(project.repo_default_ref)]), committedAt: p.committedAt, read: p.records.length, confirm: p.confirmWithdraw })
     : { keys: [], held: null };
   if (plan.held) skip(p.projectKey, ["held", plan.held]);
@@ -191,9 +222,9 @@ const scope = (ctx: ServiceContext, projectId: string) => {
 };
 
 const pushRow = (tx: Tx, ctx: ServiceContext, p: Omit<Plan, "records">, c: Omit<Counts, "ignored">, outcome: "applied" | "refused", reason: string | null) =>
-  tx.execute(sql`insert into delivery.sync_push (tenant_id, project_id, actor_id, actor_kind, for_user_id, repo_url, ref, sha, committed_at, outcome, created, updated, unchanged, withdrawn, needs_review, skipped, reason)
+  tx.execute(sql`insert into delivery.sync_push (tenant_id, project_id, actor_id, actor_kind, for_user_id, repo_url, ref, sha, committed_at, outcome, created, updated, unchanged, withdrawn, needs_review, findings, skipped, reason)
     values (${ctx.tenantId}, ${p.projectId}, ${ctx.actor.id}, ${ctx.actor.kind}, ${forUserOf(ctx)}, ${p.repoUrl}, ${p.ref}, ${p.sha}, ${p.committedAt}, ${outcome},
-            ${c.created}, ${c.updated}, ${c.unchanged}, ${c.withdrawn}, ${c.needsReview}, ${JSON.stringify(c.skipped)}::jsonb, ${reason}) returning id`);
+            ${c.created}, ${c.updated}, ${c.unchanged}, ${c.withdrawn}, ${c.needsReview}, ${c.findings}, ${JSON.stringify(c.skipped)}::jsonb, ${reason}) returning id`);
 
 const applied = defineService({
   scoped: true,
@@ -205,10 +236,10 @@ const applied = defineService({
     scope(ctx, p.projectId);
     const { counts, events } = await applyPush(tx, p, ctx);
     // The Repo sync card lists pushes that changed something or need a person; a no-op is only audited.
-    const listed = Boolean(counts.created || counts.updated || counts.withdrawn || counts.needsReview);
+    const listed = Boolean(counts.created || counts.updated || counts.withdrawn || counts.findings || counts.needsReview);
     const [row] = listed ? await pushRow(tx, ctx, p, counts, "applied", null) : [null];
     return { result: { ...counts, listed }, resourceId: (row?.id as string | undefined) ?? null,
-      after: { projectId: p.projectId, ref: p.ref, sha: p.sha, created: counts.created, updated: counts.updated, unchanged: counts.unchanged, withdrawn: counts.withdrawn, skipped: counts.skipped, drafted: counts.drafted, unlinked: counts.unlinked, unverified: counts.unverified }, events };
+      after: { projectId: p.projectId, ref: p.ref, sha: p.sha, created: counts.created, updated: counts.updated, unchanged: counts.unchanged, withdrawn: counts.withdrawn, skipped: counts.skipped, drafted: counts.drafted, unlinked: counts.unlinked, unverified: counts.unverified, findings: counts.findings }, events };
   },
 });
 
@@ -221,7 +252,7 @@ const refused = defineService({
   input: Plan.omit({ records: true }).extend({ reason: z.string() }),
   async run(tx, p, ctx) {
     scope(ctx, p.projectId);
-    const [row] = await pushRow(tx, ctx, p, { created: 0, updated: 0, unchanged: 0, withdrawn: 0, skipped: [], needsReview: false, drafted: 0, unlinked: 0, unverified: 0 }, "refused", p.reason);
+    const [row] = await pushRow(tx, ctx, p, { created: 0, updated: 0, unchanged: 0, withdrawn: 0, skipped: [], needsReview: false, drafted: 0, unlinked: 0, unverified: 0, findings: 0 }, "refused", p.reason);
     return { result: null, resourceId: row.id as string, after: { ref: p.ref, sha: p.sha, reason: p.reason } };
   },
 });
@@ -234,7 +265,7 @@ class Preview extends Error {
 const preview = (ctx: ServiceContext, p: Plan) =>
   getRuntime().db.transaction(async (tx) => {
     await setTenant(tx, ctx.tenantId);
-    throw new Preview((await applyPush(tx, p, ctx)).counts);
+    throw new Preview((await applyPush(tx, p, ctx, true)).counts);
   }).then(() => { throw new Error("unreachable"); }, (e: unknown) => { if (e instanceof Preview) return e.counts; throw e; });
 
 /** sync_specclaw: preview (dryRun, the default) or apply a push, after amax's checks. */
@@ -257,6 +288,6 @@ export async function pushSpecclaw(viewer: Viewer, raw: z.input<typeof PushInput
     if (!(e instanceof RepoRefused)) throw e;
     const { records: _, ...where } = plan;
     if (!dryRun) await refused(ctx, { ...where, reason: e.message });
-    return result("refused", { created: 0, updated: 0, unchanged: 0, withdrawn: 0, ignored: 0, skipped: [], needsReview: false, drafted: 0, unlinked: 0, unverified: 0 }, e.message);
+    return result("refused", { created: 0, updated: 0, unchanged: 0, withdrawn: 0, ignored: 0, skipped: [], needsReview: false, drafted: 0, unlinked: 0, unverified: 0, findings: 0 }, e.message);
   }
 }

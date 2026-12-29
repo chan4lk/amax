@@ -1,0 +1,96 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/README.md",
+  "modules/delivery/db/migrations/0035_sync_push_findings.sql",
+  "modules/delivery/server/push.ts",
+  "modules/delivery/server/repo-sync.ts",
+  "modules/delivery/sync/push-batches.ts",
+  "modules/delivery/tests/findings-sync-211.test.ts",
+  "modules/delivery/ui/RepoSyncCard.tsx",
+  "packages/testing/tests/specclaw-sync-ci.test.ts",
+  "plugins/amax/scripts/read-specclaw.mjs"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "plugins/amax/skills/sync-specclaw/SKILL.md",
+   "fp": "b777b692d389",
+   "in_delta": false,
+   "line": 31,
+   "message": "The SKILL.md text no longer matches what splitPush does. Lines 30\u201331 say that in a push over 1 MB, `records` leaves the findings out. After this diff, `records` drops the whole `review` (scope and coveredBy too) for every change that has findings, and the `reviewBatches` entry carries all of it. So a reader of line 30 ('`review` without `findings` means amax keeps the ones it has') would expect the records batch to still carry and store the scope. Fix: say that a change with findings sends its whole review, scope included, only in its `reviewBatches` entry, as the README now says.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": true,
+   "rule": "B10",
+   "scenario": "A split push where 502's scope moves from change to covered-by. The skill text says `records` carries the review without findings, so the scope is stored by the first call. In fact it is stored only when the review batch is applied.",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/ui/RepoSyncCard.tsx",
+   "fp": "69e7a5971664",
+   "in_delta": false,
+   "line": 9,
+   "message": "Each batch of a split push writes its own `sync_push` row, so the Repo sync card shows the same sha twice. The review-batch row lists every change in it whose record and findings both match as 'unchanged'. Those changes were already counted, as updated or unchanged, in the records-batch row. Now that the review-batch row is shown for its findings, the card reads as more changes than the commit has. The skill and CI know to ignore these counts; the card and `get_sync_push` don't say so. Fix: write the review-batch row with only its findings, for example by not adding to `unchanged` when the push carries only review batches, or label the row as the findings batch.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": true,
+   "rule": "B3",
+   "scenario": "A split push of 3 changes where only 501's phase moved and only 502's findings changed. Row 1 shows '0 created \u00b7 1 updated \u00b7 2 unchanged'. Row 2 shows '0 created \u00b7 0 updated \u00b7 2 unchanged \u00b7 findings on 1 change'. That is 4 unchanged for a commit with 3 changes.",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "a5a133f538b75ab9f05af675026c42eaffd9d55c",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "636660ce360fab348aac6c24a831978bf858c977",
+ "impact": [
+  ".github/workflows/specclaw-sync.yml",
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/settings/ai/usage/CostChart.tsx",
+  "apps/web/app/(app)/settings/ai/usage/UsageTables.tsx",
+  "apps/web/app/(app)/settings/ai/usage/page.tsx",
+  "apps/web/app/(app)/settings/audit/format.ts",
+  "apps/web/app/(app)/settings/integrations/page.tsx",
+  "apps/web/app/(app)/suggestions/page.tsx",
+  "apps/web/app/actions/chat.ts",
+  "apps/web/components/agents/DecideTable.tsx",
+  "apps/web/components/chat/Chat.tsx",
+  "apps/web/components/overview/SeriesChart.tsx",
+  "apps/web/lib/admin/backups.ts",
+  "apps/web/lib/admin/mcp.ts",
+  "apps/web/lib/admin/privacy.ts",
+  "apps/web/lib/admin/status.ts",
+  "apps/web/lib/admin/tool.ts",
+  "apps/web/lib/agents-fixtures.ts",
+  "apps/web/lib/chat-usage.ts",
+  "apps/web/lib/rate-wiring.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 73488,
+ "round": 2,
+ "since": "a5a133f538",
+ "status": "clean",
+ "system_chars": 44168,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797428401,
+ "ts_start": 1797428214
+}

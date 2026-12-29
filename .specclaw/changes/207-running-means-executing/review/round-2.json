@@ -1,0 +1,87 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  ".crunchflow/.gitignore",
+  ".crunchflow/audit.jsonl",
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/page.tsx",
+  "apps/web/app/(app)/settings/workflows/page.tsx",
+  "apps/web/components/overview/RunningBadge.tsx",
+  "apps/web/components/workflows/SchedulerNotice.tsx",
+  "apps/web/lib/admin/status.ts",
+  "apps/web/lib/admin/workflows.ts",
+  "apps/web/lib/scheduler.ts",
+  "apps/web/tests/admin/fixture.ts",
+  "apps/web/tests/admin/workflows-207.test.ts",
+  "apps/web/tests/e2e/overview.spec.ts",
+  "apps/web/tests/overview-running-207.test.ts",
+  "packages/workflows/tests/stalled-207.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "apps/web/lib/scheduler.ts",
+   "fp": "8610061ee3a2",
+   "in_delta": true,
+   "line": 22,
+   "message": "The engine fix covers only Temporal runs that have already launched. schedulerNote() returns null for every run whose engine isn't 'postgres', because \"Temporal's own worker moves its runs\". That is false for a Temporal run with no launched_at. Resuming one leaves engine_action null (`pending()` in packages/workflows/src/control.ts:12), so the hook's apply() returns at once (packages/workflows/src/temporal/engine.ts:77) and only the tick's claim_temporal launches it. The confirm card and the answer then say nothing about a stopped or unreadable scheduler. Fix: expose whether the run has launched on RunView and pass it to schedulerNote, so resuming an unlaunched Temporal run gets the same note. Alternatively, make the resume hook call launch() when launched_at is null. Add the unlaunched Temporal resume case to the table test, which currently asserts null for every Temporal resume, and correct the comment.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "A Temporal run is started inside a caller's transaction, so it is left for the next tick to launch (launched_at null, shown as Queued). The scheduler is stopped. An admin pauses the run, then resumes it through control_workflow_run. The card and the answer say 'Resumed \u2026' with no scheduler note, but the run never launches until the tick is back.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "eeab35fa7e5763610188d36eca21d4174a75f37e",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "3b0c5b94fd2ce00012bd2ad35aff02138c95f655",
+ "impact": [
+  "apps/web/app/(app)/settings/audit/page.tsx",
+  "apps/web/app/actions/chat-history.ts",
+  "apps/web/app/api/git/github/callback/route.ts",
+  "apps/web/auth.ts",
+  "apps/web/components/agents/DecideTable.tsx",
+  "apps/web/components/agents/format.ts",
+  "apps/web/components/chat/History.tsx",
+  "apps/web/components/chat/Markdown.tsx",
+  "apps/web/lib/overview.ts",
+  "apps/web/tests/admin/review-052.test.ts",
+  "apps/web/tests/agents-tools.test.ts",
+  "apps/web/tests/e2e/owner-a6.ts",
+  "modules/allocations/server/show.ts",
+  "modules/career/server/trace.ts",
+  "modules/career/tests/db.ts",
+  "modules/compliance/tests/db.ts",
+  "modules/delivery/mcp.ts",
+  "modules/delivery/tests/chat-first.test.ts",
+  "modules/delivery/tests/mcp-registry.test.ts",
+  "modules/delivery/tests/proposal-db.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 83721,
+ "round": 2,
+ "since": "eeab35fa7e5763610188d36eca21d4174a75f37e",
+ "status": "open",
+ "system_chars": 44106,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797346534,
+ "ts_start": 1797346410
+}

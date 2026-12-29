@@ -31,7 +31,7 @@ export const rebalance = defineSuggestionKind({
 
 `@amax/agents/server`: `createSuggestion`, `acceptSuggestion`, `querySuggestion`, `dismissSuggestion`,
 `undoSuggestion`, `listSuggestions`, `getSuggestion`, `suggestionRun`, `agentJobs`. MCP tools:
-`list_agent_suggestions`, `get_agent_suggestion`, `get_agent_suggestion_run`, `list_agent_jobs`,
+`list_agent_suggestions`, `get_agent_suggestion`, `get_agent_suggestion_run`, `list_agent_jobs`, `list_running_agents`,
 `suggest_change` (any agent), and `accept_`, `query_`, `dismiss_`, `undo_agent_suggestion` (chat only: a
 person on the confirm card). A suggestion outside the viewer's scope for its kind's permission is never
 returned.

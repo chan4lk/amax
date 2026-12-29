@@ -2,16 +2,16 @@
 
 // plugins/amax/scripts/src/read-specclaw.ts
 import { execFileSync as execFileSync3 } from "node:child_process";
-import { existsSync as existsSync2, readFileSync as readFileSync2 } from "node:fs";
-import { join as join2 } from "node:path";
+import { existsSync as existsSync3, readFileSync as readFileSync3 } from "node:fs";
+import { join as join3 } from "node:path";
 import { pathToFileURL } from "node:url";
 
 // modules/delivery/sync/repo-name.ts
 var normaliseRepo = (url) => url.trim().toLowerCase().replace(/^[a-z+]+:\/\//, "").replace(/^[^@/]+@/, "").replace(/^([^/:]+):(?!\d+\/)/, "$1/").replace(/^([^/:]+):\d+\//, "$1/").replace(/\.git$/, "").replace(/\/+$/, "");
 
 // modules/delivery/sync/specclaw.ts
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync as existsSync2, readdirSync as readdirSync2, readFileSync as readFileSync2 } from "node:fs";
+import { join as join2 } from "node:path";
 
 // modules/delivery/sync/owner-line.ts
 var ADDRESS = /^[A-Za-z0-9](?:[A-Za-z0-9.!#$%&'*+/=?^_{|}~-]*[A-Za-z0-9])?@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
@@ -28,6 +28,20 @@ function ownerFromHeader(change) {
   return null;
 }
 
+// modules/delivery/sync/type-line.ts
+var TYPES = ["feature", "fix"];
+var AROUND2 = /^[`"'*_,;:.!?()[\]<>]+|[`"'*_,;:.!?()[\]<>]+$/g;
+function typeFromHeader(change) {
+  const header = change.split(/^## /m)[0];
+  const at = header.indexOf("**Type:**");
+  if (at < 0) return { type: "feature", unknown: null };
+  const word = header.slice(at + "**Type:**".length).split("\n")[0].split("\xB7")[0].trim().split(/\s+/)[0] ?? "";
+  const value = word.replace(AROUND2, "").toLowerCase();
+  if (TYPES.includes(value)) return { type: value, unknown: null };
+  return { type: "feature", unknown: value || "(empty)" };
+}
+var typeNotes = (records) => records.filter((r) => r.typeUnknown).map((r) => `${r.dir}: Type "${r.typeUnknown}" isn't feature or fix, so it syncs as a feature`);
+
 // modules/delivery/sync/instant.ts
 var ISO = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})?)?$/i;
 function instant(v) {
@@ -42,9 +56,148 @@ function instant(v) {
   return Number.isNaN(t) ? null : new Date(t).toISOString();
 }
 
+// modules/delivery/sync/review-findings.ts
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+// modules/delivery/sync/finding-text.ts
+import { createHash } from "node:crypto";
+
+// modules/delivery/sync/review-limits.ts
+var LIMITS = { fp: 80, class: 40, text: 300, file: 500, round: 1e4, findings: 1e3, coveredBy: 100 };
+var SEVERITIES = ["blocker", "major", "minor"];
+var COVERED_BY = `\\d{3,6}-[\\w-]{1,${LIMITS.coveredBy}}`;
+var length = (v) => [...v].length;
+var upTo = (v, max) => v === null || v === void 0 || typeof v === "string" && length(v) <= max;
+var count = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
+var fits = (f) => typeof f.fp === "string" && f.fp.length > 0 && length(f.fp) <= LIMITS.fp && SEVERITIES.includes(f.severity) && upTo(f.class, LIMITS.class) && upTo(f.file, LIMITS.file);
+var reviewFits = (r) => count(r.rounds ?? 0, LIMITS.round) && (r.findings?.length ?? 0) <= LIMITS.findings && (r.findings ?? []).every(fits);
+function asRound(x) {
+  const r = x && typeof x === "object" ? x : null;
+  if (!r || !count(r.round, LIMITS.round) || typeof r.status !== "string") return null;
+  const found = r.findings ?? [];
+  if (!Array.isArray(found) || !found.every((f) => f && typeof f === "object" && fits(f) && upTo(f.message, Infinity))) return null;
+  return { round: r.round, status: r.status, findings: found.map((f) => ({ ...f, message: f.message ?? "" })) };
+}
+
+// modules/delivery/sync/finding-text.ts
+var KEY_LENGTH = 80;
+var flat = (text) => text.replace(/```[\s\S]*?```/g, " ").replace(/<!--[\s\S]*?-->/g, " ").replace(/\s+/g, " ").replace(/^\s*\[design\]\s*/i, "").trim();
+function shortText(message) {
+  const plain = flat(message);
+  const [first = "", second] = plain.split(/(?<=[.!?])\s+(?=[A-Z`"'(])/);
+  const both = second && !/^Fix:/i.test(second) ? `${first} ${second}` : first;
+  const text = both.length <= LIMITS.text ? both : first;
+  if (!text) return "The review gave no description.";
+  return text.length <= LIMITS.text ? text : `${text.slice(0, LIMITS.text - 1).replace(/\s+\S*$/, "")}\u2026`;
+}
+var textKey = (file, message) => `${file ?? ""}|${flat(message).toLowerCase().slice(0, KEY_LENGTH)}`;
+var textFingerprint = (key) => `text-${createHash("sha256").update(key).digest("hex").slice(0, 12)}`;
+
+// modules/delivery/sync/follow-ups.ts
+var ITEM = /^- (?:\[([ xX])\] )?\[([^\]]+)\]\s*([\s\S]*)$/;
+var FILE = /^`([^`]+)`[,;:]?\s*/;
+var SEVERITY = new RegExp(`\\b(${SEVERITIES.join("|")})\\b`, "i");
+var STATUS = /\(\s*(?:rounds?|final pass|pass)\b[^)]*\)/gi;
+var items = (text) => text.replace(/\r/g, "").split(/\n(?=- |#|\n)/).map((x) => x.trim()).filter((x) => x.startsWith("- "));
+function parseItem(item) {
+  const [, tick, tag, rest] = item.match(ITEM) ?? [];
+  const severity = tag?.match(SEVERITY)?.[1].toLowerCase();
+  if (!severity) return null;
+  const file = rest.match(FILE)?.[1].replace(/:\d+(?:-\d+)?$/, "") ?? null;
+  return {
+    fp: rest.match(/\bfp:([0-9a-f]+)/)?.[1] ?? null,
+    class: rest.match(/\bclass:([\w-]+)/)?.[1] ?? null,
+    severity,
+    file,
+    message: rest.replace(FILE, "").replace(STATUS, " "),
+    ticked: tick?.toLowerCase() === "x"
+  };
+}
+var readFollowUps = (text) => items(text).map(parseItem).filter((x) => x !== null);
+
+// modules/delivery/sync/review-findings.ts
+var NOT_RAN = /* @__PURE__ */ new Set(["not_run", "skipped"]);
+var REVIEW_LINE = new RegExp("\\*\\*Review:\\*\\*[ \\t]*`?(change|module-end|covered-by)`?(?:[ \\t]+`?(" + COVERED_BY + ")(?![\\w-])`?)?");
+function reviewLine(change) {
+  const [, scope, by] = REVIEW_LINE.exec(change.split(/^## /m)[0]) ?? [];
+  if (scope === "covered-by" && by) return { scope, coveredBy: by, broken: false };
+  return { scope: scope === "module-end" ? scope : "change", coveredBy: null, broken: scope === "covered-by" };
+}
+function seenIn(rounds) {
+  const seen = /* @__PURE__ */ new Map();
+  for (const r of rounds) for (const f of r.findings ?? []) seen.set(f.fp, { ...f, first: seen.get(f.fp)?.first ?? r.round, last: r.round });
+  return seen;
+}
+function ticks(lines, seen) {
+  const byText = new Map([...seen.values()].map((f) => [textKey(f.file ?? null, f.message), f.fp]));
+  const out = /* @__PURE__ */ new Map();
+  for (const line of lines) {
+    const key = textKey(line.file, line.message);
+    const fp = line.fp ?? byText.get(key) ?? textFingerprint(key);
+    out.set(fp, { ...line, ticked: line.ticked && (out.get(fp)?.ticked ?? true) });
+  }
+  return out;
+}
+function findingsOf(all, lines) {
+  const ran = all.filter((r) => !NOT_RAN.has(r.status)).sort((a, b) => a.round - b.round);
+  if (!ran.length && !lines.length) return {};
+  const lastRound = ran.at(-1)?.round;
+  const seen = seenIn(ran);
+  const listed = ticks(lines, seen);
+  const findings = [.../* @__PURE__ */ new Set([...seen.keys(), ...listed.keys()])].map((fp) => {
+    const [inRounds, line] = [seen.get(fp), listed.get(fp)];
+    const from = inRounds ?? line;
+    const open = line ? !line.ticked : inRounds.last === lastRound;
+    const gone = inRounds && ran.find((r) => r.round > inRounds.last)?.round;
+    return {
+      fp,
+      severity: from.severity,
+      class: from.class ?? null,
+      text: shortText(from.message),
+      file: from.file ?? null,
+      firstRound: inRounds?.first ?? null,
+      lastRound: inRounds?.last ?? null,
+      state: open ? "open" : "resolved",
+      resolvedRound: open ? null : gone ?? null
+    };
+  });
+  return { rounds: ran.length, findings };
+}
+function readReview(base, change) {
+  const { broken, ...line } = reviewLine(change);
+  if (broken) return { reviewUnreadable: "its Review header" };
+  const dir = join(base, "review");
+  const files = existsSync(dir) ? readdirSync(dir).filter((f) => /^round-\d+\.json$/.test(f)) : [];
+  const rounds = [];
+  for (const file of files) {
+    const parsed = (() => {
+      try {
+        return asRound(JSON.parse(readFileSync(join(dir, file), "utf8")));
+      } catch {
+        return null;
+      }
+    })();
+    if (!parsed) return { reviewUnreadable: `review/${file}` };
+    rounds.push(parsed);
+  }
+  const followUps = join(base, "follow-ups.md");
+  const lines = (() => {
+    try {
+      return existsSync(followUps) ? readFollowUps(readFileSync(followUps, "utf8")) : [];
+    } catch {
+      return null;
+    }
+  })();
+  if (!lines) return { reviewUnreadable: "follow-ups.md" };
+  const review = { ...line, ...findingsOf(rounds, lines) };
+  return reviewFits(review) ? { review, reviewUnreadable: null } : { reviewUnreadable: "its review files" };
+}
+var reviewNotes = (records) => records.filter((r) => r.reviewUnreadable).map((r) => `${r.dir}: ${r.reviewUnreadable} can't be read, so its findings are left as they are`);
+
 // modules/delivery/sync/specclaw.ts
 var RANK = { proposed: 0, planned: 1, building: 2, verified: 3, released: 4 };
-var read = (p) => existsSync(p) ? readFileSync(p, "utf8") : "";
+var read = (p) => existsSync2(p) ? readFileSync2(p, "utf8") : "";
 var json = (p) => {
   const text = read(p);
   if (!text) return { ok: true, value: {} };
@@ -55,18 +208,18 @@ var json = (p) => {
   }
 };
 function parse(root, dir, archived, ref) {
-  const base = join(root, ".specclaw/changes", archived ? "archive" : "", dir);
-  const change = read(join(base, "change.md"));
+  const base = join2(root, ".specclaw/changes", archived ? "archive" : "", dir);
+  const change = read(join2(base, "change.md"));
   if (!change) return null;
   const head = change.split("\n")[3] ?? "";
   const [hardPart, optPart = ""] = head.split("**Integrates with");
   const ids = (s) => (s.match(/\[(\d{3,})\]/g) ?? []).map((x) => x.slice(1, -1));
-  const status = read(join(base, "status.md"));
-  const parsedState = json(join(base, "state.json"));
+  const status = read(join2(base, "status.md"));
+  const parsedState = json(join2(base, "state.json"));
   const state = parsedState.ok ? parsedState.value : {};
   const phases = state.phases ?? {};
   const tasks = [...change.matchAll(/^- \[( |x)\] `T\d+`/gm)];
-  const claim = read(join(base, "claim.md")).match(/machine: (\S+)/)?.[1] ?? null;
+  const claim = read(join2(base, "claim.md")).match(/machine: (\S+)/)?.[1] ?? null;
   const approved = archived || /\|\s*Proposal\s*\|\s*✅ Approved/.test(status);
   const tasksDone = tasks.filter((t) => t[1] === "x").length;
   const verified = phases.verify?.status === "done" || phases.pr?.status === "raised";
@@ -96,7 +249,9 @@ function parse(root, dir, archived, ref) {
     createdAt: createdOf(change, phases),
     phaseTimes: phaseTimesOf(phases),
     // 091 AC-7, 094 AC-5: the email on the header's Owner line, read by tokens (owner-line.ts).
-    owner: ownerFromHeader(change)
+    owner: ownerFromHeader(change),
+    ...(({ type, unknown }) => ({ type, typeUnknown: unknown }))(typeFromHeader(change)),
+    ...readReview(base, change)
   };
 }
 var REACHED = { proposal: "approved", tasks: "done", verify: "done", pr: "raised", archived: "done" };
@@ -120,8 +275,8 @@ function createdOf(change, phases) {
 }
 var numberOf = (dir) => dir.match(/^(\d{3,})-/)[1];
 var folders = (root, archived) => {
-  const p = join(root, ".specclaw/changes", archived ? "archive" : "");
-  return existsSync(p) ? readdirSync(p).filter((d) => /^\d{3,}-/.test(d)) : [];
+  const p = join2(root, ".specclaw/changes", archived ? "archive" : "");
+  return existsSync2(p) ? readdirSync2(p).filter((d) => /^\d{3,}-/.test(d)) : [];
 };
 function readSpecclaw(root, overlays = []) {
   const src = (x) => typeof x === "string" ? { dir: x, ref: x } : x;
@@ -265,12 +420,42 @@ function tickDates(root, at, path, tasks) {
   return tasks.map((t) => t.done && dated.has(t.ref) ? { ...t, doneAt: dated.get(t.ref) } : t);
 }
 
+// modules/delivery/sync/notes.ts
+var syncNotes = (records) => [...typeNotes(records), ...reviewNotes(records)];
+
+// modules/delivery/sync/push-batches.ts
+var MAX_BYTES = 1e6;
+var MAX_RECORDS = 200;
+var size = (x) => Buffer.byteLength(JSON.stringify(x));
+var withoutFindings = (r) => ({ ...r, review: r.review && { scope: r.review.scope, coveredBy: r.review.coveredBy } });
+var tooLarge = (dir) => `${dir}: review findings too large to send, so amax keeps the ones it has`;
+function splitPush(records, maxBytes = MAX_BYTES) {
+  if (size(records) <= maxBytes) return { records, reviewBatches: [], notes: [] };
+  const reviewBatches = [];
+  const big = /* @__PURE__ */ new Set();
+  let used = maxBytes;
+  for (const { commits: _, ...r } of records.filter((x) => x.review?.findings)) {
+    const bytes = size([r]);
+    if (bytes > maxBytes) {
+      big.add(r.dir);
+      continue;
+    }
+    if (used + bytes > maxBytes || reviewBatches.at(-1).length === MAX_RECORDS) {
+      reviewBatches.push([]);
+      used = 2;
+    }
+    reviewBatches.at(-1).push(r);
+    used += bytes;
+  }
+  return { records: records.map((r) => withoutFindings(r)), reviewBatches, notes: [...big].map(tooLarge) };
+}
+
 // plugins/amax/scripts/src/read-specclaw.ts
 var git2 = (cwd, ...args) => execFileSync3("git", args, { cwd, encoding: "utf8" }).trim();
 var projectOf = (root, flag) => {
   if (flag) return flag;
-  const config = join2(root, ".specclaw/config.yaml");
-  const m = existsSync2(config) ? readFileSync2(config, "utf8").match(/^amax:\s*\n\s+project:\s*["']?([A-Z][A-Z0-9]{1,9})["']?\s*$/m) : null;
+  const config = join3(root, ".specclaw/config.yaml");
+  const m = existsSync3(config) ? readFileSync3(config, "utf8").match(/^amax:\s*\n\s+project:\s*["']?([A-Z][A-Z0-9]{1,9})["']?\s*$/m) : null;
   return m?.[1] ?? null;
 };
 function payload(cwd, flag) {
@@ -280,6 +465,7 @@ function payload(cwd, flag) {
   if (git2(root, "status", "--porcelain", "--", ".specclaw")) throw new Error(".specclaw has uncommitted changes: commit them, then sync");
   const ref = git2(root, "rev-parse", "--abbrev-ref", "HEAD");
   const sha = git2(root, "rev-parse", "HEAD");
+  const records = authorsOf(root, sha, readSpecclaw({ dir: root, ref: `${ref}@${sha}` }));
   return {
     // Only the repo's normalised name is sent: a remote URL can carry a token, and amax never needs it.
     projectKey,
@@ -287,13 +473,17 @@ function payload(cwd, flag) {
     ref,
     sha,
     committedAt: git2(root, "show", "-s", "--format=%cI", "HEAD"),
-    records: authorsOf(root, sha, readSpecclaw({ dir: root, ref: `${ref}@${sha}` }))
+    records,
+    // 206 AC-2: a Type value the reader didn't recognise, and a review file it couldn't read (209), said before the push (amax ignores this field).
+    notes: syncNotes(records)
   };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const i = process.argv.indexOf("--project");
   try {
-    process.stdout.write(JSON.stringify(payload(process.cwd(), i > 0 ? process.argv[i + 1] : void 0)));
+    const sent = payload(process.cwd(), i > 0 ? process.argv[i + 1] : void 0);
+    const split = splitPush(sent.records);
+    process.stdout.write(JSON.stringify({ ...sent, ...split, notes: [...sent.notes, ...split.notes] }));
   } catch (e) {
     process.stderr.write(`${e.message}
 `);
@@ -306,5 +496,7 @@ export {
   normaliseRepo,
   payload,
   projectOf,
-  readSpecclaw
+  readSpecclaw,
+  splitPush,
+  syncNotes
 };

@@ -8,16 +8,16 @@ const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input"
 /** Elements opened in the mock's markup (before its script) that a later close skipped past, by tag and line. */
 function unclosed(html: string) {
   const body = html.slice(0, html.indexOf("<script>")).replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, " "));
-  const open: { tag: string; line: number }[] = [];
+  const open: { tag: string; at: number }[] = [];
   const skipped: string[] = [];
   for (const m of body.matchAll(/<(\/?)([a-zA-Z][\w-]*)\b[^>]*?(\/?)>/g)) {
     const [, close, name, self] = m;
     const tag = name.toLowerCase();
     if (VOID.has(tag) || self) continue;
-    if (!close) { open.push({ tag, line: body.slice(0, m.index).split("\n").length }); continue; }
+    if (!close) { open.push({ tag, at: m.index }); continue; }
     const at = open.map((o) => o.tag).lastIndexOf(tag);
     if (at < 0) continue;
-    skipped.push(...open.slice(at + 1).map((o) => `${o.tag}@${o.line}`));
+    skipped.push(...open.slice(at + 1).map((o) => `${o.tag}@${body.slice(0, o.at).split("\n").length}`));
     open.length = at;
   }
   return skipped;

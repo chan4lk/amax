@@ -5,7 +5,7 @@ import { PRIVACY_READ, privacyOverview } from "@amax/core/privacy";
 import { PinButton } from "@amax/ui";
 import { AskButton } from "../../../../components/settings/AskButton";
 import { getDb } from "../../../../lib/server";
-import { getViewer } from "../../../../lib/viewer";
+import { pageViewer } from "../../../../lib/page-viewer";
 import { ctxFor } from "../../../../lib/admin/tool";
 import { country, plural } from "./format";
 import { PurgedCard } from "./PurgedCard";
@@ -22,7 +22,7 @@ const Search = z.object({ entity: z.uuid().optional().catch(undefined) });
 const OVERVIEW = { label: "Data retention", tool: "retention_overview", args: {} };
 
 export default async function RetentionPage({ searchParams }: { searchParams: Promise<Record<string, string | string[]>> }) {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   if (!viewer || !getDb() || !can(viewer, PRIVACY_READ)) notFound();
   const q = Search.parse(Object.fromEntries(Object.entries(await searchParams).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])));
   const s = await privacyOverview(ctxFor(viewer, "ui"), { entityId: q.entity });

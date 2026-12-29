@@ -6,7 +6,7 @@ import { PinButton } from "@amax/ui";
 import { AskButton } from "../../../../components/settings/AskButton";
 import { GitHubAppCard, type GitHubAppStatus } from "../../../../components/settings/GitHubAppCard";
 import { getDb, toolRegistry } from "../../../../lib/server";
-import { getViewer } from "../../../../lib/viewer";
+import { pageViewer } from "../../../../lib/page-viewer";
 import "../settings.css";
 
 export const metadata = { title: "Integrations" };
@@ -16,7 +16,7 @@ const CLIENTS = { label: "Connected clients", tool: "list_mcp_clients", args: {}
 
 // Chat-first (047): revoking a client is an "Ask amax" chip; chat confirms revoke_mcp_client.
 export default async function IntegrationsPage() {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   if (!viewer || !can(viewer, "mcp:client:read")) notFound();
   const tools = toolCatalogue(toolRegistry(), viewer.tenantId);
   const clients = await connectedClients(getDb()!, viewer.tenantId);

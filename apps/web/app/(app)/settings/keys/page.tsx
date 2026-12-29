@@ -4,7 +4,7 @@ import { listCredentials } from "@amax/core/secrets";
 import { PinButton } from "@amax/ui";
 import { AskButton } from "../../../../components/settings/AskButton";
 import { getDb } from "../../../../lib/server";
-import { getViewer } from "../../../../lib/viewer";
+import { pageViewer } from "../../../../lib/page-viewer";
 import { Sprite } from "./Art";
 import { adminContext } from "./context";
 import { lede } from "./format";
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 const ALL = { label: "Connections and keys", tool: "list_secrets", args: {} };
 
 async function load() {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   if (!viewer || !getDb()) notFound();
   try {
     return await listCredentials(adminContext(viewer));

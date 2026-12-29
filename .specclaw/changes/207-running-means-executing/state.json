@@ -1,0 +1,10 @@
+{
+  "change": "207-running-means-executing",
+  "phase": "verify",
+  "branch": "",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-15T13:56:14Z"},
+    "tasks": {"status":"done","at":"2026-12-15T13:58:48Z"},
+    "verify": {"status":"done","at":"2026-12-15T15:20:26Z"}
+  }
+}

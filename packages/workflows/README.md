@@ -46,6 +46,10 @@ Rules:
 
 `/settings/workflows` (Admin): schedules with their zone, last and next run, and an on/off switch (a disabled schedule creates no runs); the Runs list with steps, waits, retries, tool calls, cost and who the run acts for; pause, resume, cancel and retry, each audited (`workflows.run.*`, `workflows.schedule.*`).
 
+Shown status (207): screens and tools show `RunView.shown`, worked out on read by `runShown` in `src/views.ts`, not the stored `status`. On Postgres a held lease means the run is executing, even when a woken run is still stored as `sleeping` or `waiting`. **Stalled** means the lease ran out more than 10 minutes ago, or a running run has been due that long and no worker took it. The 10 minutes is `STALLED_AFTER_MINUTES` in `@amax/core`. A lease lasts 5 minutes, so a killed worker's run shows Stalled up to 15 minutes later. Retry works on a stalled Postgres-engine run and keeps its completed steps; a run launched on Temporal never shows Stalled, because its worker health is Temporal's own.
+
+Each tick records its start in `core.scheduler_tick`. With none for 10 minutes, the Overview (for `workflows:admin`) and `/settings/workflows` say "Scheduler not running" (`get_scheduler_status`).
+
 Retention: `workflowsRetention` (032 entries) and the daily `workflows.prune` job: finished runs after a year, signals after 30 days.
 
 ## Tests

@@ -1,0 +1,79 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 1
+ },
+ "escalated": [],
+ "files": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/layout.tsx",
+  "apps/web/tests/e2e/admin.spec.ts",
+  "apps/web/tests/e2e/auth.spec.ts",
+  "apps/web/tests/e2e/delivery.spec.ts",
+  "apps/web/tests/e2e/known-issues.spec.ts",
+  "apps/web/tests/e2e/pins.spec.ts",
+  "apps/web/tests/e2e/release-note.spec.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "apps/web/app/(app)/layout.tsx",
+   "fp": "b116da6873d0",
+   "in_delta": true,
+   "line": 19,
+   "message": "The ended-session check lives only in the shared layout, so it covers full page loads but not client-side navigation. Next's own guide (node_modules/next/dist/docs/01-app/02-guides/authentication.md, 'Layouts and auth checks') says layouts don't re-render on navigation, so the session isn't checked on each route change. The Shell navigates with next/link. The proxy trusts the cookie for up to 60 s (REVALIDATE_MS in packages/auth/src/authjs.ts:23), so the page segment renders with viewer = null. The (app) pages treat that as the guest preview, which breaks AC-4 ('The guest preview shows only without a database'). Fix: put the redirect in one shared helper, e.g. a page-level viewer function that redirects when authEnabled() and there is no viewer. Call it from the (app) pages, including [module]/[[...path]]/page.tsx, page.tsx, settings/*, operations and suggestions, as well as the layout. Extend the auth spec, which only covers page.goto, with a nav-link click after the session is revoked.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "A signed-in user has /delivery open. Their session is revoked server-side (an admin deactivates them, or it expires) less than 60 s after the token was last checked. They click a next/link rail entry such as Releases. The proxy lets the RSC request through and the layout is not re-rendered. ReleasesPage gets viewer = null and shows the guest 'Releases' + SignInFirst screen inside the signed-in shell, instead of going to /signin.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "apps/web/app/(app)/layout.tsx",
+   "fp": "90dbeb753863",
+   "in_delta": true,
+   "line": 19,
+   "message": "The redirect drops the page the user was heading to. The proxy's gate() (packages/auth/src/gate.ts:22) and the GitHub callback both send signed-out visitors to /signin?next=<path>, but this path sends a bare /signin. Fix: do the redirect where the path is known (the page or a shared helper), or pass the path in a request header from the proxy, and set next the way gate() does.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "A browser with a cookie whose session has ended opens /delivery/releases/HRI/v1.2. It lands on /signin with no next, and after signing in the user goes to the default page instead of the release. The same visit without the cookie returns to the release.",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "head": "3c278e8f1a1ef41b298c311bedf4759da2fe0072",
+ "impact": [
+  "apps/web/tests/admin/workflows-207.test.ts",
+  "modules/delivery/server/release-note-file.ts",
+  "modules/delivery/templates/build.mjs",
+  "modules/delivery/tests/note-db-210.ts",
+  "modules/delivery/tests/release-note-158.test.ts",
+  "modules/delivery/tests/release-note-bugfixes-206.test.ts",
+  "modules/delivery/tests/release-note-days-158.test.ts",
+  "modules/delivery/tests/release-note-scope-205.test.ts",
+  "packages/core/src/jobs.ts",
+  "packages/core/src/scheduler-status.ts",
+  "packages/core/src/server.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 60149,
+ "round": 1,
+ "since": null,
+ "status": "open",
+ "system_chars": 46735,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1798553098,
+ "ts_start": 1798553019
+}

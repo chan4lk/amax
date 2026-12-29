@@ -1,0 +1,127 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 4,
+  "minor": 0
+ },
+ "escalated": [
+  "8e9187a6a6f7",
+  "2b142c0a0b11",
+  "4613ec69149b"
+ ],
+ "files": [
+  "modules/delivery/README.md",
+  "modules/delivery/server/finding-wording.ts",
+  "modules/delivery/server/known-issues.ts",
+  "modules/delivery/server/readiness.ts",
+  "modules/delivery/tests/finding-wording-210.test.ts",
+  "modules/delivery/tests/known-issues-210.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/server/finding-wording.ts",
+   "fp": "8e9187a6a6f7",
+   "in_delta": true,
+   "line": 28,
+   "message": "This round's B6 fix keeps a withdrawn cover's open blocker and major findings in the release note. `refusalOf` still refuses any wording change for a finding on a withdrawn proposal (`f.withdrawn ? `${f.proposalKey} was withdrawn``), and that check runs before the new closed-finding clear exception. So a known issue the note now prints can never get customer wording. If it had wording before the withdrawal, that wording can't be corrected or cleared either. The fix updated the reader but not the second rule about which findings belong in a note. Fix: refuse wording on a withdrawn proposal's finding only when no release proposal is covered by it, or always allow clearing to null as well as setting wording on a cover the note still prints. Also update the README line that refuses wording 'for a ... withdrawn finding'. Add the withdrawn-cover row to the wording test.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "FLT-560 is withdrawn and covers FLT-561, which is in v2.0.0. The v2.0.0 note lists FLT-560-F1 as a known issue. `word_finding {finding: 'FLT-560-F1', wording: 'Exports may be slow'}` is refused with 'FLT-560 was withdrawn', so the note can only print 'A major issue in <withdrawn proposal's title>'. Wording set before the withdrawal stays printed and `word_finding \u2026 wording: null` is refused.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/server/finding-wording.ts",
+   "fp": "2b142c0a0b11",
+   "in_delta": true,
+   "line": 16,
+   "message": "The path check now catches a one-character stem only when the extension has at least two characters (`[\\w-]\\.(?=\u2026)[A-Za-z0-9]{2,6}`). One-letter stems with one-letter extensions still get through: `a.c`, `x.h`, `m.R`, `b.d`. These are common C, C header and R file names, and the previous finding asked for one-character stems as a class. The leading-dot branch requires a letter after the dot, so a leading-dot token that starts with a digit (` .7z`) also gets through. Accepted wording is printed word for word in customer notes (AC-3). Fix: refuse `\\b[\\w-]\\.[A-Za-z]\\b` unless the whole token is one of the abbreviations the ALLOWED list needs (e.g., i.e., a.m., p.m.). Add `a.c`, `x.h` and ` .7z` to REFUSED.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "`word_finding {wording: 'Export fails in a.c'}` is accepted, and the PROD note prints 'Export fails in a.c'.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/server/known-issues.ts",
+   "fp": "b18fc1f59f81",
+   "in_delta": true,
+   "line": 22,
+   "message": "`live` writes two rules again in SQL. The first is which environment counts as UAT or Prod, which `categoriesOf` in release-tracking.ts:103 already decides (`lower(name)==='uat'` or `isProd`). The second is which deployment is live, which `liveDeployments` in release-note.ts:29 already decides (not voided and not unsuccessful). The note's own UAT/Prod gating uses the TS copies and carrying uses this SQL copy, so a change to either side makes them disagree. Fix: derive the SQL from one shared definition (for example export the category names and build both from it), or compute carrying from the same release history and `noteDeployments`.",
+   "original_severity": "major",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "Suppose `categoriesOf` is later widened so a 'Staging' environment serves UAT. The UAT note for a release deployed to Staging is offered, but that release's open findings are never carried into later notes, because `live` still checks for the name 'uat'.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/server/known-issues.ts",
+   "fp": "4613ec69149b",
+   "in_delta": true,
+   "line": 31,
+   "message": "Cover findings are only collected for proposals in the release being read (`p.release_id = ${releaseId}`). The covered-by proposals of earlier releases that carry are never expanded. So an issue that an earlier UAT/Prod release listed through its cover is not carried into later notes, even though its open findings are carried. This breaks the README rule that issues still open on earlier releases are carried. Fix: expand covers for every release in `w`, with that release's `here`/`version`, keeping `distinct` and the own-exclusion. Add a test row where the covered proposal sits in the earlier deployed release.",
+   "original_severity": "major",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "v1.0.0 holds FLT-521 (covered by 520, which is in no release) and is deployed to UAT. 520-F1 is open. The v1.0.0 note lists FLT-520-F1, but the v2.0.0 note does not list it as carried from v1.0.0, and it may print 'No known blocker or major issues'.",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "5c5850c55a951e2435d90ae5da181030d46f8cca",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "0eac924cf539329c0a4a7b4e1e365a49cc0b714b",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/settings/api/ApiTickets.tsx",
+  "apps/web/app/(app)/settings/api/format.ts",
+  "apps/web/app/(app)/settings/page.tsx",
+  "apps/web/components/chat/CardForm.tsx",
+  "apps/web/components/chat/Chat.tsx",
+  "apps/web/components/chat/FormConfirm.tsx",
+  "apps/web/components/chat/ReplyExtras.tsx",
+  "apps/web/components/chat/form-values.ts",
+  "apps/web/components/marketing/Bands.tsx",
+  "apps/web/components/marketing/Closing.tsx",
+  "apps/web/components/marketing/Queue.tsx",
+  "apps/web/components/marketing/areas.ts",
+  "apps/web/components/marketing/copy.ts",
+  "apps/web/components/overview/OverviewSkeleton.tsx",
+  "apps/web/components/shell/SessionWatch.tsx",
+  "apps/web/tests/card-form-106.test.ts",
+  "modules/delivery/mcp.ts",
+  "modules/helpdesk/ui/HelpdeskPage.tsx",
+  "modules/presales/ui/StageSteps.tsx"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 73352,
+ "round": 3,
+ "since": "7bcf8af04d",
+ "status": "escalate",
+ "system_chars": 44283,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797508162,
+ "ts_start": 1797508004
+}

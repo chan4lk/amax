@@ -4,7 +4,7 @@ import { contextForViewer, type Viewer } from "@amax/auth";
 import { ToolError } from "@amax/mcp";
 import { acceptSuggestion, dismissSuggestion, querySuggestion } from "./decide";
 import { getSuggestion, listSuggestions, type SuggestionView } from "./read";
-import { agentJobs, suggestionRun } from "./runs";
+import { agentJobs, listRunningAgents, suggestionRun } from "./runs";
 import { createSuggestion, DECIDE, READ, SUGGEST, SuggestionInput } from "./store";
 import { undoSuggestion } from "./undo";
 
@@ -53,6 +53,8 @@ export const agentsTools: McpToolDef[] = [
   tool({ ...read, pin: { id: "id", of: ((r: { suggestionId: string } | null) => (r ? { id: r.suggestionId, label: `Agent run for suggestion ${r.suggestionId.slice(0, 8)}` } : null)) as never }, name: "get_agent_suggestion_run",
     description: "The agent run behind a suggestion: its input, tool calls, output and cost; classified fields masked.", input: id, run: (v, a) => suggestionRun(v, a.id).then(found(a.id)) }),
   tool({ ...read, pin: "view", name: "list_agent_jobs", description: "Recurring agent jobs that make suggestions, whether each is on, and its last and next run. Switch one with set_schedule_enabled.", input: z.object({}), run: (v) => agentJobs(v) }),
+  tool({ ...read, pin: "view", name: "list_running_agents", description: "Agent runs executing now (running) or stuck because their worker stopped (stalled): title, start time and who each acts for. Not the schedules that are switched on: those are list_agent_jobs.",
+    input: z.object({ status: z.enum(["running", "stalled"]).optional() }), run: async (v, a) => (await listRunningAgents(v)).filter((r) => !a.status || r.shown === a.status) }),
   tool({ name: "suggest_change", description: "Propose a change as an agent: stored as a suggestion for a person to accept, query or dismiss. Nothing changes until they accept it.", scope: "write", permission: SUGGEST,
     input: SuggestionInput.omit({ runId: true }), service: createSuggestion, run: (v, a, s) => createSuggestion(contextForViewer(v, s), a) }),
   decide("accept_agent_suggestion", "Accept an agent suggestion: runs its change. A sensitive one needs someone other than the person the agent acted for; an irreversible one needs two different people.", id, acceptSuggestion),

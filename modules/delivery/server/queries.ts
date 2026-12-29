@@ -4,7 +4,7 @@ import { BY_AGENT, BY_PERSON } from "./closed-by";
 import { withTenant, type Tx } from "@amax/db";
 import { can, type Viewer } from "@amax/auth";
 import { ForbiddenError, getRuntime } from "@amax/core/server";
-import type { Phase } from "../contracts";
+import type { Phase, ProposalType } from "../contracts";
 import { invalid } from "./refusal";
 import { namesFor } from "./who";
 import { releaseDay } from "./release-status";
@@ -60,6 +60,8 @@ export type ProposalRow = {
   /** 104 AC-9: hours on live entries named for it in weeks not yet approved; Time keeps it current (AC-10). */
   waitingHours: number;
   ownerName: string | null; ownerUserId: string | null; description: string | null; withdrawn: boolean; agent: string | null; projectKey: string; projectName: string; projectColor: string;
+  /** 206 AC-7: feature or fix, and whether a person set it (a sync then leaves it). */
+  type: ProposalType; typeSetByPerson: boolean;
   release: string | null; shippedTo: string | null; shippedStatus: string | null; inProd: boolean; source: string | null; meta: Record<string, unknown>; createdAt: string | null; updatedAt: string | null;
 };
 
@@ -67,7 +69,7 @@ const proposal = (r: Record<string, unknown>): ProposalRow => ({
   id: r.id as string, key: r.key as string, title: r.title as string, phase: r.phase as Phase, tasksDone: Number(r.tasks_done), tasksTotal: Number(r.tasks_total),
   hours: Number(r.hours), estimateHours: num(r.estimate_hours), waitingHours: Number(r.waiting_hours ?? 0), ownerName: ((r.owner_shown ?? r.owner_name) as string | null) ?? null,
   ownerUserId: (r.owner_user_id as string | null) ?? null, description: (r.description as string | null) ?? null,
-  withdrawn: isWithdrawn(r), agent: (r.agent as string | null) ?? null,
+  withdrawn: isWithdrawn(r), agent: (r.agent as string | null) ?? null, type: (r.type as ProposalType | undefined) ?? "feature", typeSetByPerson: r.type_set_by_person === true,
   projectKey: r.project_key as string, projectName: r.project_name as string, projectColor: r.project_color as string,
   release: (r.version as string | null) ?? null, shippedTo: (r.shipped_to as string | null) ?? null, shippedStatus: (r.shipped_status as string | null) ?? null, inProd: r.in_prod === true,
   source: (r.source as string | null) ?? null, meta: (r.meta as Record<string, unknown>) ?? {}, createdAt: iso(r.created_at), updatedAt: iso(r.updated_at),
@@ -278,12 +280,12 @@ export function stageColumns(releases: ReleaseRow[]): string[] {
   return out;
 }
 
-export type EnvironmentRow = { id: string; name: string; position: number; isProd: boolean; deployments: number; createdAt: string | null };
+export type EnvironmentRow = { id: string; name: string; position: number; isProd: boolean; url: string | null; deployments: number; createdAt: string | null };
 
 export const listEnvironments = (v: Viewer, projectKey: string) =>
-  read(v, async (tx) => (await tx.execute(sql`select e.id, e.name, e.position, e.is_prod, e.created_at, (select count(*)::int from delivery.deployment d where d.environment_id = e.id) as deployments
+  read(v, async (tx) => (await tx.execute(sql`select e.id, e.name, e.position, e.is_prod, e.url, e.created_at, (select count(*)::int from delivery.deployment d where d.environment_id = e.id) as deployments
     from delivery.environment e join delivery.project p on p.id = e.project_id where p.key = ${projectKey} order by e.position`))
-    .map((e): EnvironmentRow => ({ id: e.id as string, name: e.name as string, position: Number(e.position), isProd: Boolean(e.is_prod), deployments: Number(e.deployments), createdAt: iso(e.created_at) })));
+    .map((e): EnvironmentRow => ({ id: e.id as string, name: e.name as string, position: Number(e.position), isProd: Boolean(e.is_prod), url: (e.url as string | null) ?? null, deployments: Number(e.deployments), createdAt: iso(e.created_at) })));
 
 export type DeploymentRow = { id: string; environment: string; status: string; at: string; note: string | null; run: string | null; recordedBy: string; voidedAt: string | null; voidReason: string | null };
 
@@ -330,8 +332,11 @@ export const getRelease = (v: Viewer, projectKey: string | undefined, version: s
     const history = (await tx.execute(sql`select d.*, e.name as env from delivery.deployment d join delivery.environment e on e.id = d.environment_id where d.release_id = ${r.id} order by d.at desc`))
       .map((d): DeploymentRow => ({ id: d.id as string, environment: d.env as string, status: d.status as string, at: new Date(d.at as string).toISOString(), note: (d.note as string | null) ?? null, run: (d.pipeline_run as string | null) ?? null,
         recordedBy: d.recorded_by as string, voidedAt: d.voided_at ? new Date(d.voided_at as string).toISOString() : null, voidReason: (d.void_reason as string | null) ?? null }));
-    const proposals = (await tx.execute(sql`select id, key, title, phase, release_id = ${r.id} as included from delivery.proposal where project_id = ${r.pid} order by key`))
-      .map((p) => ({ id: p.id as string, key: p.key as string, title: p.title as string, phase: p.phase as Phase, included: Boolean(p.included) }));
+    const proposals = (await tx.execute(sql`select id, key, title, phase, release_id = ${r.id} as included, ${withdrawnIn("delivery.proposal")} as withdrawn, meta->>'sha' as sha,
+        type, meta->>'pr' as pr
+      from delivery.proposal where project_id = ${r.pid} order by key`))
+      .map((p) => ({ id: p.id as string, key: p.key as string, title: p.title as string, phase: p.phase as Phase, included: Boolean(p.included),
+        withdrawn: Boolean(p.withdrawn), sha: (p.sha as string | null) ?? null, type: p.type as ProposalType, pr: (p.pr as string | null) ?? null }));
     const statusHistory = (await tx.execute(sql`select id, from_status, to_status, at, source, deployment_id, changed_by from delivery.release_status_history where release_id = ${r.id} order by at`))
       .map((h) => ({ id: h.id as string, from: (h.from_status as string | null) ?? null, to: h.to_status as string, at: iso(h.at), source: h.source as string, deploymentId: (h.deployment_id as string | null) ?? null, by: h.changed_by as string }));
     const named = await namesFor(tx, [...history.map((d) => d.recordedBy), ...statusHistory.map((h) => h.by)]);

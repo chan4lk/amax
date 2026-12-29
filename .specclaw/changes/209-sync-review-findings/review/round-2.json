@@ -1,0 +1,122 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 3
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/server/review-input.ts",
+  "modules/delivery/sync/review-findings.ts",
+  "modules/delivery/tests/review-findings-209.test.ts",
+  "modules/delivery/ui/ProposalPage.tsx",
+  "plugins/amax/scripts/read-specclaw.mjs"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/sync/review-findings.ts",
+   "fp": "92b2b0bb107e",
+   "in_delta": true,
+   "line": 73,
+   "message": "The fix validates the findings against ReviewInput, but both fallback paths (line 68 and line 73) return the bare `line` from `reviewLine()` without checking it. `reviewLine` captures `coveredBy` with `\\d{3,6}-[\\w-]+`, which has no length limit. ReviewInput only accepts `[\\w-]{1,100}` after the number. When the header's covered-by name is too long, the final safeParse fails, and the fallback sends that same invalid `line` anyway. sync_specclaw's zod input then rejects the whole call, so no change in the repo syncs. That is the failure the previous finding asked to confine to one change. Fix: parse `line` itself, or check `ReviewInput.pick({scope,coveredBy})` in `reviewLine`, and treat a header that fails as `reviewUnreadable` with a null coveredBy. Alternatively, cap the regex at `{1,100}` so both use one rule. Add that header to the AC4 table.",
+   "original_severity": "major",
+   "pass": "design",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "change.md header `**Review:** covered-by 123-` followed by a 120-character slug \u2192 readReview returns `{ review: { scope: 'covered-by', coveredBy: <124 chars> }, reviewUnreadable: 'its review files' }` \u2192 push sends it \u2192 ReviewInput rejects `coveredBy` \u2192 the whole sync_specclaw call fails for every change",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/server/review-input.ts",
+   "fp": "27d12a385fea",
+   "in_delta": true,
+   "line": 22,
+   "message": "`RoundFile` sets its own limits for `class` (max 40) and `file` (max 500) instead of reusing the constants that `FindingInput` uses. If one copy changes, the round-file check and the final `ReviewInput` check stop agreeing. The note would then say 'its review files' instead of naming the bad round file. Fix: pull `cls` and `file` out as shared constants, like `fp` and `severity`.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B4",
+   "scenario": "Someone raises FindingInput's class limit to 60 but leaves RoundFile at 40 \u2192 a round with a 50-character class is wrongly marked unreadable.",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/server/review-input.ts",
+   "fp": "0eb08c315f76",
+   "in_delta": true,
+   "line": 22,
+   "message": "`RoundFile` requires `message: min(1)`, but `shortText` was written to turn an empty message into 'The review gave no description.'. Now a single finding with an empty message marks the change's whole review as unreadable and freezes its stored findings, and the `shortText` fallback can no longer run for round files. Either accept an empty or missing message and keep the fallback, or delete the fallback. Don't keep both.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B6",
+   "scenario": "round-2.json has a finding with `message: \"\"` \u2192 the change shows 'review/round-2.json can't be read' and all its findings stay stale, though the round could have been synced with the default text.",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "plugins/amax/scripts/read-specclaw.mjs",
+   "fp": "764e07f82564",
+   "in_delta": true,
+   "line": 1,
+   "message": "`sync/review-findings.ts` now imports `../server/review-input`, so the generated plugin script bundles all of zod 4, including every locale (about 20k added lines). All the plugin needs is the round-file and ReviewInput limits. Fix: mark zod as external in the plugin build, or tree-shake it (import only the schema builders the file uses and drop the locales), so the script the plugin ships stays small and reviewable.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B11",
+   "scenario": "The generated plugin script goes from about 300 lines to about 20k, and most of that is zod locale tables the sync never runs.",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "bb68bdd8738a6f7c2963b920f7e16a667407e4f4",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "bf77ec319b43129d3b8477fd85ccc384f8e16290",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/settings/api/Art.tsx",
+  "apps/web/app/(app)/settings/api/format.ts",
+  "apps/web/app/(app)/settings/audit/AuditTickets.tsx",
+  "apps/web/app/(app)/settings/audit/format.ts",
+  "apps/web/app/(app)/settings/backups/Art.tsx",
+  "apps/web/app/(app)/settings/backups/BackupTickets.tsx",
+  "apps/web/app/(app)/settings/backups/format.ts",
+  "apps/web/app/(app)/settings/keys/Art.tsx",
+  "apps/web/app/(app)/settings/keys/KeyTickets.tsx",
+  "apps/web/app/(app)/settings/keys/keys.css",
+  "apps/web/app/(app)/settings/retention/RetentionTickets.tsx",
+  "apps/web/app/icon.svg",
+  "apps/web/components/chat/Chat.tsx",
+  "apps/web/components/chat/CopyValue.tsx",
+  "apps/web/components/chat/History.tsx",
+  "apps/web/components/overview/ActivityFeed.tsx",
+  "apps/web/components/overview/ChartPoints.tsx",
+  "apps/web/components/overview/SeriesChart.tsx",
+  "apps/web/components/overview/ShareDonut.tsx"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 364966,
+ "round": 2,
+ "since": "bb68bdd8",
+ "status": "open",
+ "system_chars": 44412,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797395147,
+ "ts_start": 1797395025
+}

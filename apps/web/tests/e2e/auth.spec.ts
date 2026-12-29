@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import postgres from "postgres";
 
 async function signInAs(page: Page, email: string) {
   await page.goto("/delivery");
@@ -44,6 +45,31 @@ test("AC5 non-admins get no View as, and nav shows only screens their roles allo
   await expect(page).toHaveURL(/\/signin/);
   await page.goto("/delivery");
   await expect(page).toHaveURL(/\/signin/);
+});
+
+test("214 AC-4 a cookie that outlives its session leads to sign-in, not the guest preview", async ({ page, context }) => {
+  await signInAs(page, "nimal@lumenlabs.test");
+  await expect(page).toHaveURL(/\/delivery$/);
+  const before = await context.cookies();
+  await page.getByRole("button", { name: /Nimal Silva, Engineer, profile menu/ }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/signin/);
+  for (const path of ["/", "/delivery", "/suggestions", "/time/my/2026-W42?from=mail"]) {
+    await context.addCookies(before);
+    await page.goto(path);
+    await expect(page).toHaveURL(path === "/" ? /\/signin$/ : (u) => u.pathname === "/signin" && u.searchParams.get("next") === path);
+    await expect(page.getByLabel("Demo user (fixtures only)")).toBeVisible();
+  }
+});
+
+test("214 AC-4 a link followed after the session has ended leads to sign-in too, though the layout doesn't render again", async ({ page }) => {
+  await signInAs(page, "nimal@lumenlabs.test");
+  await expect(page).toHaveURL(/\/delivery$/);
+  const db = postgres(Object.assign(new URL(process.env.DATABASE_MIGRATE_URL ?? "postgres://amax:amax@127.0.0.1:5440/amax"), { pathname: `/${process.env.E2E_DB ?? "amax_e2e"}` }).toString(), { max: 1, onnotice: () => {} });
+  await db`update auth.session set revoked_at = now() where revoked_at is null and user_id = (select id from auth.user where email = 'nimal@lumenlabs.test')`;
+  await db.end();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Proposals" }).click();
+  await expect(page).toHaveURL((u) => u.pathname === "/signin" && u.searchParams.get("next") === "/delivery/proposals");
 });
 
 test("AC1 a deactivated user (a leaver) can't sign in", async ({ page }) => {

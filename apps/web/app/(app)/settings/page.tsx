@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { PinButton } from "@amax/ui";
 import { settingsStatus, type Area } from "../../../lib/admin";
 import { adminDeps, getDb } from "../../../lib/server";
-import { getViewer } from "../../../lib/viewer";
+import { pageViewer } from "../../../lib/page-viewer";
 import "./settings.css";
 import "./hub.css";
 
@@ -29,7 +29,7 @@ function HubCard({ a }: { a: Area }) {
 
 // The Settings hub (047 AC-1): every admin screen, what needs attention first.
 export default async function SettingsHub() {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   if (!viewer || !getDb()) notFound();
   const areas = await settingsStatus(adminDeps, viewer);
   if (!areas.length) notFound();

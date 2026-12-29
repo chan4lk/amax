@@ -25,7 +25,7 @@ const ADMIN_ONLY = [
   "list_secrets", "get_secret_meta", "put_secret", "rotate_secret", "revoke_secret",
   "list_mcp_clients", "get_mcp_client", "list_mcp_tools", "get_mcp_tool", "revoke_mcp_client",
   "get_ai_policy", "set_ai_policy",
-  "list_schedules", "get_schedule", "list_workflow_runs", "get_workflow_run", "control_workflow_run", "set_schedule_enabled", "set_entity_zone",
+  "list_schedules", "get_schedule", "list_workflow_runs", "get_workflow_run", "control_workflow_run", "set_schedule_enabled", "set_entity_zone", "get_scheduler_status", "list_stalled_jobs",
   "list_api_credentials", "get_api_credential", "create_api_credential", "rotate_api_credential", "revoke_api_credential",
   "get_api_overview", "list_webhooks", "get_webhook", "subscribe_webhook", "unsubscribe_webhook", "resume_webhook",
 ];

@@ -5,7 +5,7 @@ import { AI_USAGE_READ, usageViewer } from "@amax/ai/usage-tool";
 import { can } from "@amax/auth";
 import { PinButton, Ticket, type TicketTone } from "@amax/ui";
 import { getDb } from "../../../../../lib/server";
-import { getViewer } from "../../../../../lib/viewer";
+import { pageViewer } from "../../../../../lib/page-viewer";
 import { CostChart } from "./CostChart";
 import { UsageFilters } from "./UsageFilters";
 import { UsageTables } from "./UsageTables";
@@ -40,7 +40,7 @@ function costText(u: AiUsage) {
 type TicketRow = { tone: TicketTone; label: string; value: string; note: string; hidden?: boolean };
 
 export default async function AiUsagePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   if (!viewer || !can(viewer, AI_USAGE_READ)) notFound();
   const now = new Date();
   const sp = await searchParams;

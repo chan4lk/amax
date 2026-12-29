@@ -1,3 +1,4 @@
+import { withRun } from "@amax/core/server";
 import { errorText, isRetryable } from "./errors";
 import type { Json, ResolvedStepOptions, StepContext, ToolCall } from "./types";
 
@@ -36,7 +37,7 @@ export async function executeStep(fn: (ctx: StepContext) => Promise<unknown>, op
     }, { once: true });
   });
   try {
-    const result = toJson(await Promise.race([fn(ctx), timeout]));
+    const result = toJson(await Promise.race([withRun(id.runId, () => fn(ctx)), timeout]));
     return { ok: true, result, toolCalls, costUsd };
   } catch (e) {
     return { ok: false, error: errorText(e), retryable: isRetryable(e), toolCalls, costUsd };

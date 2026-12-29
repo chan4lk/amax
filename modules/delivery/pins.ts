@@ -19,7 +19,12 @@ export const projectPin = (p: { id: string; name: string }): PinRef => ({ label:
 export const metricsPin = (label: string, project?: { key: string; name: string }): PinRef =>
   ({ label: project ? `${project.name} ${label.toLowerCase()}` : label, tool: "get_proposal_metrics", args: project ? { projectKey: project.key } : {} });
 export const proposalPin = (p: Proposal): PinRef => ({ label: `${p.key} ${p.title}`, tool: "get_proposal", args: { proposalId: p.id } });
+/** 210 review round 1: the release page's Known issues card, a view read by list_known_issues. */
+export const knownIssuesPin = (r: Release): PinRef => ({ label: `${r.projectName} ${r.version} · known issues`, tool: "list_known_issues", args: { releaseId: r.id } });
 export const releasePin = (r: Release): PinRef => ({ label: `${r.projectName} ${r.version}`, tool: "get_release", args: { releaseId: r.id } });
+/** 205 review round 2: the "Verified, not in any release" card is the project's list, a view read by list_unattributed_proposals. */
+export const unattributedPin = (r: Pick<Release, "projectKey" | "projectName">): PinRef =>
+  ({ label: `${r.projectName} · verified, not in any release`, tool: "list_unattributed_proposals", args: { projectKey: r.projectKey } });
 type Note = { release: Release & { createdAt?: string | null }; env: string; offered: boolean; download: string | null } | null;
 const noteLabel = (n: NonNullable<Note>) => `${n.env} release note · ${n.release.projectName} ${n.release.version}`;
 // 159 AC-1, AC-4: a release note answer offers the release's pin, and when the note is offered, its download and the
@@ -49,6 +54,10 @@ export const stagePin = (projectKey: string, version: string, s: { environment: 
 export const eventPin = (e: { proposalId: string; key: string; line: string; text: string }): PinRef =>
   ({ label: `${e.key} ${e.text}`, tool: "get_proposal_event", args: { proposalId: e.proposalId, line: e.line } });
 
+type Finding = { id: string; ref: string; severity: string };
+export const findingPin = (f: Pick<Finding, "id" | "ref" | "severity">): PinRef => ({ label: `${f.ref} ${f.severity} finding`, tool: "get_finding", args: { findingId: f.id } });
+export const findingsPin = (r: { proposalId: string; key: string }): PinRef => ({ label: `${r.key} review findings`, tool: "list_findings", args: { proposalId: r.proposalId } });
+
 type Push = { id: string; projectKey: string; sha: string; outcome: string; at: string };
 export const repoSyncPin = (p: { id: string; key: string }): PinRef => ({ label: `${p.key} repo sync`, tool: "get_repo_sync", args: { projectId: p.id } });
 /** 081 amendment 11 (AC-99): one task of a proposal, by its id. */
@@ -67,6 +76,7 @@ export const pinOf = {
   project: (r: { project: { id: string; name: string } } | null) => pinned(projectPin)(r?.project),
   proposal: pinned(proposalPin),
   task: pinned(taskPin),
+  finding: pinned(findingPin),
   release: pinned(releasePin),
   note: (n: Note) => (n ? { id: n.release.id, label: noteLabel(n), createdAt: n.release.createdAt ?? null } : null),
   history: pinned(historyPin),

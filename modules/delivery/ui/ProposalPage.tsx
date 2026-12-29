@@ -6,7 +6,11 @@ import { eventPin, projectPin, proposalPin, taskPin } from "../pins";
 import { Markdown } from "./Markdown";
 import { proposalDetail, type EventKind, type ProposalDetail } from "../server/proposal-detail";
 import { hasNoOwner, needsOwner, ownerLabel } from "../server/readiness";
+import { prNumber } from "../server/pull-request";
+import { listFindings } from "../server/findings";
+import { CLOSE } from "../server/finding-state";
 import { AskButton } from "./AskButton";
+import { FindingsCard } from "./FindingsCard";
 import { timeBand } from "./band";
 import { COLOR, day } from "./parts";
 import { ProposalActions } from "./ProposalActions";
@@ -24,13 +28,18 @@ const withdrawnBecause = (r: string | null) => {
 
 // 081 amendment 4 (revised 2026-11-04, the client): who and when, as labelled facts with the names and dates set off,
 // rather than one run-on sentence.
-function Facts({ p }: { p: ProposalDetail }) {
+// 206 AC-7: where the type came from. A person's choice wins over the repo's Type line until they change it again.
+const typeSource = (p: ProposalDetail) =>
+  p.typeSetByPerson ? `set by ${p.typeSetBy ?? "a person"}` : p.source === "specclaw" ? "from its repo" : "the default for a proposal made by hand";
+
+function Facts({ p, typeAsk }: { p: ProposalDetail; typeAsk: ReactNode }) {
   const made = p.source === "specclaw" ? "Synced" : "Made by hand";
   return (
     <dl className="dv-facts">
       <div className="pinnable"><dt>Project</dt><dd><span className="dot" style={{ background: COLOR[p.projectColor] }} /><a href={projectHref(p.project.key)}>{p.project.name}</a><PinButton inline pin={projectPin(p.project)} /></dd></div>
       <div><dt>Owner</dt><dd>{needsOwner(p) ? <span className="chip warn">{ownerLabel(p)}</span> : hasNoOwner(p) ? <span className="muted">{ownerLabel(p)}</span> : <b>{ownerLabel(p)}</b>}</dd></div>
       <div><dt>{made}</dt><dd>{p.createdAt ? <b><time dateTime={p.createdAt}>{day(p.createdAt)}</time></b> : "–"}{p.source === "specclaw" && p.sourceRef && <small className="muted"> from <code>{p.sourceRef}</code></small>}</dd></div>
+      <div><dt>Type</dt><dd><b>{p.type === "fix" ? "Fix" : "Feature"}</b> <small className="muted">· {typeSource(p)}</small>{typeAsk}</dd></div>
       {p.updatedAt && <div><dt>Updated</dt><dd><b><time dateTime={p.updatedAt}>{day(p.updatedAt)}</time></b> <small className="muted"><Since at={p.updatedAt} /></small></dd></div>}
     </dl>
   );
@@ -146,12 +155,17 @@ export async function ProposalPage({ viewer, proposalKey }: { viewer: Viewer; pr
   const may = (perm: string) => can(viewer, perm, { projectId: p.project.id });
   // 081 AC-35: what the agent suggests about this proposal, first, for whoever may decide it (rule 6: attention first).
   const suggested = await proposalSuggestions(viewer, [p.id]);
+  const review = p.source === "specclaw" ? await listFindings(viewer, { proposalId: p.id }) : null;
+  // 206 AC-7 (rule 1): the type changes in chat, through update_proposal, while the proposal can still be edited.
+  const other = p.type === "fix" ? "feature" : "fix";
+  const typeAsk = may("delivery:proposal:create") && !p.withdrawn && p.phase !== "released"
+    ? <> <AskButton label="Ask amax to change its type" prompt={`Make ${p.key} a ${other}`} pin={ref} /></> : null;
   return (
     <>
       {/* 081 amendment 5 (AC-54): the trail follows the project, however the page was opened. */}
       <nav className="crumb" aria-label="Breadcrumb"><a href="/delivery">Projects</a><span>/</span><a href={projectHref(p.project.key)}>{p.project.name}</a><span>/</span><a href={projectHref(p.project.key, "proposals")}>Proposals</a><span>/</span>{p.key}</nav>
       <div className="row head">
-        <div className="pinnable"><h1>{p.key} {p.title}<PinButton inline pin={ref} /></h1><Facts p={p} /></div>
+        <div className="pinnable"><h1>{p.key} {p.title}<PinButton inline pin={ref} /></h1><Facts p={p} typeAsk={typeAsk} /></div>
         <div className="actions">
           {/* AC-46: Ask amax (the pin offers Move, Edit, a task) and Withdraw; nothing else. */}
           <AskButton spark label="Ask amax" prompt={`About ${p.key} ${p.title}: `} pin={ref} />
@@ -165,11 +179,12 @@ export async function ProposalPage({ viewer, proposalKey }: { viewer: Viewer; pr
       <Stepper pin={ref} p={p} />
       <ProposalSuggestions {...suggested} />
       <div className="cols even gap-below"><TimeCard p={p} pin={pin} /><ReleaseCard p={p} pin={pin} /></div>
+      {review && <FindingsCard r={review} manage={may(CLOSE)} />}
       <div className="card pinnable gap-below">
         <div className="card-head"><h2>Description</h2>{pin("description")}</div>
         {/* AC-103: Markdown reads as text. */}
         {p.description ? <Markdown text={p.description} /> : <p className="muted">{p.source === "specclaw" ? "The spec lives in the repo." : "No description yet."}</p>}
-        {(p.meta as { pr?: string | null }).pr && <p><a href={(p.meta as { pr: string }).pr} rel="noreferrer">Pull request {(p.meta as { pr: string }).pr.split("/").at(-1)}</a></p>}
+        {(p.meta as { pr?: string | null }).pr && <p><a href={(p.meta as { pr: string }).pr} rel="noreferrer">Pull request {prNumber((p.meta as { pr: string }).pr)}</a></p>}
       </div>
       <div className="cols even"><Tasks p={p} pin={pin} /><History p={p} pin={pin} /></div>
     </>

@@ -7,7 +7,7 @@ import { RunCard } from "../../../components/agents/RunCard";
 import { UndoTable } from "../../../components/agents/UndoTable";
 import { PinnedTicket as Ticket } from "../../../components/settings/PinnedTicket";
 import { getDb } from "../../../lib/server";
-import { getViewer } from "../../../lib/viewer";
+import { pageViewer } from "../../../lib/page-viewer";
 import "../settings/settings.css";
 import "./suggestions.css";
 
@@ -20,7 +20,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 // 006: agents never change data on their own. This screen leads with what waits for this person, then
 // what can still be undone, the run behind a suggestion, and the recurring jobs that make them.
 export default async function SuggestionsPage() {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   if (!viewer || !getDb()) return <><h1>Suggestions</h1><Card><EmptyState icon="spark" title="Sign in to see suggestions" hint="Agents' suggestions, with their evidence and undo window, come from the database once you're signed in." /></Card></>;
   const [open, undoable, jobs] = await Promise.all([listSuggestions(viewer, { bucket: "open" }), listSuggestions(viewer, { bucket: "undoable" }), agentJobs(viewer)]);
   const second = open.filter((s) => s.status === "approved").length;

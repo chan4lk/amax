@@ -8,6 +8,7 @@ import { createDb } from "@amax/db";
 import { configureRuntime } from "@amax/core/server";
 import { authenticateToken, installAuthorizer, principalContext } from "@amax/auth";
 import { readSpecclaw } from "./specclaw";
+import { syncNotes } from "./notes";
 import { syncSpecclaw } from "./import";
 import { assertSha } from "./sha";
 import { authorsOf } from "./authors";
@@ -43,8 +44,9 @@ try {
   const committedAt = execFileSync("git", ["-C", values.repo, "show", "-s", "--format=%cI", values.sha!], { encoding: "utf8" }).trim();
   const r = await syncSpecclaw(db, ctx, { projectKey: values.project!, projectName: values.name!, client: values.client!, records, sha: values.sha!, committedAt,
     confirmWithdraw: /^\d+$/.test(values["confirm-withdraw"] ?? "") ? Number(values["confirm-withdraw"]) : undefined });
-  console.log(`specclaw sync ${values.sha}: ${records.length} changes, ${r.created} created, ${r.updated} updated, ${r.unchanged} unchanged, ${r.withdrawn} withdrawn${r.skipped.length ? `, ${r.skipped.length} skipped` : ""}`);
+  console.log(`specclaw sync ${values.sha}: ${records.length} changes, ${r.created} created, ${r.updated} updated, ${r.unchanged} unchanged, ${r.withdrawn} withdrawn${r.findings ? `, findings on ${r.findings}` : ""}${r.skipped.length ? `, ${r.skipped.length} skipped` : ""}`);
   for (const s of r.skipped) console.log(`  skipped ${s}`);
+  for (const n of syncNotes(records)) console.log(`  note ${n}`);
 } finally {
   await client.end();
 }

@@ -1,0 +1,91 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 2
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/mcp.ts",
+  "modules/delivery/pins.ts",
+  "modules/delivery/server/release-note-scope.ts",
+  "modules/delivery/tests/release-note-scope-205.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/README.md",
+   "fp": "425f0b383935",
+   "in_delta": true,
+   "line": 20,
+   "message": "This diff adds the read tool `list_unattributed_proposals` to `modules/delivery/mcp.ts`, but the module README's tool list (the read tools from `list_environments` through `get_proposal_task`) doesn't name it. So the docs no longer match the code. Fix: add `list_unattributed_proposals` (205 review round 2: a project's verified proposals in no release, pinned as a view) to the read-tool list.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "docs (module-standard Required files: README lists contracts/tools)",
+   "scenario": "Someone looks in the delivery README for the tool behind the 'Verified, not in any release' card's pin and doesn't find it.",
+   "severity": "minor",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/tests/release-note-scope-205.test.ts",
+   "fp": "5d59e2928a63",
+   "in_delta": true,
+   "line": 106,
+   "message": "The push case can't tell whether the push stamped `synced_at` on the proposal it left unchanged (SPC-002). The applied `delivery.sync_push.at` alone already makes `lastSyncAt` later than the deployment, so the test stays green even if the unchanged rows aren't stamped. `lastSyncAt` and `staleSync` come out the same either way, so nothing a user sees goes wrong today. Fix: also check SPC-002's own `synced_at` after the second push, or drop the claim that the push stamps unchanged rows.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B2",
+   "scenario": "Remove `markSyncedRows` for the push's unchanged rows \u2192 the 'a push, one proposal changed and one unchanged' case still passes.",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "a3ea7b3038a5c3c82aab16da6bfe5dde8350d6dc",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "e045dca6cd06910f64af30a8c65145f71b40c819",
+ "impact": [
+  "apps/mock/public/mock/index.html",
+  "apps/web/app/(app)/settings/ai/usage/page.tsx",
+  "apps/web/app/(app)/settings/backups/format.ts",
+  "apps/web/app/(app)/settings/retention/format.ts",
+  "apps/web/components/chat/ConfirmCard.tsx",
+  "apps/web/components/chat/form-values.ts",
+  "apps/web/components/marketing/areas.ts",
+  "apps/web/components/overview/ChartPoints.tsx",
+  "modules/delivery/server/completed.ts",
+  "modules/delivery/server/overview.ts",
+  "modules/delivery/server/release-note.ts",
+  "modules/delivery/tests/stable-pins.test.ts",
+  "modules/delivery/ui/BoardBand.tsx",
+  "modules/delivery/ui/ProjectPage.tsx",
+  "modules/delivery/ui/ProposalActions.tsx",
+  "modules/delivery/ui/ProposalPage.tsx",
+  "modules/delivery/ui/ProposalsPage.tsx",
+  "modules/delivery/ui/ReleaseNoteScope.tsx",
+  "modules/delivery/ui/ReleasePage.tsx",
+  "modules/delivery/ui/ReleaseTable.tsx"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 68184,
+ "round": 3,
+ "since": "3806eee3",
+ "status": "clean",
+ "system_chars": 44238,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796816564,
+ "ts_start": 1796816422
+}

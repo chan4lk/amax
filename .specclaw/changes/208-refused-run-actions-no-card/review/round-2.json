@@ -1,0 +1,52 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "apps/web/lib/admin/workflows.ts",
+  "apps/web/tests/admin/workflows-207.test.ts",
+  "apps/web/tests/admin/workflows-208.test.ts"
+ ],
+ "final": true,
+ "findings": [],
+ "head": "802e28acca999100d00f804ebe4f367cfa881a2f",
+ "impact": [
+  "apps/web/app/(app)/settings/retention/page.tsx",
+  "apps/web/lib/admin/privacy.ts",
+  "modules/compliance/server/policies.ts",
+  "modules/finance/fixtures/index.ts",
+  "modules/hr/fixtures/index.ts",
+  "modules/hr/mcp.ts",
+  "modules/hr/pins.ts",
+  "modules/hr/server/inforce.ts",
+  "modules/hr/server/queries.ts",
+  "modules/hr/server/services.ts",
+  "modules/hr/server/stats.ts",
+  "modules/hr/server/zones.ts",
+  "modules/hr/ui/PeoplePage.tsx",
+  "modules/recruitment/fixtures/index.ts",
+  "modules/time/server/expected.ts",
+  "modules/time/server/schedules.ts",
+  "packages/core/src/privacy/periods.ts",
+  "packages/core/src/privacy/settings.ts",
+  "packages/core/src/privacy/view.ts",
+  "packages/core/tests/ac3-service.test.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 61941,
+ "round": 2,
+ "since": null,
+ "status": "clean",
+ "system_chars": 44090,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1797355321,
+ "ts_start": 1797355234
+}

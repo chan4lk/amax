@@ -29,34 +29,46 @@ function table(widths, header, rows) {
     + row(header, true) + rows.map((r) => row(r, false)).join("") + `</w:tbl>${para("", { after: 120 })}`;
 }
 
-const ISSUES = [[900, 900, 1900, 650, 650], ["Issue type", "Issue key", "Summary", "Priority", "Status"], [["", "", "", "", ""]]];
+// 205 (PRD v1.1 FR-07): only what amax fills. No "Reviewed" row, issue type, priority, patch notes or blank URL line.
+// A section tag alone in its paragraph ({#x} … {/x}) removes that paragraph, so a left-out section leaves no gap.
+const section = (flag, ...parts) => [para(`{#${flag}}`), ...parts, para(`{/${flag}}`)];
+
+const issues = (list) => table([800, 2700, 1000, 500], ["Severity", "Issue", "Reference", "Pull request"], [[`{#${list}}{severity}`, "{line}", "{reference}", `{pr}{/${list}}`]]);
 
 const body = [
   para("{noteTitle}", { style: "Title" }),
   para("{project}", { style: "Subtitle" }),
   para("Version {version} · {date}", { style: "Subtitle", after: 360 }),
 
-  para("Document control", { style: "Heading1" }),
-  table([1100, 2400, 1500], ["", "Name", "Date"], [["Prepared", "{preparedBy}", "{preparedOn}"], ["Reviewed", "", ""]]),
-  table([1300, 1300, 1300, 1100], ["Project", "Version", "Date released", "Environment"], [["{project}", "{version}", "{date}", "{env}"]]),
+  para("1. Release information", { style: "Heading1" }),
+  table([1700, 3300], ["Field", "Value"], [["Project", "{project}"], ["Version", "{version}"], ["Environment", "{env}"], ["Date", "{date}"],
+    ["Prepared by", "{preparedBy}"], ["Prepared on", "{preparedOn}"]]),
 
-  para("1. Versions", { style: "Heading1" }),
-  table([1300, 3700], ["Version", "Summary"], [["{#deployments}{version}", "Deployed to {environment} on {date} by {by}{/deployments}"]]),
+  para("2. Overview", { style: "Heading1" }),
+  para("Proposals in this release: {count}"),
 
-  para("2. {env} URLs", { style: "Heading1" }),
-  para("{env} URL: "),
+  para("3. New features", { style: "Heading1" }),
+  ...section("noSync", para("No development records are synced for this project.")),
+  ...section("noFeatures", para("{noFeaturesText}")),
+  ...section("hasFeatures", table([1100, 3900], ["Reference", "Feature"], [["{#features}{key}", "{title}{/features}"]])),
 
-  para("3. Features", { style: "Heading1" }),
-  table([500, 3300, 1200], ["#", "Feature", "Phase"], [["{#features}{n}", "{key}: {title}", "{phase}{/features}"]]),
+  // 206 (PRD v1.1 FR-05.1): fixes apart from features, and only when the release has any; the sections after it are
+  // numbered by the note's fields, so leaving it out leaves no gap in the numbering.
+  ...section("hasFixSection", para("4. Bug fixes", { style: "Heading1" }),
+    ...section("hasFixes", table([1100, 2900, 1000], ["Reference", "Fix", "Pull request"], [["{#fixes}{key}", "{title}", "{pr}{/fixes}"]])),
+    // 210 AC-2: the release's blocker and major findings resolved in review, in the UAT note only.
+    ...section("hasFound", para("Found and fixed before release", { style: "Heading2" }), issues("found"))),
 
-  para("4. Resolved issues", { style: "Heading1" }),
-  table(...ISSUES),
+  // 210 AC-1, AC-3, AC-5: open blocker and major findings, never their own text: a person's wording or a neutral line.
+  para("{knownSection}. Known issues", { style: "Heading1" }),
+  ...section("hasKnown", issues("known")),
+  ...section("hasUnavailable", para("Review findings not available for: {unavailable}")),
+  ...section("noKnown", para("No known blocker or major issues.")),
 
-  para("5. Known issues", { style: "Heading1" }),
-  table(...ISSUES),
+  para("{deploySection}. Deployment information", { style: "Heading1" }),
+  table([1200, 1200, 1400, 1200], ["Environment", "Date", "Deployed by", "Pipeline run"], [["{#deployments}{environment}", "{date}", "{by}", "{run}{/deployments}"]]),
 
-  para("6. Patch notes", { style: "Heading1" }),
-  para(""),
+  ...section("hasUrls", para("{urlSection}. Environment URL", { style: "Heading1" }), table([1500, 3500], ["Environment", "URL"], [["{#urls}{environment}", "{url}{/urls}"]])),
 ].join("");
 
 // A4, 2 cm margins; the footer names the note and counts pages.
@@ -78,6 +90,7 @@ const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles
   + style("Title", "Title", `<w:spacing w:before="1200" w:after="120"/>`, `<w:b/><w:sz w:val="48"/><w:szCs w:val="48"/>`)
   + style("Subtitle", "Subtitle", `<w:spacing w:after="60"/>`, `<w:color w:val="${MUTED}"/><w:sz w:val="26"/><w:szCs w:val="26"/>`)
   + style("Heading1", "heading 1", `<w:keepNext/><w:spacing w:before="320" w:after="120"/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="${LINE}"/></w:pBdr><w:outlineLvl w:val="0"/>`, `<w:b/><w:sz w:val="28"/><w:szCs w:val="28"/>`)
+  + style("Heading2", "heading 2", `<w:keepNext/><w:spacing w:before="200" w:after="80"/><w:outlineLvl w:val="1"/>`, `<w:b/><w:sz w:val="23"/><w:szCs w:val="23"/>`)
   + style("TableText", "Table Text", `<w:spacing w:after="0"/>`, `<w:sz w:val="19"/><w:szCs w:val="19"/>`)
   + style("Footer", "footer", `<w:spacing w:after="0"/>`, `<w:color w:val="${MUTED}"/><w:sz w:val="16"/><w:szCs w:val="16"/>`)
   + `</w:styles>`;

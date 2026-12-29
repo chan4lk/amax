@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpToolDef, SearchHit } from "@amax/core";
 import type { Viewer } from "@amax/auth";
 import { ToolError } from "@amax/mcp";
-import { PHASES, proposalHref } from "./contracts";
+import { PHASES, PROPOSAL_TYPES, proposalHref } from "./contracts";
 import { noteOffers, pinOf } from "./pins";
 import { ctxFor } from "./server/context";
 import { getActivity, listActivity } from "./server/activity";
@@ -10,6 +10,7 @@ import { markTaskDone, reopenTask, TaskInput } from "./server/tasks";
 import { COMMIT_TIME_MANAGE, commitTimeSettings, setCommitTimeLogging } from "./server/commit-time";
 import { syncProposal } from "./server/services";
 import { getRepoSync, getSyncPush, linkProjectRepo } from "./server/repo-sync";
+import { ReviewInput } from "./server/review-input";
 import { PushInput, pushSpecclaw } from "./server/push";
 import { RepoUrl } from "./sync/repo-url";
 import { proposalDetail, proposalEvent } from "./server/proposal-detail";
@@ -26,13 +27,18 @@ import { filterReleases, ReleaseFilter } from "./server/release-list";
 import { NoteEnv, releaseNoteOf } from "./server/release-note";
 import { recentlyCompleted } from "./server/completed";
 import { proposeReleaseEdit, releaseEditCard, ReleaseEditDraft } from "./server/release-edit-card";
+import { listUnattributed } from "./server/release-note-scope";
 import { checkReleaseRef, getDeployment, getProposalTask, getEnvironment, getProject, getRelease, proposalMetrics, isRelease, listEnvironments, likelyProposals, listProjects, listProposals, listReleases } from "./server/queries";
-import { createProject, createProposal, ProposalCreateInput, createRelease, updateRelease, moveProposal, recordDeployment, removeEnvironment, setReleaseProposals, tagRelease, upsertEnvironment, voidDeployment } from "./server/services";
+import { createProject, createProposal, ProposalCreateInput, createRelease, updateRelease, moveProposal, recordDeployment, removeEnvironment, setReleaseProposals, tagRelease, upsertEnvironment, EnvUrl, voidDeployment } from "./server/services";
 import { commitTime, repoTime } from "./server/repo-time";
 import { shippedLeaders } from "./server/leaders";
 import { proposeSetUp, SetUpDraft, SetUpInput, setUpProject } from "./server/set-up-project";
 import { setUpProjectCard } from "./server/set-up-project-card";
 import { MANAGE, ManagerInput, managerCard, proposeManager, setProjectManager } from "./server/manager";
+import { getFinding, listFindings } from "./server/findings";
+import { CLOSE, CloseInput, closeFinding, moveCard as findingCard, proposeMove, ReopenInput, reopenFinding } from "./server/finding-state";
+import { proposeWord, wordCard, WordInput, wordFinding } from "./server/finding-wording";
+import { listKnownIssues } from "./server/known-issues";
 import { GoLiveInput, setGoLiveDate } from "./server/go-live";
 
 // MCP tools (004): the same queries and services as the screens, so permissions and audit match.
@@ -59,7 +65,7 @@ export const mcpTools: McpToolDef[] = [
     input: z.object({ projectId: z.string().uuid().optional(), key: z.string().optional() }), run: (v, a) => getProject(v, a.key, a.projectId) }),
   // 081 amendment 9 (AC-85): `mine` keeps your own proposals; `likelyForMe` (with a project key) lists that project's
   // open proposals, the likeliest for you first, each with why: what Log time offers as quick replies.
-  tool({ ...read, pin: view, name: "list_proposals", description: "Proposals (specclaw and hand-made), newest change first, optionally filtered by phase, project key or text in the key or title (q). Without a project key, only active projects; withdrawn ones never. mine: true keeps the ones you own. need keeps open ones needing attention for one reason: suggested (amax suggests something you may decide), ready (Building, every task done), over (approved hours past the estimate) or unassigned (no owner). likelyForMe: true with a projectKey lists that project's open proposals (up to five), the likeliest for you first (yours and Building, yours, ones you closed a task on lately, then by phase), each with why.",
+  tool({ ...read, pin: view, name: "list_proposals", description: "Proposals (specclaw and hand-made), each with its type (feature or fix), newest change first, optionally filtered by phase, project key or text in the key or title (q). Without a project key, only active projects; withdrawn ones never. mine: true keeps the ones you own. need keeps open ones needing attention for one reason: suggested (amax suggests something you may decide), ready (Building, every task done), over (approved hours past the estimate) or unassigned (no owner). likelyForMe: true with a projectKey lists that project's open proposals (up to five), the likeliest for you first (yours and Building, yours, ones you closed a task on lately, then by phase), each with why.",
     input: z.object({ phase: z.enum(PHASES).optional(), projectKey: z.string().optional(), q: z.string().max(100).optional(), mine: z.boolean().optional(), likelyForMe: z.boolean().optional(), need: z.enum(NEEDS).optional() }),
     run: async (v, a) => {
       if (a.likelyForMe && !a.projectKey) throw new ToolError("likelyForMe needs a projectKey", "invalid_input");
@@ -74,11 +80,21 @@ export const mcpTools: McpToolDef[] = [
   // 081 AC-17: the Proposals page's metric cards: counts by phase, released this month, and shipped to Prod per week.
   tool({ ...read, pin: view, name: "get_proposal_metrics", description: "Proposal counts by phase (in flight, and releasedThisMonth: released since the 1st of this calendar month, UTC, named in month) and proposals shipped to Prod per ISO week for the last 8 weeks, across active projects or for one project key.",
     input: z.object({ projectKey: z.string().optional() }), run: (v, a) => proposalMetrics(v, a) }),
-  tool({ ...read, pin: { id: "proposalId", of: pinOf.proposal }, name: "get_proposal", description: "One proposal by proposalId, or by key such as CON-012 (a key given with an id only narrows): phase, owner, description, approved hours against the estimate and hours waiting for approval (waitingHours), tasks, its release and the environments it reached, and its history. A withdrawn proposal is still found, marked withdrawn.",
+  tool({ ...read, pin: { id: "proposalId", of: pinOf.proposal }, name: "get_proposal", description: "One proposal by proposalId, or by key such as CON-012 (a key given with an id only narrows): phase, owner, type (feature or fix; typeSetByPerson when a person set it, which a sync then keeps), description, approved hours against the estimate and hours waiting for approval (waitingHours), tasks, its release and the environments it reached, and its history. A withdrawn proposal is still found, marked withdrawn.",
     input: z.object({ proposalId: z.string().uuid().optional(), key: z.string().optional() }), run: (v, a) => proposalDetail(v, a) }),
   // 081 amendment 11 (AC-99): one task, for its row's pin on the proposal page.
   tool({ ...read, pin: { id: "taskId", of: pinOf.task }, name: "get_proposal_task", description: "One task of a proposal by taskId: its ref (T3), title, whether it is done and when, and its proposal. A proposal key given with it only narrows.",
     input: z.object({ taskId: z.string().uuid(), key: z.string().optional() }), run: (v, a) => getProposalTask(v, a.taskId, { key: a.key }) }),
+  tool({ ...read, pin: view, name: "list_findings", description: "What a proposal's review found, by proposalId or key: open findings first, then resolved and closed, each with its ref (CON-012-F2), severity, text (the team's own wording, never for a customer), rounds and state; a closed one says who closed it and why. syncedAt null means its review isn't synced, which is not the same as no findings. coveredBy names the proposal whose review covered this one.",
+    input: z.object({ proposalId: z.string().uuid().optional(), key: z.string().optional() }), run: (v, a) => listFindings(v, a) }),
+  tool({ ...read, pin: { id: "findingId", of: pinOf.finding }, name: "get_finding", description: "One review finding by findingId or by its ref such as CON-012-F2: severity, text, rounds, state, and who closed it and why.",
+    input: z.object({ findingId: z.string().uuid().optional(), ref: z.string().optional() }), run: (v, a) => getFinding(v, a) }),
+  tool({ name: "close_finding", description: "Close an open review finding by its ref such as CON-012-F2 (a pinned finding is that one), with the person's reason. Always ask for the reason when they didn't give one; never make one up. It stays closed when a later sync still reports it.",
+    scope: "write", permission: CLOSE, input: CloseInput, propose: proposeMove("close"), card: findingCard("close"), service: closeFinding, run: (v, a, s = "mcp") => closeFinding(ctxFor(v, s), a) }),
+  tool({ name: "reopen_finding", description: "Reopen a review finding a person closed, by its ref such as CON-012-F2. The next sync sets its state from the repo again.",
+    scope: "write", permission: CLOSE, input: ReopenInput, propose: proposeMove("reopen"), card: findingCard("reopen"), service: reopenFinding, run: (v, a, s = "mcp") => reopenFinding(ctxFor(v, s), a) }),
+  tool({ name: "word_finding", description: "Give an open or resolved blocker or major review finding (a ref such as CON-012-F2) the customer wording release notes print for it, or clear it with wording null so the note uses the neutral line. Use the person's words; never write it from the finding's text, and never with a file path or code.",
+    scope: "write", permission: CLOSE, input: WordInput, propose: proposeWord, card: wordCard, service: wordFinding, run: (v, a, s = "mcp") => wordFinding(ctxFor(v, s), a) }),
   // Review 081 round 1 (R3): one line of a proposal's history, for its row's pin on the proposal page.
   tool({ ...read, pin: { id: "proposalId", of: pinOf.event }, name: "get_proposal_event", description: "One line of a proposal's history by proposalId and line (as get_proposal's history gives it, such as audit:12 or task:<id>): what happened, who, and when. A time line shows only to its owner and the project's approvers.",
     input: z.object({ proposalId: z.string().uuid(), line: z.string().regex(/^(?:(audit|time|event|task):[0-9a-f-]+|repo:(proposal|tasks|verify|pr|archived))$/, "a history line id such as audit:12") }), run: (v, a) => proposalEvent(v, a) }),
@@ -91,7 +107,7 @@ export const mcpTools: McpToolDef[] = [
     input: releaseRef, run: async (v, a) => { checkReleaseRef(a); return (await listReleases(v)).find((r) => isRelease(r, a)) ?? null; } }),
   // 158 AC-5: the note's fields and download, read as the route reads them. 161: pinned by releaseId, keeping env.
   tool({ ...read, pin: { id: "releaseId", of: pinOf.note, keep: ["env"] }, name: "get_release_note",
-    description: "The PROD or UAT release note of a release (env prod or uat), by releaseId or by project key and version: the fields amax fills into the Word template, and download, the path of the .docx. offered false gives the reason (PROD needs a completed Prod release, UAT a deployment to UAT). URLs, issue types and known issues aren't held by amax: the author fills them in.",
+    description: "The PROD or UAT release note of a release (env prod or uat), by releaseId or by project key and version: the fields amax fills into the Word template, and download, the path of the .docx. issues gives the known issues, found-and-fixed and review keys not available, as list_known_issues does; the note prints each issue's line, never its text. offered false gives the reason (PROD needs a completed Prod release, UAT a deployment to UAT). The note lists the release's proposals, never a withdrawn one: fields.features the features and fields.fixes the bug fixes (each with its type; a fix also its pull request), so none is in both; fields.sources gives each one's id, key and the sync commit (sha) it was read at, to answer \"why is X in this note?\". unattributed lists the project's verified proposals in no release: they are not in the note; offer to add them to a release. synced false means no development records are synced for the project. staleSync true means the project was synced before the release's last deployment: warn \"Synced before the last deployment\" with lastSync.",
     input: releaseRef.extend({ env: NoteEnv }), offers: noteOffers, run: async (v, a) => { checkReleaseRef(a); return releaseNoteOf(v, a, a.env); } }),
   tool({ name: "create_project", description: "Create a project. Key: 2-10 capitals, e.g. CON.", scope: "write", permission: "delivery:project:create",
     input: z.object({ key: z.string(), name: z.string(), client: z.string(), billing: z.enum(["fixed", "t&m", "retainer", "internal"]) }),
@@ -110,8 +126,8 @@ export const mcpTools: McpToolDef[] = [
     input: ProposalCreateInput, propose: proposeCreate, card: createProposalCard,
     service: createProposal, run: (v, a, s = "mcp") => createProposal(ctxFor(v, s), a) }),
   // 081 AC-9 to AC-11: a hand-made proposal's lifecycle. A spec proposal changes in its repo; only its owner is set here.
-  tool({ name: "update_proposal", description: "Edit a proposal made by hand that isn't released or withdrawn: its title, description, estimate (null clears it) or owner (an active person's ownerUserId). A spec proposal's content comes from its repo; only its owner can be changed here.", scope: "write",
-    permission: "delivery:proposal:create", input: z.object({ key: z.string(), title: z.string().optional(), description: z.string().nullable().optional(), estimateHours: z.number().nonnegative().nullable().optional(), ownerUserId: z.string().uuid().optional() }),
+  tool({ name: "update_proposal", description: "Edit a proposal made by hand that isn't released or withdrawn: its title, description, estimate (null clears it), owner (an active person's ownerUserId) or type (feature or fix). A spec proposal's content comes from its repo; only its owner and type can be changed here. A type set here stands: later syncs keep it, whatever the change's Type line says.", scope: "write",
+    permission: "delivery:proposal:create", input: z.object({ key: z.string(), title: z.string().optional(), description: z.string().nullable().optional(), estimateHours: z.number().nonnegative().nullable().optional(), ownerUserId: z.string().uuid().optional(), type: z.enum(PROPOSAL_TYPES).optional() }),
     propose: proposeUpdate, card: updateCard, service: updateProposal, run: (v, a, s = "mcp") => updateProposal(ctxFor(v, s), a) }),
   tool({ name: "withdraw_proposal", description: "Withdraw a proposal made by hand that isn't released, with a reason. Nothing is deleted: it leaves lists, counts, the board and its release, and its page and history stay. A spec proposal is withdrawn by removing it from its repo.", scope: "write", destructive: true,
     permission: "delivery:proposal:move", input: z.object({ key: z.string(), reason: z.string() }), card: withdrawCard, service: withdrawProposal, run: (v, a, s = "mcp") => withdrawProposal(ctxFor(v, s), a) }),
@@ -124,16 +140,22 @@ export const mcpTools: McpToolDef[] = [
     scope: "write", permission: "delivery:release:create", draft: ReleaseDraft, propose: proposeRelease, note: releaseNote, card: releaseCard,
     input: z.object({ projectKey: z.string(), version: z.string(), name: z.string(), category: z.string().describe("Dev, UAT or Prod"), startDate: z.string(), targetDate: z.string(), proposalKeys: Keys.optional(), reassign: Keys.optional() }),
     service: createRelease, run: (v, a, s = "mcp") => createRelease(ctxFor(v, s), { ...a, proposalKeys: a.proposalKeys ?? [], reassign: a.reassign ?? [] }) }),
-  tool({ ...read, pin: view, name: "list_environments", description: "A project's environments in order, which one is Prod, and how many deployments each has.", input: z.object({ projectKey: z.string() }),
+  // 205 review round 2: the release page's "Verified, not in any release" card, a project's list, pinned as a view.
+  // 210 review round 1 (R3): the release page's Known issues card, pinned as a view.
+  tool({ ...read, pin: view, name: "list_known_issues", description: "A release's known issues by releaseId, as its release notes list them: known (open blocker and major findings on its proposals, and those still open from the project's earlier deployed releases, with the release they came from), fixed (its own resolved in review, in the UAT note) and unavailable (proposal keys whose review isn't synced). Each issue has line, what a note prints (a person's wording or a neutral line), and text, the team's own wording, never for a customer.",
+    input: z.object({ releaseId: z.uuid() }), run: (v, a) => listKnownIssues(v, a.releaseId) }),
+  tool({ ...read, pin: view, name: "list_unattributed_proposals", description: "A project's verified proposals that are in no release, by project key. They are left out of every release note until they're added to a release (set_release_proposals or create_release).",
+    input: z.object({ projectKey: z.string() }), run: (v, a) => listUnattributed(v, a.projectKey) }),
+  tool({ ...read, pin: view, name: "list_environments", description: "A project's environments in order, which one is Prod, its URL (or null), and how many deployments each has.", input: z.object({ projectKey: z.string() }),
     run: (v, a) => listEnvironments(v, a.projectKey) }),
-  tool({ ...read, pin: { id: "environmentId", of: pinOf.environment }, name: "get_environment", description: "One environment, by environmentId or by project key and name: its position, whether it is Prod, and how many deployments it has.",
+  tool({ ...read, pin: { id: "environmentId", of: pinOf.environment }, name: "get_environment", description: "One environment, by environmentId or by project key and name: its position, whether it is Prod, its URL (or null), and how many deployments it has.",
     input: z.object({ environmentId: z.string().uuid().optional(), projectKey: z.string().optional(), name: z.string().optional() }), run: (v, a) => getEnvironment(v, a) }),
   tool({ ...read, pin: { id: "deploymentId", of: pinOf.deployment }, name: "get_deployment", description: "One deployment by id (a row of a release's deployment history), including a voided one. A project key or version only narrows.",
     input: z.object({ deploymentId: z.string().uuid(), projectKey: z.string().optional(), version: z.string().optional() }), run: (v, a) => getDeployment(v, a.deploymentId, a) }),
   tool({ ...read, pin: { id: "releaseId", of: pinOf.history }, name: "get_release_history", description: "A release's proposals and full deployment history, including voided records: by releaseId, or by project key and version.",
     input: releaseRef, run: (v, a) => getRelease(v, a.projectKey, a.version, a.releaseId) }),
-  tool({ name: "upsert_environment", description: "Add, rename, reorder or mark an environment as Prod for a project (marking one Prod unmarks the rest).", scope: "write", permission: "delivery:release:create",
-    input: z.object({ projectKey: z.string(), name: z.string(), rename: z.string().optional(), position: z.number().int().min(1).optional(), isProd: z.boolean().optional() }),
+  tool({ name: "upsert_environment", description: "Add, rename, reorder or mark an environment as Prod for a project (marking one Prod unmarks the rest), or set its url (http or https; null clears it). The URL is printed in release notes for that environment. In chat, \"set the Prod URL for ORB to https://…\".", scope: "write", permission: "delivery:release:create",
+    input: z.object({ projectKey: z.string(), name: z.string(), rename: z.string().optional(), position: z.number().int().min(1).optional(), isProd: z.boolean().optional(), url: EnvUrl.optional() }),
     card: environmentCard, service: upsertEnvironment, run: (v, a, s = "mcp") => upsertEnvironment(ctxFor(v, s), a) }),
   tool({ name: "remove_environment", description: "Remove an unused environment from a project.", scope: "write", destructive: true, permission: "delivery:release:create",
     input: z.object({ projectKey: z.string(), name: z.string() }), card: removeEnvironmentCard, service: removeEnvironment, run: (v, a, s = "mcp") => removeEnvironment(ctxFor(v, s), a) }),
@@ -155,12 +177,14 @@ export const mcpTools: McpToolDef[] = [
   tool({ name: "sync_proposal", description: "Create or update a specclaw proposal from its spec: title, phase, and tasks by id (T1, T2, …), with the commit time the spec was read at (committedAt). A task once done stays done.", scope: "write", permission: "delivery:proposal:sync",
     input: z.object({ projectKey: z.string(), projectName: z.string(), client: z.string(), key: z.string(), title: z.string(), phase: z.enum(PHASES), sourceRef: z.string(), tasks: z.array(TaskInput), meta: z.record(z.string(), z.unknown()).optional(), committedAt: commitTime,
       createdAt: repoTime.describe("When the spec says the change was written (its Created header, state.json or the commit that added it); leave it out when unknown"),
-      ownerEmail: z.string().max(320).nullable().optional().describe("Who the spec names as owner (its Owner line, else its author); null names nobody, leave it out when unknown so the owner stays") }),
+      ownerEmail: z.string().max(320).nullable().optional().describe("Who the spec names as owner (its Owner line, else its author); null names nobody, leave it out when unknown so the owner stays"),
+      type: z.enum(PROPOSAL_TYPES).optional().describe("The spec's **Type:** line, feature or fix (feature when the line is missing); leave it out when unknown so the type stays. A type a person set in amax stands either way"),
+      review: ReviewInput.optional().describe("What the spec's review found: its scope and each finding by fingerprint with its state; leave it out, or leave out findings, when there are no review files, so the stored ones stay. A finding a person closed stays closed") }),
     service: syncProposal, run: (v, a, s = "mcp") => syncProposal(ctxFor(v, s), { projectKey: a.projectKey, project: { name: a.projectName, client: a.client }, key: a.key, title: a.title, phase: a.phase,
-      tasksDone: a.tasks.filter((t) => t.done).length, tasksTotal: a.tasks.length, source: "specclaw", sourceRef: a.sourceRef, releasedAt: null, meta: a.meta ?? {}, tasks: a.tasks, committedAt: a.committedAt, ownerEmail: a.ownerEmail, createdAt: a.createdAt }) }),
+      tasksDone: a.tasks.filter((t) => t.done).length, tasksTotal: a.tasks.length, source: "specclaw", sourceRef: a.sourceRef, releasedAt: null, meta: a.meta ?? {}, tasks: a.tasks, committedAt: a.committedAt, ownerEmail: a.ownerEmail, createdAt: a.createdAt, type: a.type, review: a.review }) }),
   // 062: the amax plugin's push of a whole repo's specclaw state. Many keyed writes, so never a chat
   // confirm card (service: null); the plugin previews with dryRun and the developer confirms there.
-  tool({ name: "sync_specclaw", description: "Push a repo's specclaw changes to its linked project. dryRun (the default) previews created, updated, unchanged and skipped; dryRun false applies. Refused when the repo isn't the project's linked repo or you're not on the project. Per proposal it never moves one to Released (a finished change the default branch brings that amax never stored comes in as Released history), and skips a step back a phase, and anything older than the commit it was last synced from. Two change folders sharing a number are both skipped for a person to fix. A branch can't take over a key the default branch holds for another folder. withdrawMissing (default false; only when one push from the default branch carries every change) withdraws a proposal whose folder is gone, if that branch last synced it, no newer commit has and it isn't Released; one that would withdraw more than half of them is held until confirmWithdraw names the held count. Never creates a project.",
+  tool({ name: "sync_specclaw", description: "Push a repo's specclaw changes to its linked project. dryRun (the default) previews created, updated, unchanged and skipped; dryRun false applies. Refused when the repo isn't the project's linked repo or you're not on the project. Per proposal it never moves one to Released (a finished change the default branch brings that amax never stored comes in as Released history), and skips a step back a phase, and anything older than the commit it was last synced from. Two change folders sharing a number are both skipped for a person to fix. A branch can't take over a key the default branch holds for another folder. withdrawMissing (default false; only when one push from the default branch carries every change) withdraws a proposal whose folder is gone, if that branch last synced it, no newer commit has and it isn't Released; one that would withdraw more than half of them is held until confirmWithdraw names the held count. reviewOnly (a split push's findings batch) stores only each change's review, never the proposal, and counts only findings. Each record's review findings are stored once each, even when only they changed or amax can't move the change to Released yet; one missing later becomes resolved, none is deleted, and one a person closed stays closed. Never creates a project.",
     scope: "write", permission: "delivery:proposal:push", input: PushInput, service: null, run: (v, a, s = "mcp") => pushSpecclaw(v, a, s) }),
   tool({ ...read, pin: { id: "projectId", of: pinOf.repoSync }, name: "get_repo_sync", description: "A project's linked repo and its recent specclaw pushes (applied and refused, with who and why), by projectId or project key.",
     input: z.object({ projectId: z.string().uuid().optional(), projectKey: z.string().optional() }), run: (v, a) => getRepoSync(v, a) }),

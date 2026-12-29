@@ -3,7 +3,7 @@ import { can } from "@amax/auth";
 import { EmptyState } from "@amax/ui";
 import { operationOf } from "../../../../lib/operations";
 import { installed } from "../../../../lib/registry";
-import { getViewer } from "../../../../lib/viewer";
+import { pageViewer } from "../../../../lib/page-viewer";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ screen: s
 
 // 055: an Operations screen that isn't built yet names the change that ships it. Admin and IT Admin only.
 export default async function ComingSoon({ params }: { params: Promise<{ screen: string }> }) {
-  const viewer = await getViewer();
+  const viewer = await pageViewer();
   const op = operationOf((await params).screen);
   if (!viewer || !op || !can(viewer, "operations:read")) notFound();
   // Shipped since (036's Compliance): the old link goes to the real screen.

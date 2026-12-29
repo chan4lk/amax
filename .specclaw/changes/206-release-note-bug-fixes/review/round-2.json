@@ -1,0 +1,95 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "modules/delivery/server/lifecycle.ts",
+  "modules/delivery/server/proposal-card.ts",
+  "modules/delivery/server/proposal-detail.ts",
+  "modules/delivery/server/release-note.ts",
+  "modules/delivery/server/services.ts",
+  "modules/delivery/sync/import.ts",
+  "modules/delivery/tests/proposal-type-206.test.ts",
+  "modules/delivery/tests/release-note-bugfixes-206.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "modules/delivery/server/lifecycle.ts",
+   "fp": "e2df21359403",
+   "in_delta": true,
+   "line": 68,
+   "message": "This round added a rule: asking for the type a proposal already has, alongside other edits, is ignored. The released-proposal guard does not follow that rule. It still checks the raw `a.type !== undefined`, not the computed `typeChange(a.type, p.type)`. The card uses `typeChange`, so it leaves the unchanged type off and shows only the other edit. The service then refuses the whole edit because it is released. An owner change on a released proposal is otherwise allowed, because only content edits go through `guardOpen`. So the card offers a write that the service refuses, and a same-type request is ignored on open proposals but blocks the edit on released ones. Fix: compute `type` first, then refuse only when `type !== undefined && p.phase === 'released'`. proposeUpdate should give the same refusal before it shows a card. Add a variant test: a released proposal, same type plus owner change, same type plus title change, and a different type.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "A released proposal RTK-12 has type feature. Someone calls update_proposal { key: 'RTK-12', ownerUserId: <a project member>, type: 'feature' }. The card shows only 'Owner: A \u2192 B'. On confirm, the service refuses with 'RTK-12 is released; shipped history doesn't change', and the owner is not changed.",
+   "severity": "major",
+   "unclassified": false
+  },
+  {
+   "class": "other",
+   "file": "modules/delivery/ui/ProposalPage.tsx",
+   "fp": "9d8c51cb9d46",
+   "in_delta": false,
+   "line": 181,
+   "message": "This fix is only an instance fix. It corrects the PR-number parse in `prLabel` (release-note.ts:77), but the proposal page still has a second copy of the same parse. That copy takes the last path segment, `pr.split(\"/\").at(-1)`, so the page and the release note can show different numbers for the same PR link. Fix: make the page show `prLabel(pr)`, or one shared helper, so there is a single rule for reading a PR number.",
+   "original_severity": "major",
+   "pass": "design",
+   "pre_existing": true,
+   "rule": "B1",
+   "scenario": "The sync stores meta.pr = \"https://github.com/example/rtk/pull/212/files\". The release note lists \"#212\", but the proposal page shows \"Pull request files\". With \".../pullrequest/45?_a=files\", the page shows \"Pull request 45?_a=files\".",
+   "severity": "major",
+   "unclassified": false
+  }
+ ],
+ "fix_proof": {
+  "base": "b0ce6782062b4e3dea6b792c8dfc376a4fd8ef63",
+  "mode": "warn",
+  "reason": "no review.test_command configured, so no test could prove the fix",
+  "status": "not_proven",
+  "tests": []
+ },
+ "head": "bd08b0055eb69d0d1c9cbb933e74476529793c57",
+ "impact": [
+  "apps/web/app/api/backups/export/[id]/route.ts",
+  "apps/web/app/api/reports/export/route.ts",
+  "apps/web/tests/admin/secret-116.test.ts",
+  "apps/web/tests/agents-tools.test.ts",
+  "modules/allocations/server/services.ts",
+  "modules/delivery/server/push.ts",
+  "modules/delivery/server/queries.ts",
+  "modules/delivery/server/tasks.ts",
+  "modules/delivery/tests/proposal-detail.test.ts",
+  "modules/delivery/tests/proposal-lifecycle.test.ts",
+  "modules/delivery/tests/release-edit-125.test.ts",
+  "modules/delivery/tests/release-review-123.test.ts",
+  "modules/delivery/tests/sync-import.test.ts",
+  "modules/git-accounts/app-tool.ts",
+  "modules/git-accounts/server/connect.ts",
+  "modules/git-accounts/server/remind.ts",
+  "modules/git-accounts/server/services.ts",
+  "modules/hr/contracts.ts",
+  "modules/keyflow/tests/fake.ts",
+  "modules/payroll/server/read.ts"
+ ],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 73800,
+ "round": 2,
+ "since": "b0ce6782062b4e3dea6b792c8dfc376a4fd8ef63",
+ "status": "open",
+ "system_chars": 44262,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1796823670,
+ "ts_start": 1796823517
+}

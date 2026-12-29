@@ -21,6 +21,8 @@ export type ProposalDetail = ProposalRow & {
   project: { id: string; key: string; name: string; status: string };
   withdrawnAt: string | null; withdrawReason: string | null; releasedAt: string | null; sourceRef: string | null;
   tasks: ProposalTask[]; stages: ProposalStage[]; history: ProposalEvent[]; timeNote: TimeNote;
+  /** 206 AC-7: who last set the type in amax (its newest audited type change), when a person set it. */
+  typeSetBy: string | null;
 };
 
 const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
@@ -106,7 +108,7 @@ function timeText(a: ProposalTimeLine, id: string, owner: string) {
 }
 
 // The page shows the newest 100 of each source; `only` reads one line with no window (a pin on an older line still resolves).
-async function historyOf(tx: Tx, id: string, v: Viewer, projectId: string, only?: Only): Promise<{ events: ProposalEvent[]; timeNote: TimeNote }> {
+async function historyOf(tx: Tx, id: string, v: Viewer, projectId: string, only?: Only): Promise<{ events: ProposalEvent[]; timeNote: TimeNote; typeSetBy: string | null }> {
   const ref = only?.ref ?? "";
   const audits = await tx.execute(sql`select seq, occurred_at as at, actor, on_behalf_of, action, after from core.audit_event
     where resource in ('delivery.proposal', 'delivery.task') and (resource_id = ${id} or (resource = 'delivery.task' and after->>'proposalId' = ${id}))
@@ -120,9 +122,12 @@ async function historyOf(tx: Tx, id: string, v: Viewer, projectId: string, only?
   // Closed tasks come from the task rows: who closed each is on the row ("user:…", or "agent:… for user:…").
   const closed = await tx.execute(sql`select id, ref, title, done_at as at, done_by from delivery.task where proposal_id = ${id} and done and done_at is not null
       and ${one(only, "task", sql`id::text = ${ref}`)}`);
+  // 206 review round 1: who set the type, the newest such edit read on its own, so 100 newer lines can't hide it.
+  const [typed] = only ? [] : await tx.execute(sql`select actor, on_behalf_of from core.audit_event where resource = 'delivery.proposal' and resource_id = ${id}
+      and action = 'delivery.proposal.update' and after->>'type' is not null order by occurred_at desc, seq desc limit 1`);
   const ids = new Set<string>();
   const add = (s: unknown) => { for (const m of String(s ?? "").matchAll(/(?:user|sp):([0-9a-f-]{36})/g)) ids.add(m[1]); };
-  for (const a of audits) { add(a.actor); add(a.on_behalf_of); }
+  for (const a of [...audits, ...(typed ? [typed] : [])]) { add(a.actor); add(a.on_behalf_of); }
   for (const t of time) { add(t.actor); add(t.onBehalfOf); add(`user:${t.userId}`); }
   for (const m of moves) add((m.payload as { by: string }).by);
   for (const t of closed) add(t.done_by);
@@ -142,7 +147,8 @@ async function historyOf(tx: Tx, id: string, v: Viewer, projectId: string, only?
     }),
   ];
   lines.push(...(await repoLines(tx, id, only)));
-  return { events: lines.sort((a, b) => b.at.localeCompare(a.at)), timeNote };
+  const typeSetBy = typed ? who(typed.actor as string, typed.on_behalf_of as string | null, names) : null;
+  return { events: lines.sort((a, b) => b.at.localeCompare(a.at)), timeNote, typeSetBy };
 }
 
 /**
@@ -180,6 +186,6 @@ export const proposalDetail = (v: Viewer, ref: { proposalId?: string; key?: stri
         where e.project_id = ${p.project_id} order by e.position`)).map((e) => ({ environment: e.name as string, environmentId: e.environment_id as string, deploymentId: (e.deployment_id as string | null) ?? null, isProd: Boolean(e.is_prod), status: (e.status as string | null) ?? null, at: iso(e.at) })) : [];
     return { ...row, href: proposalHref(row.key), project: { id: p.project_id as string, key: p.key as string, name: p.name as string, status: p.status as string },
       withdrawnAt: iso(p.withdrawn_at), withdrawReason: (p.withdraw_reason as string | null) ?? null, releasedAt: iso(p.released_at), sourceRef: (p.source_ref as string | null) ?? null,
-      tasks, stages, ...(({ events, timeNote }) => ({ history: events, timeNote }))(await historyOf(tx, row.id, v, p.project_id as string)) };
+      tasks, stages, ...(({ events, timeNote, typeSetBy }) => ({ history: events, timeNote, typeSetBy }))(await historyOf(tx, row.id, v, p.project_id as string)) };
   });
 };

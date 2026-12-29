@@ -45,6 +45,9 @@ const RULES: Rule[] = [
   [new RegExp(`^mark (T\\d+) of (${KEY.slice(1, -1)}-H?\\d+) done\\s*$`, "i"), (m) => [["mark_task_done", { key: m[2], task: m[1].toUpperCase() }]]],
   // 081 amendment 5: reopen a task closed by mistake.
   [new RegExp(`^reopen (T\\d+) of (${KEY.slice(1, -1)}-H?\\d+)\\s*$`, "i"), (m) => [["reopen_task", { key: m[2], task: m[1].toUpperCase() }]]],
+  // 209: the proposal page's Ask to close, with the reason typed on, and Ask to reopen.
+  [new RegExp(`^close finding (${KEY.slice(1, -1)}-\\d+-F\\d+)\\. reason: (.+)$`, "i"), (m) => [["close_finding", { finding: m[1], reason: m[2].trim() }]]],
+  [new RegExp(`^reopen finding (${KEY.slice(1, -1)}-\\d+-F\\d+)\\s*$`, "i"), (m) => [["reopen_finding", { finding: m[1] }]]],
   // 106: the Set up a project card from the first reply, and Link a repo with only the project named.
   [/^set up a new project\s*$/i, () => [["set_up_project", {}]]],
   // 108: connecting and disconnecting GitHub from the Git accounts screen.

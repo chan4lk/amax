@@ -5,15 +5,16 @@ import { aiStats } from "@amax/ai/admin";
 import { aiUsageTotals } from "@amax/ai/usage";
 import { costLabel, PRICE_HIDDEN } from "@amax/ai/usage-format";
 import { usageViewer } from "@amax/ai/usage-tool";
-import { auditStatus, logError, type AuditStatus } from "@amax/core/server";
+import { auditStatus, listStalledJobs, logError, type AuditStatus } from "@amax/core/server";
 import { CONNECTORS, listCredentials } from "@amax/core/secrets";
 import { connectedClients } from "@amax/mcp/admin";
-import { LATEST_RUNS, listRuns, listSchedules, WORKFLOWS_ADMIN } from "@amax/workflows/server";
+import { listRuns, listSchedules, WORKFLOWS_ADMIN } from "@amax/workflows/server";
 import { AUDIT_READ } from "@amax/mcp/audit-tools";
 import { listRequests, PRIVACY_READ, privacyRules, readPrivacy } from "@amax/core/privacy";
 import { BACKUP_READ, backupOverview } from "@amax/core/backup";
 import { can, canEver, type Viewer } from "@amax/auth";
 import { daysUntil, expiringSoon, pastExpiry } from "./credentials";
+import { readScheduler, type SchedulerState } from "../scheduler";
 import { ctxFor, type AdminDeps } from "./tool";
 import { installed, settingsEntries } from "../registry";
 
@@ -53,11 +54,25 @@ async function ai(d: AdminDeps, v: Viewer): Promise<Area[]> {
 }
 
 async function scheduler(d: AdminDeps, v: Viewer): Promise<Area> {
-  const [schedules, runs] = await Promise.all([listSchedules(d.db(), d.workflows(), v.tenantId), listRuns(d.db(), d.workflows(), v.tenantId, () => false, { limit: LATEST_RUNS })]);
-  const failed = runs.filter((r) => r.status === "failed").length;
-  const noZone = schedules.filter((s) => s.enabled && !s.timezone).length;
-  const off = schedules.filter((s) => !s.enabled).length;
-  const base = { id: "scheduler", title: "Scheduler", href: "/settings/workflows", blurb: "Recurring agent work and every run, with pause, resume, cancel and retry.", stat: `${schedules.length - off} of ${schedules.length} on` };
+  // The Scheduler screen's own reads (207), so the card and the screen it opens agree.
+  const [schedules, runs, jobs, state] = await Promise.all([
+    listSchedules(d.db(), d.workflows(), v.tenantId), listRuns(d.db(), d.workflows(), v.tenantId, () => false, { screen: true }),
+    withTenant(d.db(), v.tenantId, (tx) => listStalledJobs(tx)), readScheduler(d.db()),
+  ]);
+  return schedulerArea({
+    total: schedules.length, off: schedules.filter((s) => !s.enabled).length, noZone: schedules.filter((s) => s.enabled && !s.timezone).length,
+    failed: runs.filter((r) => r.status === "failed").length, stalledRuns: runs.filter((r) => r.shown === "stalled").length, stalledJobs: jobs.total, state,
+  });
+}
+
+/** The Scheduler card, worst first: a stopped or unreadable scheduler, then stalled work, failed runs and schedules with no zone. */
+export function schedulerArea(s: { total: number; off: number; noZone: number; failed: number; stalledRuns: number; stalledJobs: number; state: SchedulerState }): Area {
+  const { off, noZone, failed, stalledRuns, stalledJobs, state } = s;
+  const base = { id: "scheduler", title: "Scheduler", href: "/settings/workflows", blurb: "Recurring agent work and every run, with pause, resume, cancel and retry.", stat: `${s.total - off} of ${s.total} on` };
+  if (state === "unavailable") return { ...base, chip: { tone: "bad", text: "Status unavailable" }, attention: "amax couldn't check whether the scheduler is running" };
+  if (!state.running) return { ...base, chip: { tone: "bad", text: "Not running" }, attention: "the scheduler isn't running" };
+  const stalled = [stalledRuns && plural(stalledRuns, "workflow run"), stalledJobs && plural(stalledJobs, "module job")].filter(Boolean).join(" and ");
+  if (stalled) return { ...base, chip: { tone: "bad", text: `${stalledRuns + stalledJobs} stalled` }, attention: `${stalled} stalled` };
   if (failed) return { ...base, chip: { tone: "bad", text: `${failed} failed` }, attention: `${plural(failed, "workflow run")} failed` };
   if (noZone) return { ...base, chip: { tone: "warn", text: `${noZone} not scheduled` }, attention: `${plural(noZone, "schedule")} wait for an entity's time zone` };
   return { ...base, chip: off ? { tone: "warn", text: `${off} paused` } : { tone: "good", text: "All on" } };

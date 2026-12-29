@@ -6,12 +6,14 @@ import { announce } from "@amax/ui";
 
 export function useRouteFocus() {
   const pathname = usePathname();
-  const first = useRef(true);
+  // 205 verify: the path the focus last ran for, not a "first run" flag. React runs effects twice on mount in
+  // development, so a flag let the second run add tabindex to a server-rendered heading that a Suspense boundary
+  // (LoadSafe) hadn't hydrated yet: a hydration mismatch on every full load of such a page. A path that hasn't
+  // changed is never a route change.
+  const last = useRef(pathname);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    if (last.current === pathname) return;
+    last.current = pathname;
     const heading = document.querySelector<HTMLElement>("main h1");
     if (!heading) return;
     heading.tabIndex = -1;

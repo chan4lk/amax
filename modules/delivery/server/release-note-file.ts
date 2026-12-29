@@ -19,15 +19,15 @@ export async function renderNote(fields: NoteFields): Promise<Uint8Array> {
   return doc.getZip().generate({ type: "uint8array", compression: "DEFLATE" });
 }
 
-/** AC-6: an audited read. Keyless, so it never takes a write's idempotency key. */
+/** AC-6: an audited read. Keyless, so it never takes a write's idempotency key. 205 AC-8: it names the proposals it printed and their sync commits; 210 AC-7: and the findings. */
 export const exportReleaseNote = defineService({
   name: "delivery.release.note.exported",
   action: "delivery:read",
   resource: "delivery.release",
   keyless: true,
-  input: z.object({ releaseId: z.uuid(), env: NoteEnv }),
+  input: z.object({ releaseId: z.uuid(), env: NoteEnv, proposals: z.array(z.object({ id: z.string(), key: z.string(), sha: z.string().nullable() })), findings: z.array(z.string()).default([]) }),
   async run(_tx, input) {
-    return { result: null, resourceId: input.releaseId, after: { env: input.env } };
+    return { result: null, resourceId: input.releaseId, after: { env: input.env, proposals: input.proposals, findings: input.findings } };
   },
 });
 
@@ -45,6 +45,6 @@ export async function releaseNoteFile(viewer: Viewer, args: Record<string, strin
   if (!note) return notFound;
   if (!note.fields) return { refused: "conflict", reason: note.reason ?? "This release note isn't offered." };
   const body = await renderNote(note.fields);
-  await exportReleaseNote(ctxFor(viewer, "ui"), { releaseId: note.release.id, env: env.data });
+  await exportReleaseNote(ctxFor(viewer, "ui"), { releaseId: note.release.id, env: env.data, proposals: note.fields.sources, findings: note.fields.findings });
   return { filename: note.filename, contentType: DOCX, body };
 }

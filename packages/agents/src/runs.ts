@@ -1,6 +1,6 @@
 import { canSee, pricedFor, type Viewer } from "@amax/auth";
 import { getRuntime } from "@amax/core/server";
-import { getRun, listSchedules, type RunView, type ScheduleView } from "@amax/workflows/server";
+import { getRun, listExecuting, listSchedules, type ExecutingRun, type RunView, type ScheduleView } from "@amax/workflows/server";
 import { suggestionKinds } from "./kinds";
 import { getSuggestion } from "./read";
 import { host } from "./run";
@@ -19,6 +19,9 @@ export async function suggestionRun(v: Viewer, id: string): Promise<{ suggestion
   const run = s.runId ? await getRun(getRuntime().db, registry(), v.tenantId, s.runId, (cls, actsFor) => canSee(v, cls, { ownerUserId: ownerOf(actsFor) })) : null;
   return { suggestionId: s.id, run: run ? pricedFor(v, run) : null };
 }
+
+/** 207 AC-3, AC-4: the runs that are executing or stalled, for anyone who may read agent jobs: no input, output or steps. */
+export const listRunningAgents = (v: Viewer): Promise<ExecutingRun[]> => listExecuting(getRuntime().db, registry(), v.tenantId);
 
 /** The recurring jobs that make the installed kinds, as the scheduler has them. */
 export async function agentJobs(v: Viewer): Promise<ScheduleView[]> {

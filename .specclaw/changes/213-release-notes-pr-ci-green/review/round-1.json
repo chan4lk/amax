@@ -1,0 +1,47 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "apps/mock/public/mock/index.html",
+  "modules/delivery/module.ts",
+  "packages/testing/tests/mock-balanced-116.test.ts"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "class": "other",
+   "file": "scripts/check-module-standard.mjs",
+   "fp": "3c5af7231a94",
+   "in_delta": false,
+   "line": 8,
+   "message": "[design] The default root comes from `new URL(\".\", import.meta.url).pathname`. On Windows that gives a `/C:/...` path with spaces percent-encoded, so `modules/` isn't found. Change 213's own Problem section says the script then checks 0 modules, which is how the missing `review_covered_by` retention entry went unnoticed. This diff adds the entry but leaves the cause in place. As a follow-up, use `fileURLToPath(import.meta.url)` (the file already uses it at line 160) and fail when no module is found. I read the code but did not run the script.",
+   "original_severity": "minor",
+   "pass": "design",
+   "pre_existing": true,
+   "rule": "B3",
+   "scenario": "On Windows, in a path containing a space, run `node scripts/check-module-standard.mjs` without `--root` while a personal column has no retention entry -> 0 modules are checked and no problem is reported.",
+   "severity": "minor",
+   "unclassified": false
+  }
+ ],
+ "head": "8bf459b17432c2cb905e7128b8efdddd3b98cd13",
+ "impact": [],
+ "model": "opus",
+ "passes": [
+  "review",
+  "design"
+ ],
+ "prompt_chars": 56888,
+ "round": 1,
+ "since": null,
+ "status": "clean",
+ "system_chars": 46670,
+ "tier": "review",
+ "tools": "Read,Grep,Glob",
+ "ts_end": 1798548303,
+ "ts_start": 1798548242
+}

@@ -4836,6 +4836,295 @@ specclaw/074-audit-filters 9d02b11 → CON: applied
   </div>
 </section>
 
+<!-- ================= 205 Release note: this release's proposals, clean template ================= -->
+<section data-change="205-release-note-scope-template" id="205-release-note-scope-template" data-roles="admin leadership pm engineer" data-title="Release note scope and template" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Release note: exactly this release, no blank fields</h1>
+  <p class="lede">205 (PRD v1.1 story 1): the note lists only the release's live proposals, in a template amax can fill completely. Fictional data (Orbit Notes).</p>
+  <h2 style="margin-top:20px">1. Release page · ORB v0.13.0 (Completed)</h2>
+  <div class="card" role="status" style="border-left:5px solid #F59E0B">
+    <p style="margin:0"><b>Synced before the last deployment.</b> Last sync Dec 4, 2026 14:10; deployed to Prod Dec 6, 2026. The note may miss recent changes. <span class="muted" style="font-size:12px">+ pin</span></p>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Verified, not in any release</h2><span class="chip">2</span><span class="muted" style="font-size:12px;margin-left:auto">+ pin</span></div>
+    <table class="tbl"><thead><tr><th>Proposal</th><th>Verified</th><th></th></tr></thead><tbody>
+      <tr><td><b>ORB-054</b> Export to Markdown</td><td>Nov 28</td><td><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>ORB-056</b> Faster sync on mobile</td><td>Dec 2</td><td><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+    </tbody></table>
+    <p style="margin:8px 0 0"><button class="btn sm" type="button">Ask amax to add them to a release</button> <span class="muted" style="font-size:12.5px">They aren't in this release's note.</span></p>
+  </div>
+  <div class="card"><div class="card-head"><h2>Another project · DUN v1.2.0</h2></div>
+    <p class="muted" style="margin:0">No development records are synced for this project.</p></div>
+
+  <h2 style="margin-top:20px">2. The exported note: Orbit Notes_PROD Release Note_v0.13.0.docx</h2>
+  <table class="tbl" style="max-width:760px"><thead><tr><th>Section</th><th>Filled with</th></tr></thead><tbody>
+    <tr><td>Cover · footer</td><td>Production Release Note · Orbit Notes · v0.13.0 · Dec 6, 2026 (unchanged)</td></tr>
+    <tr><td>1. Release information</td><td>Orbit Notes · v0.13.0 · PROD · Dec 6, 2026 · prepared by Maya Fernando (fictional) on Dec 9, 2026</td></tr>
+    <tr><td>2. Overview</td><td>Proposals in this release: 3</td></tr>
+    <tr><td>3. New features</td><td>ORB-053 Shared tags · ORB-055 Note history · ORB-057 Dark mode editor <small class="muted">(ORB-049, in v0.12.0, isn't here; withdrawn ORB-058 isn't either)</small></td></tr>
+    <tr><td>4. Deployment information</td><td>Prod · Dec 6, 2026 · Ravi Perera (fictional) · run #418</td></tr>
+    <tr><td>5. Environment URL</td><td>Prod: https://orbit.example.test <small class="muted">(left out when no URL is recorded)</small></td></tr>
+    <tr><td class="muted"><s>Reviewed row · Issue type · Priority · Resolved/Known issues tables · Patch notes · blank URL line</s></td><td class="muted">Removed</td></tr>
+  </tbody></table>
+  <p class="muted" style="font-size:12.5px">The UAT note has the same three proposals, with only UAT deployments, the UAT date and the UAT URL.</p>
+
+  <h2 style="margin-top:20px">3. In chat</h2>
+  <div class="card"><div class="card-head"><h2>amax chat</h2><span class="chip">Orbit Notes · Prod</span></div>
+    <p style="margin:0"><b>You:</b> Set the Prod URL for ORB to https://orbit.example.test</p>
+    <p style="margin:6px 0 0"><b>amax:</b> Set Prod's URL to https://orbit.example.test? <button class="btn sm primary" type="button">Confirm</button></p>
+    <p style="margin:10px 0 0"><b>You:</b> Why is ORB-055 in the v0.13.0 note?</p>
+    <p style="margin:6px 0 0"><b>amax:</b> ORB-055 Note history is in release v0.13.0. It was read at sync commit 3f9c2a1. Two verified proposals aren't in any release: ORB-054 and ORB-056. The last sync was before the Prod deployment.</p>
+  </div>
+</section>
+
+<!-- ================= 206 Release note: new features and bug fixes ================= -->
+<section data-change="206-release-note-bug-fixes" id="206-release-note-bug-fixes" data-roles="admin leadership pm engineer" data-title="Release note: features and fixes" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Release note: new features and bug fixes, listed apart</h1>
+  <p class="lede">206 (PRD v1.1 story 2): a proposal is a feature or a fix. Its repo's <code>**Type:**</code> line sets it, and a person can change it in chat. The note gets a Bug fixes section. Fictional data (Orbit Notes).</p>
+
+  <h2 style="margin-top:20px">1. Release page · ORB v0.14.0 · Proposals</h2>
+  <div class="card">
+    <div class="card-head"><h2>Proposals</h2><span class="chip">4</span><span class="muted" style="font-size:12px;margin-left:auto">+ pin</span></div>
+    <table class="tbl"><thead><tr><th>Proposal</th><th>Type</th><th></th></tr></thead><tbody>
+      <tr><td><b>ORB-060</b> Shared notebooks</td><td></td><td><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>ORB-061</b> Sync stalls on large attachments</td><td><span class="chip">Fix</span></td><td><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>ORB-062</b> Note templates</td><td></td><td><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>ORB-063</b> Search misses accented words</td><td><span class="chip">Fix</span></td><td><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+    </tbody></table>
+    <p class="muted" style="margin:8px 0 0;font-size:12.5px">Features carry no tag.</p>
+  </div>
+
+  <h2 style="margin-top:20px">2. Proposal page · ORB-061</h2>
+  <div class="card" style="max-width:620px">
+    <div class="card-head"><h2>ORB-061 Sync stalls on large attachments</h2><span class="muted" style="font-size:12px;margin-left:auto">+ pin</span></div>
+    <table class="tbl"><tbody>
+      <tr><th scope="row">Phase</th><td>Verified</td></tr>
+      <tr><th scope="row">Type</th><td>Fix <span class="muted" style="font-size:12.5px">· from its repo (<code>**Type:** fix</code>)</span></td></tr>
+      <tr><th scope="row">Release</th><td>v0.14.0</td></tr>
+    </tbody></table>
+    <p style="margin:8px 0 0"><button class="btn sm" type="button">Ask amax to change its type</button></p>
+    <p class="muted" style="margin:8px 0 0;font-size:12.5px">ORB-062 instead reads "Feature · set by Maya Fernando". A later sync keeps a type a person set.</p>
+  </div>
+
+  <h2 style="margin-top:20px">3. The exported note: Orbit Notes_PROD Release Note_v0.14.0.docx</h2>
+  <table class="tbl" style="max-width:760px"><thead><tr><th>Section</th><th>Filled with</th></tr></thead><tbody>
+    <tr><td>1. Release information</td><td>As in 205</td></tr>
+    <tr><td>2. Overview</td><td>Proposals in this release: 4</td></tr>
+    <tr><td>3. New features</td><td>ORB-060 Shared notebooks · ORB-062 Note templates</td></tr>
+    <tr><td><b>4. Bug fixes</b></td><td>Reference · Fix · Pull request<br>ORB-061 · Sync stalls on large attachments · #212<br>ORB-063 · Search misses accented words · Not recorded</td></tr>
+    <tr><td>5. Deployment information</td><td>As in 205</td></tr>
+    <tr><td>6. Environment URL</td><td>As in 205 (left out when no URL is recorded)</td></tr>
+  </tbody></table>
+  <p class="muted" style="font-size:12.5px">A release with no fixes leaves out Bug fixes entirely, and Deployment information and Environment URL become 4 and 5.</p>
+
+  <h2 style="margin-top:20px">4. In chat</h2>
+  <div class="card"><div class="card-head"><h2>amax chat</h2><span class="chip">ORB-062</span></div>
+    <p style="margin:0"><b>You:</b> ORB-062 is a feature, not a fix.</p>
+    <p style="margin:6px 0 0"><b>amax:</b> Change ORB-062's type from fix to feature? <button class="btn sm primary" type="button">Confirm</button></p>
+    <p style="margin:6px 0 0" class="muted">Recorded as Maya Fernando. The next sync keeps "feature", even though its repo's Type line says fix.</p>
+  </div>
+</section>
+
+<!-- ================= 207 Running means executing; stalled runs flagged ================= -->
+<section data-change="207-running-means-executing" id="207-running-means-executing" data-roles="admin leadership pm engineer" data-title="Running and stalled runs" data-nav="no" data-icon="spark" data-parent="001-amax-foundation">
+  <h1>"Running" means a run is executing</h1>
+  <p class="lede">207 (SCRUM-59): the badge counts runs, not schedules. A run whose worker stopped shows as Stalled, and amax says when its scheduler isn't running. Fictional data (Lumen Labs).</p>
+
+  <h2 style="margin-top:20px">1. Overview · Agent activity</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <div class="card"><div class="card-head"><h2>Agent activity</h2><span class="muted" style="font-size:12px">+ pin</span></div>
+      <p><b>Claude for Nimal</b> drafted 2 h on ORB-061 for the timesheet <span class="muted">12 min</span></p>
+      <p class="muted" style="font-size:12.5px">4 schedules are on, but nothing is executing: no badge.</p></div>
+    <div class="card"><div class="card-head"><h2>Agent activity</h2><a class="chip agent" href="#207-running-means-executing" aria-describedby="m207run">1 running</a><span class="muted" style="font-size:12px">+ pin</span></div>
+      <div id="m207run" role="tooltip" style="border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;font-size:12.5px;max-width:320px"><b>Running now</b>
+        <ul style="margin:6px 0 0;padding-left:18px"><li><a href="#207-running-means-executing">Project risk scan</a> · started 10:02 · for Maya Fernando</li></ul></div>
+      <p style="margin-top:12px"><b>amax</b> flagged a late release on Orbit Notes · <a href="#207-running-means-executing">See the run</a> <span class="muted">3 min</span></p>
+      <p class="muted" style="font-size:12.5px">Viewers without workflow admin see the same list without links.</p></div>
+    <div class="card"><div class="card-head"><h2>Agent activity</h2><a class="chip agent" href="#207-running-means-executing">1 running</a><a class="chip bad" href="#207-running-means-executing" aria-describedby="m207stall">1 stalled</a><span class="muted" style="font-size:12px">+ pin</span></div>
+      <div id="m207stall" role="tooltip" style="border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;font-size:12.5px;max-width:320px"><b>Stalled</b>
+        <ul style="margin:6px 0 0;padding-left:18px"><li><a href="#207-running-means-executing">Inbox scan</a> · started 09:31 · for Ravi Perera</li></ul></div></div>
+  </div>
+
+  <h2 style="margin-top:20px">2. Settings › Workflows</h2>
+  <div class="card" role="status" style="border-left:5px solid #DC2626">
+    <p style="margin:0"><b>Scheduler not running.</b> The last tick was at 09:33, 29 minutes ago. Scheduled jobs, and runs that wait for it, won't move until it is back. <span class="muted" style="font-size:12px">+ pin</span></p>
+    <p class="muted" style="margin:6px 0 0;font-size:12.5px">Workflow admins also see this on the Overview.</p>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Runs</h2><span class="muted" style="font-size:12.5px">Stalled first, then the latest 50</span><span class="muted" style="font-size:12px;margin-left:auto">+ pin</span></div>
+    <div class="scroll-x"><table class="tbl"><thead><tr><th>Run</th><th>Status</th><th>Acts for</th><th class="num">Ask</th></tr></thead><tbody>
+      <tr><td><b>Inbox scan</b><small>Started 09:31</small></td><td><span class="chip bad">Stalled</span><small>No worker since 09:36</small></td><td>Ravi Perera</td><td class="num"><button class="btn sm" type="button">Ask to retry</button> <button class="btn sm" type="button">Ask to cancel</button> <span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>Project risk scan</b></td><td><span class="chip info">Running</span></td><td>Maya Fernando</td><td class="num"><button class="btn sm" type="button">Ask to pause</button> <button class="btn sm" type="button">Ask to cancel</button> <span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>Access sync</b></td><td><span class="chip">Queued</span></td><td>amax</td><td class="num"><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>Breach reminders</b></td><td><span class="chip agent">Waiting</span></td><td>amax</td><td class="num"><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>Weekly briefing</b></td><td><span class="chip warn">Paused</span></td><td>Maya Fernando</td><td class="num"><button class="btn sm" type="button">Ask to resume</button> <span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>Skills match</b></td><td><span class="chip good">Completed</span></td><td>amax</td><td class="num"><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>Certification expiry</b></td><td><span class="chip bad">Failed</span></td><td>amax</td><td class="num"><button class="btn sm" type="button">Ask to retry</button> <span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>Ticket triage</b></td><td><span class="chip draft">Cancelled</span></td><td>amax</td><td class="num"><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Stalled module jobs</h2><span class="chip bad">1</span><span class="muted" style="font-size:12px;margin-left:auto">+ pin</span></div>
+    <table class="tbl"><thead><tr><th>Job</th><th>Status</th><th>Attempts</th><th>Last error</th><th>Due</th></tr></thead><tbody>
+      <tr><td><b>notifications.digest</b></td><td><span class="chip bad">Stalled</span></td><td>2</td><td>None recorded</td><td>09:30 <span class="muted" style="font-size:12px">+ pin</span></td></tr>
+    </tbody></table>
+    <p class="muted" style="margin:8px 0 0;font-size:12.5px">The card is left out when no job is stalled.</p>
+  </div>
+
+  <h2 style="margin-top:20px">3. Suggestions · Agent jobs</h2>
+  <div class="card" style="max-width:620px"><div class="card-head"><h2>Agent jobs</h2><span class="muted" style="font-size:12.5px">4 jobs on</span><span class="muted" style="font-size:12px;margin-left:auto">+ pin</span></div>
+    <p class="muted" style="margin:0;font-size:12.5px">The count of switched-on schedules lives here now.</p></div>
+
+  <h2 style="margin-top:20px">4. In chat</h2>
+  <div class="card"><div class="card-head"><h2>amax chat</h2><span class="chip">Inbox scan run</span></div>
+    <p style="margin:0"><b>You:</b> Retry this run of Inbox scan</p>
+    <p style="margin:6px 0 0"><b>amax:</b> Retry the stalled Inbox scan run? Its 2 finished steps won't run again. <button class="btn sm primary" type="button">Confirm</button></p>
+    <p style="margin:6px 0 0"><b>amax:</b> Done. The scheduler isn't running, so the run starts once it is back.</p>
+  </div>
+</section>
+
+<!-- ================= 208 Chat refuses a run action up front ================= -->
+<section data-change="208-refused-run-actions-no-card" id="208-refused-run-actions-no-card" data-roles="admin" data-title="Run actions chat refuses" data-nav="no" data-icon="spark" data-parent="001-amax-foundation">
+  <h1>Chat says no before the confirm card</h1>
+  <p class="lede">208 (SCRUM-59 follow-up): asked for an action a run can't take, amax says why and shows no confirm card. Fictional data (Lumen Labs).</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <div class="card"><div class="card-head"><h2>Today</h2><span class="chip">Skills match run</span></div>
+      <p style="margin:0"><b>You:</b> Retry this run of Skills match</p>
+      <p style="margin:6px 0 0"><b>amax:</b> Confirm it on the card.</p>
+      <div style="border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;margin-top:8px"><b>Control workflow run</b>
+        <p style="margin:8px 0 0"><button class="btn sm primary" type="button">Confirm</button> <button class="btn sm" type="button">Cancel</button></p></div>
+      <p class="muted" style="margin:8px 0 0;font-size:12.5px">The refusal comes only after Confirm.</p></div>
+    <div class="card"><div class="card-head"><h2>After 208: refused</h2><span class="chip">Skills match run</span></div>
+      <p style="margin:0"><b>You:</b> Retry this run of Skills match</p>
+      <p style="margin:6px 0 0"><b>amax:</b> I can't retry this run, because it has already completed. Only failed or stalled runs can be retried.</p>
+      <p class="muted" style="margin:8px 0 0;font-size:12.5px">No card, and nothing is written.</p></div>
+    <div class="card"><div class="card-head"><h2>After 208: allowed, no change</h2><span class="chip">Inbox scan run</span></div>
+      <p style="margin:0"><b>You:</b> Retry this run of Inbox scan</p>
+      <div style="border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;margin-top:8px"><b>Retry the stalled Inbox scan run</b>
+        <p style="margin:6px 0 0;font-size:12.5px">Status: Stalled<br>Completed steps: 2, not run again</p>
+        <p style="margin:8px 0 0"><button class="btn sm primary" type="button">Retry run</button> <button class="btn sm" type="button">Cancel</button></p></div></div>
+  </div>
+</section>
+
+<!-- ================= 209 Review findings sync into amax ================= -->
+<section data-change="209-sync-review-findings" id="209-sync-review-findings" data-roles="admin leadership pm engineer" data-title="Review findings" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Review findings, each stored once</h1>
+  <p class="lede">209 (SCRUM-61, part 1): what a change's review found comes in with the specclaw sync, with its state. Fictional data (Orbit Notes).</p>
+
+  <h2 style="margin-top:20px">1. Proposal page · ORB-060 Shared notebooks</h2>
+  <div class="card">
+    <div class="card-head"><h2>Review findings</h2><span class="chip bad">2 open</span><span class="muted" style="font-size:12.5px">5 rounds · synced 15 Dec, 10:02</span><span style="margin-left:auto"><span class="muted" style="font-size:12px">+ pin</span></span></div>
+    <div class="scroll-x"><table class="tbl"><thead><tr><th>Finding</th><th>Severity</th><th>State</th><th>Rounds</th><th class="num">Ask</th></tr></thead><tbody>
+      <tr><td><b>ORB-060-F2</b><small>A person removed from a notebook keeps seeing it until they sign in again.</small></td><td><span class="chip bad">Major</span></td><td>Open</td><td>2 to 5</td><td class="num"><button class="btn sm" type="button">Ask to close</button> <span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>ORB-060-F7</b><small>The share list has no label for screen readers.</small></td><td><span class="chip">Minor</span></td><td>Open</td><td>5</td><td class="num"><button class="btn sm" type="button">Ask to close</button> <span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>ORB-060-F1</b><small>Two people saving at once lose the first person's edit.</small></td><td><span class="chip bad">Blocker</span></td><td>Resolved in round 3</td><td>1 to 2</td><td class="num"><span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>ORB-060-F4</b><small>Very long notebook names overflow the share list.</small></td><td><span class="chip bad">Major</span></td><td>Closed by Maya Fernando<small>"Accepted: names are capped at 80 characters"</small></td><td>3 to 5</td><td class="num"><button class="btn sm" type="button">Ask to reopen</button> <span class="muted" style="font-size:12px">+ pin</span></td></tr>
+    </tbody></table></div>
+  </div>
+
+  <h2 style="margin-top:20px">2. The same card with nothing to list</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+    <div class="card"><div class="card-head"><h2>Review findings</h2></div><p style="margin:0"><b>Review not synced.</b> <span class="muted">This isn't the same as no findings.</span></p></div>
+    <div class="card"><div class="card-head"><h2>Review findings</h2></div><p style="margin:0">Reviewed with <a href="#209-sync-review-findings">ORB-060</a>.</p></div>
+    <div class="card"><div class="card-head"><h2>Review findings</h2></div><p style="margin:0">No findings in 2 rounds.</p></div>
+  </div>
+
+  <h2 style="margin-top:20px">3. In chat</h2>
+  <div class="card"><div class="card-head"><h2>amax chat</h2><span class="chip">ORB-060-F2</span></div>
+    <p style="margin:0"><b>You:</b> Close this finding</p>
+    <p style="margin:6px 0 0"><b>amax:</b> What's the reason for closing ORB-060-F2?</p>
+    <p style="margin:6px 0 0"><b>You:</b> Fixed by ORB-066</p>
+    <p style="margin:6px 0 0"><b>amax:</b> Close ORB-060-F2? Reason: Fixed by ORB-066. <button class="btn sm primary" type="button">Close finding</button></p>
+    <p class="muted" style="margin:6px 0 0">Recorded as Maya Fernando. A later sync that still reports it leaves it closed.</p>
+  </div>
+</section>
+
+<!-- ================= 210 Release note: known issues ================= -->
+<section data-change="210-release-note-known-issues" id="210-release-note-known-issues" data-roles="admin leadership pm engineer" data-title="Release note: known issues" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Release note: known issues, and what was fixed before release</h1>
+  <p class="lede">210 (SCRUM-61, part 2): open blocker and major findings are reported and carried forward. The note never prints a finding's own text. Fictional data (Orbit Notes).</p>
+
+  <h2 style="margin-top:20px">1. Release page · ORB v0.15.0</h2>
+  <div class="card">
+    <div class="card-head"><h2>Known issues</h2><span class="chip bad">2</span><span class="chip warn">1 needs wording</span><span style="margin-left:auto"><span class="muted" style="font-size:12px">+ pin</span></span></div>
+    <div class="scroll-x"><table class="tbl"><thead><tr><th>Finding</th><th>Severity</th><th>In the note</th><th class="num">Ask</th></tr></thead><tbody>
+      <tr><td><b>ORB-060-F2</b><small>A person removed from a notebook keeps seeing it until they sign in again.</small><small>Carried from v0.14.0</small></td><td><span class="chip bad">Major</span></td><td>Removing someone from a shared notebook takes effect the next time they sign in.<small>Worded by Maya Fernando</small></td><td class="num"><button class="btn sm" type="button">Ask to change wording</button> <span class="muted" style="font-size:12px">+ pin</span></td></tr>
+      <tr><td><b>ORB-067-F3</b><small>Export leaves out notes added during the run.</small></td><td><span class="chip bad">Major</span></td><td>A major issue in Notebook export<small>Neutral line, no wording yet</small></td><td class="num"><button class="btn sm" type="button">Ask to word it</button> <span class="muted" style="font-size:12px">+ pin</span></td></tr>
+    </tbody></table></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12.5px">Review findings not available for: ORB-069.</p>
+  </div>
+
+  <h2 style="margin-top:20px">2. The exported note: Orbit Notes_UAT Release Note_v0.15.0.docx</h2>
+  <table class="tbl" style="max-width:820px"><thead><tr><th>Section</th><th>Filled with</th></tr></thead><tbody>
+    <tr><td>1 to 3</td><td>As in 205 and 206</td></tr>
+    <tr><td><b>4. Bug fixes</b></td><td>As in 206, then:<br><b>Found and fixed before release</b> (UAT note only)<br>Blocker · A blocker issue in Offline search · ORB-068 · #233</td></tr>
+    <tr><td><b>5. Known issues</b></td><td>Major · Removing someone from a shared notebook takes effect the next time they sign in. · ORB-060 (v0.14.0) · #212<br>Major · A major issue in Notebook export · ORB-067 · #231<br>Review findings not available for: ORB-069</td></tr>
+    <tr><td>6. Deployment information</td><td>As in 205</td></tr>
+    <tr><td>7. Environment URL</td><td>As in 205 (left out when no URL is recorded)</td></tr>
+  </tbody></table>
+  <p class="muted" style="font-size:12.5px">With every review synced and nothing open, section 5 says "No known blocker or major issues". The PROD note has no "Found and fixed before release".</p>
+
+  <h2 style="margin-top:20px">3. In chat</h2>
+  <div class="card"><div class="card-head"><h2>amax chat</h2><span class="chip">ORB-067-F3</span></div>
+    <p style="margin:0"><b>You:</b> Word this known issue as "Notes added while an export is running aren't included in it."</p>
+    <p style="margin:6px 0 0"><b>amax:</b> Use this wording for ORB-067-F3 in release notes? <button class="btn sm primary" type="button">Use wording</button></p>
+  </div>
+</section>
+
+<section data-change="211-review-findings-sync-follow-ups" id="211-review-findings-sync-follow-ups" data-roles="admin leadership pm engineer" data-title="Sync: findings counted once" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Review findings sync: each change counted once</h1>
+  <p class="lede">211 (SCRUM-61, follow-ups from 209): the sync output in CI and in the plugin's preview. No app screen changes. Fictional data (Orbit Notes).</p>
+
+  <h2 style="margin-top:20px">1. Today: a split push counts ORB-060 twice</h2>
+  <pre class="card" style="font-size:12.5px;white-space:pre-wrap;margin:0">amax sync: https://git.example/orbit-notes.git @ main 4f2a9c1  →  ORB
+preview: 0 created · 3 updated · 0 withdrawn · 41 unchanged · 1 skipped
+  review batch: 0 created · 2 updated · 0 withdrawn · 1 unchanged · 1 skipped
+  skipped ORB-058: would move back from verified to building   (its findings are not stored)</pre>
+
+  <h2 style="margin-top:20px">2. After 211</h2>
+  <pre class="card" style="font-size:12.5px;white-space:pre-wrap;margin:0">amax sync: https://git.example/orbit-notes.git @ main 4f2a9c1  →  ORB
+preview: 0 created · 3 updated · 0 withdrawn · 41 unchanged · 1 skipped
+  findings: 3 changes
+  skipped ORB-058: would move back from verified to building   (its findings are still stored)
+  note 061-shared-tags: follow-ups.md can't be read, so its findings are left as they are</pre>
+  <p class="muted" style="font-size:12.5px">ORB-060 changed both its phase and its findings: it is one of the 3 updated and one of the 3 changes in findings. The other two in findings are ORB-058 (held at a later phase in amax) and ORB-062.</p>
+</section>
+<section data-change="212-findings-sync-hardening" id="212-findings-sync-hardening" data-roles="admin leadership pm engineer" data-title="Sync: findings batch rows" data-nav="no" data-icon="rocket" data-parent="001-amax-foundation-project">
+  <h1>Review findings sync: the findings batch and its row</h1>
+  <p class="lede">212 (follow-ups from 209 and 211): the Repo sync card, the CI log and one chat refusal. Fictional data (Orbit Notes).</p>
+
+  <h2 style="margin-top:20px">1. Repo sync card, a split push of 4f2a9c1</h2>
+  <div class="card" style="font-size:13px">
+    <div style="display:flex;gap:12px;align-items:baseline"><span class="chip good">Applied</span><b>main 4f2a9c1</b><span class="muted">Dec 17, 09:12 · CI for Priya Ranasinghe</span></div>
+    <div style="margin:4px 0 10px 0">1 created · 3 updated · 41 unchanged · 1 skipped</div>
+    <div style="display:flex;gap:12px;align-items:baseline"><span class="chip good">Applied</span><b>main 4f2a9c1</b><span class="muted">Dec 17, 09:12 · CI for Priya Ranasinghe</span></div>
+    <div style="margin:4px 0 0 0"><s class="muted">0 created · 0 updated · 2 unchanged · findings on 3 changes</s> → findings on 3 changes</div>
+  </div>
+
+  <h2 style="margin-top:20px">2. CI log</h2>
+  <pre class="card" style="font-size:12.5px;white-space:pre-wrap;margin:0">amax sync: https://git.example/orbit-notes.git @ main 4f2a9c1  →  ORB
+  1 created · 3 updated · 0 withdrawn · 41 unchanged · 1 skipped
+  findings: 3 changes
+::warning::ORB-063: key held by another folder           (reported only by the findings batch; was dropped)
+::notice::064-offline-sync: review findings too large to send, so amax keeps the ones it has</pre>
+  <p class="muted" style="font-size:12.5px">ORB-065 only moved its Review line to covered-by: it is one of the 3 updated, not a findings change.</p>
+
+  <h2 style="margin-top:20px">3. Chat</h2>
+  <div class="card" style="font-size:13px"><b>You:</b> close ORB-012-F4<br><b>amax:</b> There's no finding ORB-012-F4 you can close or reopen.</div>
+  <p class="muted" style="font-size:12.5px">Same answer whether ORB-012-F4 doesn't exist or is on a project whose releases you don't manage.</p>
+</section>
+
+<!-- ================= 213 The 205-212 PR's CI ================= -->
+<section data-change="213-release-notes-pr-ci-green" id="213-release-notes-pr-ci-green" data-roles="admin" data-title="Release notes PR CI" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
+  <h1>No screen change</h1>
+  <p class="lede">213: the review cover column gets its retention reason, and the deployed mock carries every section again.</p>
+</section>
+
+<!-- ================= 214 PR #146's CI ================= -->
+<section data-change="214-pr-146-ci-green" id="214-pr-146-ci-green" data-roles="admin" data-title="PR #146 CI" data-nav="no" data-icon="plug" data-parent="001-amax-foundation">
+  <h1>An ended session leads to sign-in</h1>
+  <p class="lede">214: a browser whose session has ended goes to the sign-in page, not the empty guest preview. The rest is test fixes.</p>
+</section>
+
 <!-- ================= 160 Top contributor: Shipped and Time tabs ================= -->
 <section data-change="160-top-contributor-tabs" id="160-top-contributor-tabs" data-roles="all" data-title="Top contributor tabs" data-nav="no" data-parent="001-amax-foundation">
   <style>[id="160-top-contributor-tabs"] .seg [aria-selected="true"]{background:var(--card);color:#5B44D6;font-weight:600;box-shadow:0 1px 2px rgba(40,30,110,.08),0 4px 12px -6px rgba(40,30,110,.25)}</style>

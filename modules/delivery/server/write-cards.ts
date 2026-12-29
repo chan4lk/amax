@@ -30,19 +30,28 @@ export const releaseProposalsCard = async (v: Viewer, a: { projectKey: string; v
   card(`Set the proposals in ${a.projectKey} ${a.version}`, "Change a release", [["Release", `${a.projectKey} ${a.version}`], ["Proposals", a.proposalKeys.join(", ") || "none"],
     ["Moves", await movesLine(v, a)], ["Kept", "proposals already released stay"]], `${a.projectKey} ${a.version} holds ${a.proposalKeys.length} proposal${a.proposalKeys.length === 1 ? "" : "s"}`, "Save");
 
-export async function environmentCard(v: Viewer, a: { projectKey: string; name: string; rename?: string; position?: number; isProd?: boolean }) {
+export async function environmentCard(v: Viewer, a: { projectKey: string; name: string; rename?: string; position?: number; isProd?: boolean; url?: string | null }) {
   const [had] = await withTenant(getRuntime().db, v.tenantId, (tx) => tx.execute(sql`select 1 from delivery.environment e join delivery.project p on p.id = e.project_id
     where p.key = ${a.projectKey} and lower(e.name) = lower(${a.name})`));
   const name = a.rename ?? a.name;
-  const what = !had ? `Add ${name} to ${a.projectKey}${a.isProd ? " as Prod" : ""}` : a.rename ? `Rename ${a.projectKey} ${a.name} to ${a.rename}`
+  const other = !had || a.rename || a.isProd !== undefined || a.position;
+  const base = !had ? `Add ${name} to ${a.projectKey}${a.isProd ? " as Prod" : ""}` : a.rename ? `Rename ${a.projectKey} ${a.name} to ${a.rename}`
     : a.isProd === true ? `Make ${a.name} the Prod environment of ${a.projectKey}` : a.isProd === false ? `Unmark ${a.name} as ${a.projectKey}'s Prod`
     : a.position ? `Move ${a.projectKey} ${a.name} to position ${a.position}` : `Keep ${a.projectKey} ${a.name} as it is`;
-  const done = !had ? `added ${name} to ${a.projectKey}` : a.rename ? `${a.projectKey} ${a.name} is now ${a.rename}` : a.isProd === true ? `${a.name} is ${a.projectKey}'s Prod`
+  const baseDone = !had ? `added ${name} to ${a.projectKey}` : a.rename ? `${a.projectKey} ${a.name} is now ${a.rename}` : a.isProd === true ? `${a.name} is ${a.projectKey}'s Prod`
     : a.isProd === false ? `${a.name} is no longer ${a.projectKey}'s Prod` : `moved ${a.projectKey} ${a.name}`;
+  // 205 review round 1: a URL change is named in the headline and the done line, alone or beside another change.
+  const url = a.url === undefined ? null : { what: urlLine({ ...a, name }, "Set", "Clear"), done: urlLine({ ...a, name }, "set", "cleared") };
+  const what = !url ? base : other ? `${base}, and ${url.what.replace(/^./, (c) => c.toLowerCase())}` : url.what;
+  const done = !url ? baseDone : other ? `${baseDone}, and ${url.done}` : url.done;
   return card(what, "Environment", [["Project", a.projectKey], ["Environment", a.name], ["New name", a.rename], ["Position", a.position ? String(a.position) : undefined],
-    ["Prod", a.isProd === undefined ? undefined : a.isProd ? "yes (the others are unmarked)" : "no"]], done,
-    !had ? "Add" : a.rename ? "Rename" : a.isProd === true ? "Make Prod" : a.isProd === false ? "Unmark" : "Move");
+    ["Prod", a.isProd === undefined ? undefined : a.isProd ? "yes (the others are unmarked)" : "no"], ["URL", a.url === undefined ? undefined : a.url ?? "none (cleared)"]], done,
+    !had ? "Add" : a.rename ? "Rename" : a.isProd === true ? "Make Prod" : a.isProd === false ? "Unmark" : a.position ? "Move" : url ? (a.url ? "Set URL" : "Clear URL") : "Move");
 }
+
+/** 205 AC-6: a URL-only change says what it does to the address. */
+const urlLine = (a: { projectKey: string; name: string; url?: string | null }, set: string, clear: string) =>
+  a.url ? `${set} ${a.projectKey} ${a.name}'s URL to ${a.url}` : `${clear} ${a.projectKey} ${a.name}'s URL`;
 
 export const removeEnvironmentCard = async (_v: Viewer, a: { projectKey: string; name: string }) =>
   card(`Remove ${a.projectKey} ${a.name}`, "Remove an environment", [["Project", a.projectKey], ["Environment", a.name]], `removed ${a.projectKey} ${a.name}`, "Remove");
