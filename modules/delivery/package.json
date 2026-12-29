@@ -12,15 +12,15 @@
     "sync:specclaw": "tsx sync/bin.ts"
   },
   "dependencies": {
-    "docxtemplater": "3.71.1",
+    "docxtemplater": "3.71.3",
     "drizzle-orm": "0.45.4",
     "pizzip": "3.3.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/react": "19",
-    "next": "16.4.6",
-    "react": "19.2.0",
-    "tsx": "4.23.15"
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "tsx": "4.23.16"
   }
 }
